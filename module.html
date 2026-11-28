@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="dark h-screen overflow-hidden">
+<html lang="en" class="dark">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PSA Companion // Single-Screen Lab Cockpit</title>
+    <title>PSA Companion // Interactive Lab Cockpit</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,401 +34,456 @@
         }
     </script>
     <link rel="stylesheet" href="assets/css/theme.css">
-    <style>
-        /* Compact Cockpit Specific Utilities */
-        html, body {
-            height: 100vh;
-            overflow: hidden;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* Slim Scrollbars for Inspector Panes */
-        .cockpit-scroll::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
-        }
-        .cockpit-scroll::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.6);
-        }
-        .cockpit-scroll::-webkit-scrollbar-thumb {
-            background: rgba(51, 65, 85, 0.8);
-            border-radius: 4px;
-        }
-        .cockpit-scroll::-webkit-scrollbar-thumb:hover {
-            background: rgba(100, 116, 139, 1);
-        }
-    </style>
 </head>
 
-<body class="h-screen w-screen overflow-hidden flex flex-col bg-slate-950 text-slate-100 cyber-grid selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 cyber-grid selection:bg-emerald-500/30 selection:text-emerald-200">
 
-    <!-- ULTRA-COMPACT COCKPIT BAR (44px / h-11) -->
-    <header class="h-11 shrink-0 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md px-3 flex items-center justify-between z-40 select-none">
-        
-        <!-- Left: Sidebar Toggle + Brand Glyph + Breadcrumb Picker -->
-        <div class="flex items-center gap-2 min-w-0">
-            <button id="sidebar-toggle-btn" title="Toggle Lab Directory (Press '[' or Ctrl+B)"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-colors flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16" />
-                </svg>
-            </button>
-
-            <a href="index.html" class="flex items-center gap-1.5 group" title="Return to Catalog">
-                <span class="w-6 h-6 rounded-md bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-[11px] shadow-sm group-hover:scale-105 transition-transform">
-                    P
+    <!-- TOP NAVIGATION & SCALABLE LAB SELECTOR BAR (h-14 / 56px sticky) -->
+    <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md select-none">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            
+            <!-- Left: Brand Logo & Module Breadcrumb -->
+            <div class="flex items-center gap-3 shrink-0">
+                <a href="index.html" class="flex items-center gap-2 group" title="Return to Catalog">
+                    <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-xs shadow-sm group-hover:scale-105 transition-transform">
+                        P
+                    </span>
+                    <span class="text-sm font-bold text-slate-200 group-hover:text-emerald-400 transition-colors">
+                        PSA Companion
+                    </span>
+                </a>
+                <span class="text-slate-600 text-xs hidden sm:inline">/</span>
+                <span id="cockpit-module-name" class="text-xs font-semibold text-slate-400 hidden sm:inline truncate max-w-[160px]">
+                    Directory Traversal
                 </span>
-                <span class="text-xs font-bold text-slate-300 hidden sm:inline group-hover:text-emerald-400 transition-colors">
-                    PSA
-                </span>
-            </a>
-
-            <span class="text-slate-600 text-xs">/</span>
-            <span id="cockpit-module-name" class="text-xs font-semibold text-slate-400 truncate max-w-[130px] sm:max-w-[200px]">
-                Directory Traversal
-            </span>
-            <span class="text-slate-600 text-xs">/</span>
-            <span id="cockpit-lab-pill" class="text-[11px] font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded truncate max-w-[180px] sm:max-w-xs">
-                Lab 01: Simple case
-            </span>
-        </div>
-
-        <!-- Center: Objective Stepper (Quick Previous / Dots / Next Lab) -->
-        <div class="hidden md:flex items-center gap-1 bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded-lg">
-            <button id="prev-lab-btn" class="p-1 text-slate-400 hover:text-white rounded disabled:opacity-30 disabled:pointer-events-none transition-colors" title="Previous Lab">
-                ‹
-            </button>
-            <div id="stepper-dots" class="flex items-center gap-1.5 px-2">
-                <!-- Dynamically generated stepper dots -->
-            </div>
-            <button id="next-lab-btn" class="p-1 text-slate-400 hover:text-white rounded disabled:opacity-30 disabled:pointer-events-none transition-colors" title="Next Lab">
-                ›
-            </button>
-        </div>
-
-        <!-- Right: Theory Bridge + Progress Ring + Settings Popover -->
-        <div class="flex items-center gap-2">
-            <!-- Theory Studio Bridge Button -->
-            <a id="theory-bridge-btn" href="learn.html?module=path-traversal"
-                class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-sky-950/60 hover:bg-sky-900/80 text-sky-300 border border-sky-600/40 shadow-sm transition-colors"
-                title="Open Dedicated Theory & Fundamentals Studio">
-                <span>📖 Theory</span>
-            </a>
-
-            <!-- Compact Progress Pill -->
-            <div class="flex items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900 border border-slate-800 text-[11px] font-mono" title="Module Mastery Progress">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="compact-progress-label" class="text-emerald-400 font-bold">0/6</span>
             </div>
 
-            <!-- Settings & Data Menu -->
-            <div class="relative">
-                <button id="cockpit-menu-btn" class="p-1.5 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition-colors" title="Settings & Data">
+            <!-- Center: The Scalable Lab Selector (Scales effortlessly from 5 to 35+ labs) -->
+            <div class="flex items-center gap-1.5 relative">
+                <!-- Previous Lab Button -->
+                <button id="prev-lab-btn" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-900 border border-slate-800 rounded-lg disabled:opacity-30 disabled:pointer-events-none transition-colors" title="Previous Lab">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
                 </button>
-                <div id="cockpit-menu-dropdown" class="hidden absolute right-0 top-8 w-44 rounded-xl bg-slate-900 border border-slate-800 shadow-xl p-1.5 z-50 text-xs">
-                    <button id="export-backup-btn" class="w-full text-left px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 flex items-center gap-2">Export JSON</button>
-                    <button id="import-backup-btn" class="w-full text-left px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 flex items-center gap-2">Import JSON</button>
-                    <button id="reset-progress-btn" class="w-full text-left px-2.5 py-1.5 rounded-lg text-rose-400 hover:bg-rose-950/40 flex items-center gap-2">Reset Progress</button>
+
+                <!-- Scalable Lab Dropdown Button -->
+                <div class="relative">
+                    <button id="lab-picker-btn"
+                        class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-700/80 text-xs font-mono font-bold text-emerald-400 shadow-sm transition-colors max-w-[220px] sm:max-w-xs md:max-w-sm truncate">
+                        <span id="lab-picker-label" class="truncate">Lab 01: File path traversal, simple case</span>
+                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <!-- Scalable Dropdown Popover (Handles 1 to 30+ Labs with Search) -->
+                    <div id="lab-picker-dropdown" class="hidden absolute left-1/2 -translate-x-1/2 top-11 w-80 sm:w-96 rounded-xl bg-slate-900 border border-slate-800 shadow-2xl p-2 z-50 text-xs">
+                        <!-- Search Box for Large Lab Catalogs -->
+                        <div class="p-1.5 border-b border-slate-800 mb-1.5">
+                            <input id="lab-picker-search" type="text" placeholder="Search labs by title or number..."
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-500" />
+                        </div>
+
+                        <!-- Scrollable Lab List Container -->
+                        <div id="lab-picker-list" class="max-h-64 overflow-y-auto space-y-1 pr-1">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Exploit Playground Direct Link at Bottom -->
+                        <div class="pt-2 mt-2 border-t border-slate-800">
+                            <button type="button" id="picker-playground-btn"
+                                class="w-full text-left px-3 py-2 rounded-lg bg-rose-950/30 hover:bg-rose-900/40 text-rose-300 border border-rose-500/30 flex items-center justify-between transition-colors">
+                                <span class="font-bold flex items-center gap-1.5">
+                                    <span>🎯</span>
+                                    <span>Exploit Playground</span>
+                                </span>
+                                <span class="text-[10px] font-mono text-rose-400">PRACTICE</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <input type="file" id="import-file-input" accept=".json" class="hidden" />
+
+                <!-- Next Lab Button -->
+                <button id="next-lab-btn" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-900 border border-slate-800 rounded-lg disabled:opacity-30 disabled:pointer-events-none transition-colors" title="Next Lab">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
             </div>
+
+            <!-- Right: Theory Bridge + Mastery Progress + Settings Popover -->
+            <div class="flex items-center gap-2.5">
+                <!-- Exploit Playground Header Button -->
+                <button id="header-playground-btn"
+                    class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-500/40 transition-colors"
+                    title="Launch Practical Exploit Playground">
+                    <span>🎯 Playground</span>
+                </button>
+
+                <!-- Theory Bridge Button -->
+                <a id="theory-bridge-btn" href="learn.html?module=path-traversal"
+                    class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-950/60 hover:bg-sky-900/80 text-sky-300 border border-sky-600/40 transition-colors"
+                    title="Open Dedicated Theory & Fundamentals Studio">
+                    <span>📖 Theory</span>
+                </a>
+
+                <!-- Compact Progress Badge -->
+                <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-mono" title="Module Mastery Progress">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="compact-progress-label" class="text-emerald-400 font-bold">0/6</span>
+                </div>
+
+                <!-- Settings Popover -->
+                <div class="relative">
+                    <button id="cockpit-menu-btn" class="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition-colors" title="Settings & Data">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
+                        </svg>
+                    </button>
+                    <div id="cockpit-menu-dropdown" class="hidden absolute right-0 top-10 w-44 rounded-xl bg-slate-900 border border-slate-800 shadow-xl p-1.5 z-50 text-xs">
+                        <button id="export-backup-btn" class="w-full text-left px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 flex items-center gap-2">Export JSON</button>
+                        <button id="import-backup-btn" class="w-full text-left px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 flex items-center gap-2">Import JSON</button>
+                        <button id="reset-progress-btn" class="w-full text-left px-2.5 py-1.5 rounded-lg text-rose-400 hover:bg-rose-950/40 flex items-center gap-2">Reset Progress</button>
+                    </div>
+                    <input type="file" id="import-file-input" accept=".json" class="hidden" />
+                </div>
+            </div>
+
         </div>
     </header>
 
-    <!-- MAIN COCKPIT VIEWPORT (Fills Remaining 100vh) -->
-    <div class="flex-1 min-h-0 flex overflow-hidden relative">
+    <!-- MAIN LAB WORKSPACE (Natural Vertical Reading & Scrolling Flow) -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
 
-        <!-- COLLAPSED ICON RAIL (w-14 / 56px) -->
-        <aside id="sidebar-rail" class="w-14 shrink-0 border-r border-slate-800/90 bg-slate-950 flex flex-col items-center py-2.5 gap-2 z-20 select-none">
-            <!-- Populated dynamically with lab badges: 01, 02.. + 🎯 -->
-        </aside>
+        <!-- VIEW 1: LAB COCKPIT -->
+        <div id="lab-cockpit-view" class="space-y-8">
 
-        <!-- SLIDE-OVER DRAWER (w-80 / 320px) -->
-        <div id="sidebar-drawer"
-            class="fixed left-14 top-11 bottom-0 w-80 bg-slate-950/95 border-r border-slate-800 backdrop-blur-md z-30 p-3.5 flex flex-col gap-3 shadow-2xl transition-transform duration-200 ease-in-out -translate-x-[120%] overflow-y-auto cockpit-scroll">
-            
-            <!-- Drawer Header -->
-            <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
-                <span class="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">Lab Directory</span>
-                <button id="close-drawer-btn" class="text-slate-500 hover:text-slate-300 text-xs font-mono p-1">
-                    ✕
-                </button>
-            </div>
-
-            <!-- Pinned Common Mission Target Card -->
-            <div id="common-mission-card" class="p-3.5 rounded-xl bg-slate-900/90 border border-emerald-500/30 shadow-lg shadow-emerald-500/5">
-                <!-- Rendered dynamically -->
-            </div>
-
-            <!-- Full Lab Switcher List -->
-            <div id="lab-list" class="flex flex-col gap-2">
-                <!-- Populated dynamically -->
-            </div>
-        </div>
-
-        <!-- Backdrop overlay when drawer is open on small viewports -->
-        <div id="sidebar-backdrop" class="hidden fixed inset-0 top-11 bg-slate-950/50 backdrop-blur-xs z-25"></div>
-
-        <!-- WORKSPACE AREA -->
-        <main class="flex-1 min-h-0 flex flex-col p-2 sm:p-2.5 gap-2 overflow-hidden bg-slate-950/40">
-
-            <!-- VIEW 1: LAB COCKPIT (SINGLE-SCREEN WORKBENCH) -->
-            <div id="lab-cockpit-view" class="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
-
-                <!-- TOP MISSION STRIP (h-9 shrink-0) -->
-                <div class="h-9 shrink-0 px-3 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3 text-xs">
-                    <!-- Left: Badges & Lab Title -->
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span id="lab-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">
-                            APPRENTICE
-                        </span>
-                        <span id="lab-number" class="text-[11px] font-mono text-slate-400 shrink-0">LAB 01 OF 06</span>
-                        <span class="text-slate-600">/</span>
-                        <h1 id="lab-title" class="font-bold text-slate-100 truncate text-xs sm:text-sm">
+            <!-- LAB TITLE & OBJECTIVE HERO BANNER -->
+            <section class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <span id="lab-badge" class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                APPRENTICE
+                            </span>
+                            <span id="lab-number" class="text-xs font-mono text-slate-400">LAB 01 OF 06</span>
+                        </div>
+                        <h1 id="lab-title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                             File path traversal, simple case
                         </h1>
                     </div>
 
-                    <!-- Right: Hint Toggle + Status Chips -->
-                    <div class="flex items-center gap-2 shrink-0">
+                    <!-- Status Pills & Hint Toggle -->
+                    <div class="flex flex-wrap items-center gap-2.5">
                         <button id="hint-toggle-btn"
-                            class="px-2 py-1 rounded text-[11px] font-mono bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition-colors flex items-center gap-1">
-                            <span>💡 Hint</span>
+                            class="px-3 py-1.5 rounded-lg text-xs font-mono bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition-colors flex items-center gap-1.5">
+                            <span>💡 Tactical Hint</span>
                         </button>
-                        <div id="status-pill-sandbox" class="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono border bg-slate-950 border-slate-800 text-slate-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+                        <div id="status-pill-sandbox" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono border bg-slate-950 border-slate-800 text-slate-400">
+                            <span class="w-2 h-2 rounded-full bg-slate-600"></span>
                             <span>Sandbox: Pending</span>
                         </div>
-                        <div id="status-pill-quiz" class="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono border bg-slate-950 border-slate-800 text-slate-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+                        <div id="status-pill-quiz" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono border bg-slate-950 border-slate-800 text-slate-400">
+                            <span class="w-2 h-2 rounded-full bg-slate-600"></span>
                             <span>Quiz: 0/2</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Collapsible Floating Tactical Hint Box -->
-                <div id="hint-box" class="hidden shrink-0 p-2.5 rounded-lg bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200 flex items-start gap-2 shadow-lg">
+                <!-- Collapsible Tactical Hint Card -->
+                <div id="hint-box" class="hidden p-4 rounded-xl bg-amber-950/30 border border-amber-500/40 text-xs sm:text-sm text-amber-200 flex items-start gap-3 shadow-lg">
                     <span class="font-mono font-bold text-amber-400 shrink-0">[TACTICAL HINT]</span>
                     <p id="hint-text" class="leading-relaxed"></p>
                 </div>
+            </section>
 
-                <!-- DUAL-DECK SPLIT WORKBENCH GRID -->
-                <div class="flex-1 min-h-0 grid grid-cols-12 gap-2 overflow-hidden">
-
-                    <!-- LEFT ZONE (7 Cols): Execution & Validation -->
-                    <div class="col-span-12 lg:col-span-7 flex flex-col gap-2 min-h-0 overflow-hidden">
-                        
-                        <!-- 1. Interactive HTTP Request Builder (shrink-0) -->
-                        <div class="shrink-0 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-2">
-                            <div class="flex items-center gap-2">
-                                <div class="flex items-center bg-slate-950 border border-slate-700/80 rounded-lg px-2.5 py-1.5 flex-1 focus-within:border-emerald-500 transition-colors">
-                                    <span id="http-method-badge" class="text-xs font-mono font-bold text-emerald-400 mr-2 select-none">GET</span>
-                                    <span id="http-endpoint-prefix" class="text-xs font-mono text-slate-400 select-none">/image?filename=</span>
-                                    <input id="payload-input" type="text" value="218.png" autocomplete="off" spellcheck="false"
-                                        placeholder="Enter payload..."
-                                        class="bg-transparent border-none outline-none text-xs font-mono text-white flex-1 min-w-0 ml-0.5" />
-                                    <span class="hidden sm:inline text-[10px] font-mono text-slate-500 ml-2 select-none">HTTP/1.1</span>
-                                </div>
-
-                                <button id="send-request-btn"
-                                    class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-bold text-xs font-mono transition-all shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5 shrink-0">
-                                    <span>Send</span>
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
-                                    </svg>
-                                </button>
-                            </div>
-
-                            <!-- Horizontal Probe Chips -->
-                            <div class="flex items-center gap-1.5 overflow-x-auto cockpit-scroll pb-0.5">
-                                <span class="text-[10px] font-mono text-slate-500 shrink-0">Probes:</span>
-                                <div id="probe-chips" class="flex items-center gap-1.5 shrink-0">
-                                    <!-- Rendered dynamically -->
-                                </div>
-                            </div>
+            <!-- STAGE 1: LAB VULNERABILITY BREAKDOWN & BACKEND CODE -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                
+                <!-- Left 6 Cols: Vulnerability Summary & Analogy for this Specific Lab -->
+                <div class="lg:col-span-6 flex flex-col justify-between gap-4">
+                    <!-- Specific Vulnerability Breakdown -->
+                    <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-rose-400 font-bold text-sm">🎯 The Vulnerability in this Lab</span>
                         </div>
-
-                        <!-- 2. Compact 4-Node Mutating Packet Pipeline (shrink-0, h-24) -->
-                        <div class="shrink-0 h-24 p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between overflow-hidden relative">
-                            <!-- Traveling Mutating Packet Badge -->
-                            <div id="traveling-packet" style="left: 11%; opacity: 0;"
-                                class="absolute top-1 -translate-x-1/2 z-20 px-2 py-0.5 rounded border bg-slate-900 border-cyan-400 text-cyan-300 font-mono text-[9px] font-bold shadow-lg whitespace-nowrap pointer-events-none flex items-center gap-1">
-                                <span id="packet-stage-tag" class="px-1 rounded bg-cyan-500/20 text-cyan-300">IN</span>
-                                <span id="packet-payload-label">218.png</span>
-                            </div>
-
-                            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 px-1">
-                                <span class="font-bold text-slate-300">Packet Pipeline Trace</span>
-                                <button id="trace-packet-btn" class="text-cyan-400 hover:text-cyan-300 flex items-center gap-1 transition-colors">
-                                    ▶ Trace Packet
-                                </button>
-                            </div>
-
-                            <!-- 4 Nodes Flow -->
-                            <div class="grid grid-cols-4 gap-1.5 items-center">
-                                <!-- Node 1 -->
-                                <div id="pipe-node-1" class="p-1.5 rounded-lg bg-slate-900 border border-slate-700/80 transition-all">
-                                    <div class="flex items-center justify-between mb-0.5">
-                                        <span id="pipe-label-1" class="text-[9px] font-mono uppercase text-cyan-400 font-bold truncate">01. Query</span>
-                                    </div>
-                                    <div id="pipe-val-1" class="font-mono text-[10px] text-slate-200 truncate">filename=218.png</div>
-                                </div>
-
-                                <!-- Node 2 -->
-                                <div id="pipe-node-2" class="p-1.5 rounded-lg bg-slate-900 border border-slate-700/80 transition-all">
-                                    <div class="flex items-center justify-between mb-0.5">
-                                        <span id="pipe-label-2" class="text-[9px] font-mono uppercase text-amber-400 font-bold truncate">02. Filter</span>
-                                    </div>
-                                    <div id="pipe-val-2" class="font-mono text-[10px] text-slate-200 truncate">Passthrough</div>
-                                </div>
-
-                                <!-- Node 3 -->
-                                <div id="pipe-node-3" class="p-1.5 rounded-lg bg-slate-900 border border-slate-700/80 transition-all">
-                                    <div class="flex items-center justify-between mb-0.5">
-                                        <span id="pipe-label-3" class="text-[9px] font-mono uppercase text-sky-400 font-bold truncate">03. Join</span>
-                                    </div>
-                                    <div id="pipe-val-3" class="font-mono text-[10px] text-slate-200 truncate">/var/www/images/...</div>
-                                </div>
-
-                                <!-- Node 4 -->
-                                <div id="pipe-node-4" class="p-1.5 rounded-lg bg-slate-900 border border-slate-700/80 transition-all">
-                                    <div class="flex items-center justify-between mb-0.5">
-                                        <span id="pipe-label-4" class="text-[9px] font-mono uppercase text-emerald-400 font-bold truncate">04. Syscall</span>
-                                        <span id="pipe-status-4" class="text-[8px] font-mono px-1 rounded bg-emerald-500/20 text-emerald-300">200</span>
-                                    </div>
-                                    <div id="pipe-val-4" class="font-mono text-[10px] text-slate-200 truncate">open()</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 3. Logic Quiz Card (flex-1 min-h-0 overflow-y-auto) -->
-                        <div class="flex-1 min-h-0 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col overflow-hidden">
-                            <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-800 shrink-0">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-4 h-4 rounded bg-purple-500/20 text-purple-300 font-mono text-[10px] font-bold flex items-center justify-center">Q</span>
-                                    <span class="text-xs font-bold text-slate-200">Logic Verification Quiz</span>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <span id="quiz-score-label" class="text-[10px] font-mono font-bold text-purple-300 bg-purple-950/40 px-2 py-0.5 rounded border border-purple-500/30">
-                                        0/2 Answered
-                                    </span>
-                                    <button id="shuffle-quiz-btn" class="text-[10px] font-mono text-slate-400 hover:text-slate-200 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 transition-colors" title="Shuffle Questions">
-                                        ↺
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- 2 Questions Container -->
-                            <div id="quiz-container" class="flex-1 min-h-0 overflow-y-auto cockpit-scroll space-y-2.5 pr-1">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </div>
+                        <p id="lab-vulnerability-summary" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            <!-- Populated dynamically from lab.vulnerabilitySummary -->
+                        </p>
                     </div>
 
-                    <!-- RIGHT ZONE (5 Cols): Telemetry & Code Inspection -->
-                    <div class="col-span-12 lg:col-span-5 flex flex-col gap-2 min-h-0 overflow-hidden">
-                        
-                        <!-- 1. Live Linux Virtual Filesystem (VFS) Tree (h-[44%] min-h-0) -->
-                        <div class="h-[44%] min-h-0 p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col overflow-hidden">
-                            <div class="flex items-center justify-between pb-1 mb-1 border-b border-slate-800 shrink-0">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                                    <span id="vfs-tree-title" class="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">Linux Filesystem State</span>
-                                </div>
-                                <span id="vfs-tree-subtitle" class="text-[10px] font-mono text-slate-500">Live POSIX Tree</span>
-                            </div>
-
-                            <div id="vfs-tree" class="flex-1 min-h-0 overflow-y-auto cockpit-scroll font-mono text-xs space-y-0.5 pr-1">
-                                <!-- Populated dynamically -->
-                            </div>
+                    <!-- Lab Specific Analogy -->
+                    <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-400 font-bold text-sm">💡 Mental Model / Analogy</span>
                         </div>
+                        <p id="lab-analogy-summary" class="text-xs sm:text-sm text-slate-300 leading-relaxed italic">
+                            <!-- Populated dynamically from lab.labAnalogy -->
+                        </p>
+                    </div>
 
-                        <!-- 2. Tabbed Inspector Deck (flex-1 min-h-0) -->
-                        <div class="flex-1 min-h-0 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col overflow-hidden">
-                            <!-- Tab Bar Buttons -->
-                            <div class="h-8 shrink-0 px-2 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-1 select-none">
-                                <div class="flex items-center gap-1">
-                                    <button id="tab-btn-code" class="cockpit-tab-btn active px-2.5 py-1 rounded text-[11px] font-mono font-semibold text-emerald-400 bg-slate-900 border border-slate-700 transition-colors">
-                                        Backend Code
-                                    </button>
-                                    <button id="tab-btn-response" class="cockpit-tab-btn px-2.5 py-1 rounded text-[11px] font-mono font-semibold text-slate-400 hover:text-slate-200 transition-colors">
-                                        HTTP Response
-                                    </button>
-                                    <button id="tab-btn-trace" class="cockpit-tab-btn px-2.5 py-1 rounded text-[11px] font-mono font-semibold text-slate-400 hover:text-slate-200 transition-colors">
-                                        Mutation Steps
-                                    </button>
-                                </div>
-                                <span id="backend-filename" class="text-[10px] font-mono text-slate-500 hidden sm:inline truncate max-w-[120px]">
-                                    image_loader.py
-                                </span>
-                            </div>
+                    <!-- Tactical Vectors (3-Bullet Takeaway) -->
+                    <ul id="concept-bullets" class="space-y-2">
+                        <!-- Populated dynamically -->
+                    </ul>
+                </div>
 
-                            <!-- Tab Panes Container -->
-                            <div class="flex-1 min-h-0 relative">
-                                
-                                <!-- Pane 1: Backend Code View -->
-                                <div id="tab-pane-code" class="absolute inset-0 overflow-y-auto cockpit-scroll p-2 font-mono text-xs leading-5">
-                                    <div id="backend-code-view">
-                                        <!-- Populated dynamically -->
-                                    </div>
-                                </div>
-
-                                <!-- Pane 2: HTTP Response Inspector -->
-                                <div id="tab-pane-response" class="hidden absolute inset-0 overflow-y-auto cockpit-scroll p-2 flex flex-col gap-1.5 font-mono text-xs">
-                                    <div class="flex items-center justify-between pb-1 border-b border-slate-800/80 shrink-0">
-                                        <span class="text-[10px] uppercase text-slate-500">Status</span>
-                                        <span id="http-status-badge" class="px-2 py-0.5 rounded font-mono text-[10px] bg-slate-800 text-slate-300">200 OK</span>
-                                    </div>
-                                    <pre id="http-response-preview" class="flex-1 p-2 rounded-lg bg-slate-950 border border-slate-800/80 font-mono text-[11px] text-slate-200 whitespace-pre-wrap overflow-x-auto"></pre>
-                                </div>
-
-                                <!-- Pane 3: Transformation Steps Trace -->
-                                <div id="tab-pane-trace" class="hidden absolute inset-0 overflow-y-auto cockpit-scroll p-2 space-y-1.5 font-mono text-xs">
-                                    <div class="flex items-center justify-between pb-1 border-b border-slate-800/80 shrink-0">
-                                        <span class="text-[10px] uppercase text-slate-500">Filter Verdict</span>
-                                        <span id="trace-verdict-badge" class="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300">NORMAL REQUEST</span>
-                                    </div>
-                                    <div id="transformation-steps" class="space-y-1.5">
-                                        <!-- Populated dynamically -->
-                                    </div>
-                                </div>
-
-                            </div>
+                <!-- Right 6 Cols: Simulated Backend Code Block -->
+                <div class="lg:col-span-6 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl overflow-hidden flex flex-col">
+                    <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                            <span id="backend-filename" class="ml-1 text-xs font-mono text-slate-300 font-semibold">
+                                image_loader.py
+                            </span>
                         </div>
+                        <span class="text-[10px] font-mono text-amber-300/90 bg-amber-950/50 border border-amber-500/30 px-2 py-0.5 rounded">
+                            Vulnerable Backend Code Model
+                        </span>
+                    </div>
 
+                    <div id="backend-code-view" class="p-4 font-mono text-xs leading-6 overflow-x-auto flex-1 bg-slate-950/80">
+                        <!-- Populated dynamically with syntax highlighting and comments -->
                     </div>
                 </div>
 
-                <!-- BOTTOM LAUNCH DOCK (h-9 shrink-0) -->
-                <div class="h-9 shrink-0 px-3 rounded-lg bg-slate-950/90 border border-slate-800 flex items-center justify-between text-xs font-mono select-none">
-                    <!-- Left: Explore Mode Toggle & Gates -->
-                    <div class="flex items-center gap-3">
-                        <div class="flex items-center gap-1.5">
-                            <button id="explore-mode-toggle" type="button" role="switch" aria-checked="false"
-                                class="w-7 h-4 rounded-full bg-slate-800 border border-slate-700 p-0.5 transition-colors relative flex items-center">
-                                <span id="explore-mode-knob" class="block w-2.5 h-2.5 rounded-full bg-slate-400 transition-transform translate-x-0"></span>
-                            </button>
-                            <span class="text-[11px] text-slate-400">Explore Mode</span>
+            </section>
+
+            <!-- STAGE 2: INTERACTIVE EXPLOIT SANDBOX & LIVE TELEMETRY -->
+            <section class="space-y-6">
+
+                <!-- Interactive Request Builder Card -->
+                <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <span class="text-emerald-400">⚡</span>
+                            <span>Interactive HTTP Request Builder</span>
+                        </h2>
+                        <span class="text-xs font-mono text-slate-500">Live Browser-Local Sandbox</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div class="flex items-center bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 flex-1 focus-within:border-emerald-500 transition-colors">
+                            <span id="http-method-badge" class="text-xs font-mono font-bold text-emerald-400 mr-2 select-none">GET</span>
+                            <span id="http-endpoint-prefix" class="text-xs font-mono text-slate-400 select-none">/image?filename=</span>
+                            <input id="payload-input" type="text" value="218.png" autocomplete="off" spellcheck="false"
+                                placeholder="Enter payload..."
+                                class="bg-transparent border-none outline-none text-xs sm:text-sm font-mono text-white flex-1 min-w-0 ml-0.5" />
+                            <span class="hidden md:inline text-xs font-mono text-slate-500 ml-2 select-none">HTTP/1.1</span>
                         </div>
 
-                        <div class="hidden sm:flex items-center gap-2 text-[10px] text-slate-500">
-                            <span>Gates:</span>
-                            <span id="gate-sandbox-state" class="text-slate-400 font-bold">PENDING</span>
-                            <span>•</span>
-                            <span id="gate-quiz-state" class="text-slate-400 font-bold">0/2 QUIZ</span>
+                        <button id="send-request-btn"
+                            class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-bold text-xs sm:text-sm font-mono transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 shrink-0">
+                            <span>Send Payload</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- One-Click Probe Chips -->
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <span class="text-xs font-mono text-slate-500 mr-1">Quick Probes:</span>
+                        <div id="probe-chips" class="flex flex-wrap gap-1.5">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live 4-Node Mutating Packet Pipeline -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-950 border border-slate-800 shadow-xl space-y-3 relative overflow-hidden">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                        <span class="font-bold text-slate-200">Live Mutating Packet Pipeline Trace</span>
+                        <button id="trace-packet-btn" class="text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors">
+                            <span>▶ Re-animate Packet</span>
+                        </button>
+                    </div>
+
+                    <div class="relative pt-7 pb-2">
+                        <!-- Traveling Mutating Packet Badge -->
+                        <div id="traveling-packet" style="left: 11%; opacity: 0;"
+                            class="absolute top-0 -translate-x-1/2 z-20 px-2.5 py-1 rounded-md border bg-slate-900 border-cyan-400 text-cyan-300 font-mono text-[10px] font-bold shadow-lg whitespace-nowrap pointer-events-none flex items-center gap-1.5">
+                            <span id="packet-stage-tag" class="px-1 rounded bg-cyan-500/20 text-cyan-300">IN</span>
+                            <span id="packet-payload-label">218.png</span>
+                        </div>
+
+                        <!-- 4 Pipeline Nodes -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div id="pipe-node-1" class="p-3 rounded-xl bg-slate-900 border border-slate-700/80 transition-all">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span id="pipe-label-1" class="text-[10px] font-mono uppercase text-cyan-400 font-bold">01. HTTP Query</span>
+                                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                                </div>
+                                <div id="pipe-val-1" class="font-mono text-xs text-slate-200 truncate">filename=218.png</div>
+                            </div>
+
+                            <div id="pipe-node-2" class="p-3 rounded-xl bg-slate-900 border border-slate-700/80 transition-all">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span id="pipe-label-2" class="text-[10px] font-mono uppercase text-amber-400 font-bold">02. Filter Check</span>
+                                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                </div>
+                                <div id="pipe-val-2" class="font-mono text-xs text-slate-200 truncate">Passthrough</div>
+                            </div>
+
+                            <div id="pipe-node-3" class="p-3 rounded-xl bg-slate-900 border border-slate-700/80 transition-all">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span id="pipe-label-3" class="text-[10px] font-mono uppercase text-sky-400 font-bold">03. Path Join</span>
+                                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                </div>
+                                <div id="pipe-val-3" class="font-mono text-xs text-slate-200 truncate">/var/www/images/...</div>
+                            </div>
+
+                            <div id="pipe-node-4" class="p-3 rounded-xl bg-slate-900 border border-slate-700/80 transition-all">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span id="pipe-label-4" class="text-[10px] font-mono uppercase text-emerald-400 font-bold">04. OS Syscall</span>
+                                    <span id="pipe-status-4" class="text-[10px] font-mono px-1.5 rounded bg-emerald-500/20 text-emerald-300">200 OK</span>
+                                </div>
+                                <div id="pipe-val-4" class="font-mono text-xs text-slate-200 truncate">open()</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dual Split Telemetry View (VFS Tree on Left, HTTP Response on Right) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Left (5 Cols): Live Linux Virtual Filesystem State Tree -->
+                    <div class="lg:col-span-5 p-5 rounded-2xl bg-slate-950 border border-slate-800 shadow-xl space-y-3 flex flex-col">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                <span id="vfs-tree-title" class="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">Linux Filesystem State</span>
+                            </div>
+                            <span id="vfs-tree-subtitle" class="text-[10px] font-mono text-slate-500">Live Inode Tree</span>
+                        </div>
+
+                        <div id="vfs-tree" class="font-mono text-xs space-y-1 overflow-x-auto max-h-[300px] overflow-y-auto pr-1 flex-1">
+                            <!-- Populated dynamically -->
                         </div>
                     </div>
 
-                    <!-- Right: PortSwigger Academy Launch Button -->
+                    <!-- Right (7 Cols): Tabbed Response & Transformation Inspector -->
+                    <div class="lg:col-span-7 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl overflow-hidden flex flex-col">
+                        <div class="h-10 px-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between select-none">
+                            <div class="flex items-center gap-2">
+                                <button id="tab-btn-response" class="cockpit-tab-btn px-3 py-1 rounded-md text-xs font-mono font-bold text-emerald-400 bg-slate-900 border border-slate-700 transition-colors">
+                                    HTTP Response
+                                </button>
+                                <button id="tab-btn-trace" class="cockpit-tab-btn px-3 py-1 rounded-md text-xs font-mono font-bold text-slate-400 hover:text-slate-200 transition-colors">
+                                    Mutation Steps
+                                </button>
+                            </div>
+                            <span id="http-status-badge" class="px-2 py-0.5 rounded font-mono text-[11px] bg-slate-800 text-slate-300">
+                                200 OK
+                            </span>
+                        </div>
+
+                        <div class="p-4 flex-1 min-h-[260px] bg-slate-950/80">
+                            <!-- Pane 1: HTTP Response Body -->
+                            <div id="tab-pane-response">
+                                <pre id="http-response-preview" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 font-mono text-xs text-slate-200 whitespace-pre-wrap overflow-x-auto"></pre>
+                            </div>
+
+                            <!-- Pane 2: Mutation Steps Trace -->
+                            <div id="tab-pane-trace" class="hidden space-y-2">
+                                <div class="flex items-center justify-between text-xs font-mono pb-2 border-b border-slate-800">
+                                    <span class="text-slate-400">Step-by-Step String Transformations</span>
+                                    <span id="trace-verdict-badge" class="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300">NORMAL REQUEST</span>
+                                </div>
+                                <div id="transformation-steps" class="space-y-2">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- STAGE 3: LOGIC VERIFICATION QUIZ & OFFICIAL LAB LAUNCHPAD -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+                <!-- Left 7 Cols: Logic Quiz -->
+                <div class="lg:col-span-7 p-6 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800 mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-purple-500/15 text-purple-400 border border-purple-500/30 font-mono text-xs font-bold flex items-center justify-center">Q</span>
+                                <div>
+                                    <h3 class="text-sm font-bold text-white">Logic Verification Quiz</h3>
+                                    <p class="text-[11px] text-slate-400">Answer the 2 questions below to test your understanding of this exploit</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="quiz-score-label" class="text-xs font-mono font-bold text-purple-300 bg-purple-950/40 px-2.5 py-1 rounded border border-purple-500/30">
+                                    0 / 2 Answered Correctly
+                                </span>
+                                <button id="shuffle-quiz-btn" class="text-xs font-mono text-slate-400 hover:text-slate-200 px-2 py-1 rounded bg-slate-950 border border-slate-800 transition-colors" title="Shuffle Questions">
+                                    ↺ Shuffle
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2 Questions Container -->
+                        <div id="quiz-container" class="space-y-4">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 5 Cols: Confidence Launchpad -->
+                <div class="lg:col-span-5 p-6 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 pb-3 border-b border-slate-800 mb-4">
+                            <span class="w-6 h-6 rounded-lg bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-mono text-xs font-bold flex items-center justify-center">🚀</span>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Confidence Launchpad</h3>
+                                <p class="text-[11px] text-slate-400">Launch directly into the official PortSwigger Academy lab</p>
+                            </div>
+                        </div>
+
+                        <!-- Readiness Checklist -->
+                        <div class="space-y-3 mb-6">
+                            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <span id="gate-sandbox-icon" class="w-5 h-5 rounded-full border border-slate-700 flex items-center justify-center text-slate-600 text-xs font-mono">1</span>
+                                    <span id="gate-sandbox-desc" class="text-xs text-slate-300">Exfiltrate /etc/passwd in Sandbox</span>
+                                </div>
+                                <span id="gate-sandbox-state" class="text-[10px] font-mono text-slate-500 font-bold">PENDING</span>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <span id="gate-quiz-icon" class="w-5 h-5 rounded-full border border-slate-700 flex items-center justify-center text-slate-600 text-xs font-mono">2</span>
+                                    <span class="text-xs text-slate-300">Answer 2/2 Logic Questions Correctly</span>
+                                </div>
+                                <span id="gate-quiz-state" class="text-[10px] font-mono text-slate-500 font-bold">0/2 CORRECT</span>
+                            </div>
+                        </div>
+
+                        <!-- Explore Mode Toggle -->
+                        <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between mb-4">
+                            <div>
+                                <div class="text-xs font-bold text-slate-200">Explore Mode</div>
+                                <div class="text-[11px] text-slate-400">Unlock launch buttons without gate requirements</div>
+                            </div>
+                            <button id="explore-mode-toggle" type="button" role="switch" aria-checked="false"
+                                class="w-9 h-5 rounded-full bg-slate-800 border border-slate-700 p-0.5 transition-colors relative">
+                                <span id="explore-mode-knob" class="block w-3.5 h-3.5 rounded-full bg-slate-400 transition-transform translate-x-0"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PortSwigger Official Lab Launch Button -->
                     <div>
                         <a id="launch-wsa-btn" href="#" target="_blank" rel="noopener noreferrer"
-                            class="px-3 py-1 rounded-md text-[11px] font-mono font-bold flex items-center gap-1.5 bg-slate-800 text-slate-500 border border-slate-700 transition-all cursor-not-allowed">
-                            <span id="launch-lock-icon" class="w-3.5 h-3.5">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            class="w-full py-3.5 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed">
+                            <span id="launch-lock-icon" class="w-4 h-4">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                 </svg>
                             </span>
@@ -437,54 +492,64 @@
                     </div>
                 </div>
 
-            </div>
+            </section>
 
-            <!-- VIEW 2: EXPLOIT PLAYGROUND (ARENA) -->
-            <div id="playground-view-container" class="hidden flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto cockpit-scroll p-1">
-                <section class="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl flex-1 flex flex-col">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 font-mono text-sm font-bold flex items-center justify-center">🎯</span>
-                            <div>
-                                <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">Practical Exploit Playground</h1>
-                                <p class="text-[11px] text-slate-400">Sequential unassisted targets: craft raw payloads to test your practical exploitation skills</p>
-                            </div>
+        </div>
+
+        <!-- VIEW 2: EXPLOIT PLAYGROUND (PRACTICAL ARENA) -->
+        <div id="playground-view-container" class="hidden space-y-6">
+            <section class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 font-mono text-base font-bold flex items-center justify-center">🎯</span>
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Practical Exploit Playground</h1>
+                            <p class="text-xs sm:text-sm text-slate-400">Sequential unassisted targets: craft raw payloads to test your practical exploitation skills</p>
                         </div>
-                        <span id="arena-progress-badge"
-                            class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-rose-500/15 text-rose-300 border border-rose-500/40">
-                            0 / 3 Targets Solved
-                        </span>
                     </div>
+                    <span id="arena-progress-badge"
+                        class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-rose-500/15 text-rose-300 border border-rose-500/40">
+                        0 / 3 Targets Solved
+                    </span>
+                </div>
 
-                    <!-- Target Selector Tabs -->
-                    <div id="arena-tabs" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 shrink-0">
-                        <!-- Populated dynamically -->
-                    </div>
+                <!-- Target Selector Tabs -->
+                <div id="arena-tabs" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Populated dynamically -->
+                </div>
 
-                    <!-- Target Workspace -->
-                    <div id="arena-workspace" class="flex-1 min-h-0 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden shadow-inner">
-                        <!-- Populated dynamically -->
-                    </div>
-                </section>
-            </div>
+                <!-- Target Workspace -->
+                <div id="arena-workspace" class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden shadow-inner">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+        </div>
 
-        </main>
-    </div>
+    </main>
 
-    <!-- Hidden backward compatibility containers for UIRenderer -->
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-8 text-center text-xs text-slate-500 font-mono mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>PSA Companion &bull; Interactive PortSwigger Academy Companion</div>
+            <div class="text-[11px] text-slate-600">Educational companion workspace for PortSwigger Web Security Academy</div>
+        </div>
+    </footer>
+
+    <!-- Hidden compatibility elements for UIRenderer -->
+    <div id="common-mission-card" class="hidden"></div>
+    <div id="lab-list" class="hidden"></div>
+    <div id="sidebar-rail" class="hidden"></div>
+    <div id="sidebar-drawer" class="hidden"></div>
+    <div id="sidebar-backdrop" class="hidden"></div>
+    <div id="stepper-dots" class="hidden"></div>
+    <div id="header-module-title" class="hidden"></div>
+    <div id="header-module-tagline" class="hidden"></div>
+    <div id="global-progress-text" class="hidden"></div>
+    <div id="global-progress-bar" class="hidden"></div>
     <div id="fundamentals-body" class="hidden">
         <div id="fundamentals-pillars"></div>
         <div id="normal-motion-graphic-host"></div>
-        <button id="fundamentals-toggle-btn" class="hidden"></button>
     </div>
-    <div id="concept-bullets" class="hidden"></div>
-    <div id="global-progress-text" class="hidden"></div>
-    <div id="global-progress-bar" class="hidden"></div>
-    <div id="header-module-title" class="hidden"></div>
-    <div id="header-module-tagline" class="hidden"></div>
-    <div id="gate-sandbox-desc" class="hidden"></div>
-    <div id="gate-sandbox-icon" class="hidden"></div>
-    <div id="gate-quiz-icon" class="hidden"></div>
 
     <!-- TOAST NOTIFICATION CONTAINER -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
@@ -527,95 +592,47 @@
         const initialLabIdx = Math.max(0, Math.min(route.lab - 1, targetModule.labs.length - 1));
         uiRenderer.init(initialLabIdx, 'lab');
 
-        // Expose renderer
+        // Expose renderer to window
         window.uiRenderer = uiRenderer;
 
-        // Top Navigation Stepper & Theory Bridge Links
+        // Theory Bridge URL
         const theoryBtn = document.getElementById('theory-bridge-btn');
         if (theoryBtn) theoryBtn.href = `learn.html?module=${moduleSlug}`;
 
-        // Top Cockpit Utility Menu Popover
-        const menuBtn = document.getElementById('cockpit-menu-btn');
-        const menuDropdown = document.getElementById('cockpit-menu-dropdown');
-        if (menuBtn && menuDropdown) {
-            menuBtn.onclick = (e) => {
+        // Scalable Lab Picker Popover Logic
+        const labPickerBtn = document.getElementById('lab-picker-btn');
+        const labPickerDropdown = document.getElementById('lab-picker-dropdown');
+        const labPickerSearch = document.getElementById('lab-picker-search');
+
+        if (labPickerBtn && labPickerDropdown) {
+            labPickerBtn.onclick = (e) => {
                 e.stopPropagation();
-                menuDropdown.classList.toggle('hidden');
+                labPickerDropdown.classList.toggle('hidden');
+                if (!labPickerDropdown.classList.contains('hidden') && labPickerSearch) {
+                    labPickerSearch.focus();
+                }
             };
-            document.addEventListener('click', () => {
-                menuDropdown.classList.add('hidden');
-            });
-        }
 
-        // Sidebar Drawer Toggle Functionality
-        const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn');
-        const sidebarDrawer = document.getElementById('sidebar-drawer');
-        const closeDrawerBtn = document.getElementById('close-drawer-btn');
-        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
-
-        function toggleSidebarDrawer() {
-            if (!sidebarDrawer) return;
-            const isOpen = !sidebarDrawer.classList.contains('-translate-x-[120%]');
-            if (isOpen) {
-                sidebarDrawer.classList.add('-translate-x-[120%]');
-                if (sidebarBackdrop) sidebarBackdrop.classList.add('hidden');
-            } else {
-                sidebarDrawer.classList.remove('-translate-x-[120%]');
-                if (sidebarBackdrop) sidebarBackdrop.classList.remove('hidden');
-            }
-        }
-
-        if (sidebarToggleBtn) sidebarToggleBtn.onclick = toggleSidebarDrawer;
-        if (closeDrawerBtn) closeDrawerBtn.onclick = toggleSidebarDrawer;
-        if (sidebarBackdrop) sidebarBackdrop.onclick = toggleSidebarDrawer;
-
-        // Keyboard Shortcut: '[' or 'Ctrl+B' to toggle sidebar drawer
-        window.addEventListener('keydown', (e) => {
-            if ((e.key === '[' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) ||
-                (e.ctrlKey && e.key.toLowerCase() === 'b')) {
-                e.preventDefault();
-                toggleSidebarDrawer();
-            }
-            if (e.key === 'Escape' && sidebarDrawer && !sidebarDrawer.classList.contains('-translate-x-[120%]')) {
-                toggleSidebarDrawer();
-            }
-        });
-
-        // Inspector Deck Tabs Switching
-        const tabBtnCode = document.getElementById('tab-btn-code');
-        const tabBtnResponse = document.getElementById('tab-btn-response');
-        const tabBtnTrace = document.getElementById('tab-btn-trace');
-        const tabPaneCode = document.getElementById('tab-pane-code');
-        const tabPaneResponse = document.getElementById('tab-pane-response');
-        const tabPaneTrace = document.getElementById('tab-pane-trace');
-
-        function selectInspectorTab(tab) {
-            [tabBtnCode, tabBtnResponse, tabBtnTrace].forEach(btn => {
-                if (btn) {
-                    btn.className = 'cockpit-tab-btn px-2.5 py-1 rounded text-[11px] font-mono font-semibold text-slate-400 hover:text-slate-200 transition-colors';
+            document.addEventListener('click', (e) => {
+                if (!labPickerDropdown.contains(e.target) && e.target !== labPickerBtn) {
+                    labPickerDropdown.classList.add('hidden');
                 }
             });
-            [tabPaneCode, tabPaneResponse, tabPaneTrace].forEach(pane => {
-                if (pane) pane.classList.add('hidden');
-            });
 
-            if (tab === 'code' && tabBtnCode && tabPaneCode) {
-                tabBtnCode.className = 'cockpit-tab-btn active px-2.5 py-1 rounded text-[11px] font-mono font-semibold text-emerald-400 bg-slate-900 border border-slate-700 transition-colors';
-                tabPaneCode.classList.remove('hidden');
-            } else if (tab === 'response' && tabBtnResponse && tabPaneResponse) {
-                tabBtnResponse.className = 'cockpit-tab-btn active px-2.5 py-1 rounded text-[11px] font-mono font-semibold text-emerald-400 bg-slate-900 border border-slate-700 transition-colors';
-                tabPaneResponse.classList.remove('hidden');
-            } else if (tab === 'trace' && tabBtnTrace && tabPaneTrace) {
-                tabBtnTrace.className = 'cockpit-tab-btn active px-2.5 py-1 rounded text-[11px] font-mono font-semibold text-emerald-400 bg-slate-900 border border-slate-700 transition-colors';
-                tabPaneTrace.classList.remove('hidden');
+            // Filter search input for large catalogs (10-30+ labs)
+            if (labPickerSearch) {
+                labPickerSearch.addEventListener('input', (e) => {
+                    const query = e.target.value.toLowerCase().trim();
+                    const items = document.querySelectorAll('.lab-picker-item');
+                    items.forEach(item => {
+                        const text = item.textContent.toLowerCase();
+                        item.style.display = text.includes(query) ? '' : 'none';
+                    });
+                });
             }
         }
 
-        if (tabBtnCode) tabBtnCode.onclick = () => selectInspectorTab('code');
-        if (tabBtnResponse) tabBtnResponse.onclick = () => selectInspectorTab('response');
-        if (tabBtnTrace) tabBtnTrace.onclick = () => selectInspectorTab('trace');
-
-        // Header Stepper Buttons
+        // Stepper Previous / Next Buttons
         const prevBtn = document.getElementById('prev-lab-btn');
         const nextBtn = document.getElementById('next-lab-btn');
         if (prevBtn) {
@@ -633,7 +650,49 @@
             };
         }
 
-        // Backup / Restore
+        // Exploit Playground Buttons
+        const headerPgBtn = document.getElementById('header-playground-btn');
+        const pickerPgBtn = document.getElementById('picker-playground-btn');
+        if (headerPgBtn) headerPgBtn.onclick = () => uiRenderer.showPlaygroundView();
+        if (pickerPgBtn) pickerPgBtn.onclick = () => {
+            uiRenderer.showPlaygroundView();
+            labPickerDropdown?.classList.add('hidden');
+        };
+
+        // Tab Switching for Response vs Mutation Trace
+        const tabBtnResponse = document.getElementById('tab-btn-response');
+        const tabBtnTrace = document.getElementById('tab-btn-trace');
+        const tabPaneResponse = document.getElementById('tab-pane-response');
+        const tabPaneTrace = document.getElementById('tab-pane-trace');
+
+        if (tabBtnResponse && tabBtnTrace) {
+            tabBtnResponse.onclick = () => {
+                tabBtnResponse.className = 'cockpit-tab-btn px-3 py-1 rounded-md text-xs font-mono font-bold text-emerald-400 bg-slate-900 border border-slate-700 transition-colors';
+                tabBtnTrace.className = 'cockpit-tab-btn px-3 py-1 rounded-md text-xs font-mono font-bold text-slate-400 hover:text-slate-200 transition-colors';
+                tabPaneResponse.classList.remove('hidden');
+                tabPaneTrace.classList.add('hidden');
+            };
+            tabBtnTrace.onclick = () => {
+                tabBtnTrace.className = 'cockpit-tab-btn px-3 py-1 rounded-md text-xs font-mono font-bold text-emerald-400 bg-slate-900 border border-slate-700 transition-colors';
+                tabBtnResponse.className = 'cockpit-tab-btn px-3 py-1 rounded-md text-xs font-mono font-bold text-slate-400 hover:text-slate-200 transition-colors';
+                tabPaneTrace.classList.remove('hidden');
+                tabPaneResponse.classList.add('hidden');
+            };
+        }
+
+        // Menu Dropdown (Export, Import, Reset)
+        const menuBtn = document.getElementById('cockpit-menu-btn');
+        const menuDropdown = document.getElementById('cockpit-menu-dropdown');
+        if (menuBtn && menuDropdown) {
+            menuBtn.onclick = (e) => {
+                e.stopPropagation();
+                menuDropdown.classList.toggle('hidden');
+            };
+            document.addEventListener('click', () => {
+                menuDropdown.classList.add('hidden');
+            });
+        }
+
         document.getElementById('export-backup-btn').onclick = () => uiRenderer.exportBackup();
         document.getElementById('import-backup-btn').onclick = () => document.getElementById('import-file-input').click();
         document.getElementById('import-file-input').onchange = (e) => {

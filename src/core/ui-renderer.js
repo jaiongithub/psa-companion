@@ -166,10 +166,24 @@ export class UIRenderer {
         if (sidebarDrawer) sidebarDrawer.classList.add('-translate-x-[120%]');
         if (sidebarBackdrop) sidebarBackdrop.classList.add('hidden');
 
-        // Cockpit Lab Pill
+        // Cockpit Lab Pill & Dropdown Label
         const cockpitLabPill = document.getElementById('cockpit-lab-pill');
         if (cockpitLabPill) {
             cockpitLabPill.textContent = `Lab ${lab.number}: ${lab.title}`;
+        }
+        const pickerLabel = document.getElementById('lab-picker-label');
+        if (pickerLabel) {
+            pickerLabel.textContent = `Lab ${lab.number}: ${lab.title}`;
+        }
+
+        // Lab Specific Vulnerability & Analogy Cards
+        const vulnSummaryEl = document.getElementById('lab-vulnerability-summary');
+        if (vulnSummaryEl) {
+            vulnSummaryEl.textContent = lab.vulnerabilitySummary || (lab.bullets && lab.bullets[0]) || '';
+        }
+        const analogySummaryEl = document.getElementById('lab-analogy-summary');
+        if (analogySummaryEl) {
+            analogySummaryEl.textContent = lab.labAnalogy || '';
         }
 
         // Header info
@@ -273,6 +287,10 @@ export class UIRenderer {
         const cockpitLabPill = document.getElementById('cockpit-lab-pill');
         if (cockpitLabPill) {
             cockpitLabPill.textContent = 'Exploit Playground';
+        }
+        const pickerLabel = document.getElementById('lab-picker-label');
+        if (pickerLabel) {
+            pickerLabel.textContent = '🎯 Exploit Playground';
         }
 
         // Switch main workspace view: hide lab cockpit, show exploit playground
@@ -398,6 +416,42 @@ export class UIRenderer {
         const compactProg = document.getElementById('compact-progress-label');
         if (compactProg) {
             compactProg.textContent = `${readyCount}/${totalLabs}`;
+        }
+
+        // Populate Scalable Header Lab Dropdown Picker (#lab-picker-list)
+        const pickerList = document.getElementById('lab-picker-list');
+        if (pickerList) {
+            pickerList.innerHTML = this.moduleConfig.labs.map((l, idx) => {
+                const isCurrent = this.currentView === 'lab' && idx === this.activeLabIndex;
+                const complete = this.stateManager.isLabComplete(l);
+                const activeClass = isCurrent
+                    ? 'bg-slate-800 text-cyan-300 font-bold border-l-2 border-cyan-400'
+                    : 'text-slate-300 hover:bg-slate-800/60 hover:text-white';
+                const statusBadge = complete
+                    ? '<span class="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-500/30">✓ READY</span>'
+                    : '<span class="text-[10px] font-mono text-slate-500">PENDING</span>';
+
+                return `
+                    <button type="button" data-picker-idx="${idx}"
+                        class="lab-picker-item w-full text-left px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 transition-colors ${activeClass}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400">
+                                ${l.number}
+                            </span>
+                            <span class="text-xs truncate">${escapeHtml(l.title)}</span>
+                        </div>
+                        ${statusBadge}
+                    </button>
+                `;
+            }).join('');
+
+            pickerList.querySelectorAll('.lab-picker-item').forEach(btn => {
+                btn.onclick = () => {
+                    const idx = parseInt(btn.getAttribute('data-picker-idx'), 10);
+                    this.selectLab(idx);
+                    document.getElementById('lab-picker-dropdown')?.classList.add('hidden');
+                };
+            });
         }
 
         // Stepper Dots in Top Cockpit Bar

@@ -55,6 +55,8 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-simple',
         filterBadge: 'NO FILTER',
         backendFile: 'image_loader.py',
+        vulnerabilitySummary: 'The application appends the user-supplied filename directly to the base directory path without any validation or filtering. By inserting parent directory tokens (../../../), an attacker can escape the web folder and read sensitive operating system files like /etc/passwd.',
+        labAnalogy: 'Asking an archive clerk stationed in a basement brochure room for documents, but including instructions to climb the stairs out of the room into the executive suite.',
         bullets: [
             'The server appends the user-supplied <code>filename</code> directly onto <code>/var/www/images/</code> without any filtering.',
             'In operating systems, <code>../</code> tells the filesystem to step up one directory level.',
@@ -156,6 +158,8 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-absolute-path-bypass',
         filterBadge: 'BLOCKS ../',
         backendFile: 'image_loader.js',
+        vulnerabilitySummary: 'The application explicitly blocks relative climbing tokens like "../", but standard path resolution functions (like path.resolve or os.path.join) reset to the computer root whenever an argument begins with a leading slash "/". Supplying an absolute path like "/etc/passwd" completely bypasses the filter.',
+        labAnalogy: 'The building guard blocks visitors from walking up the basement staircase, but leaves the elevator button to the executive suite completely unlocked.',
         bullets: [
             'The application checks for and blocks any input containing <code>../</code> or <code>..\\</code>.',
             'However, it neglects to check whether the input begins with a leading slash <code>/</code> (an absolute path).',
@@ -280,6 +284,8 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-sequences-stripped-non-recursively',
         filterBadge: 'STRIP ../ (1x)',
         backendFile: 'sanitize.php',
+        vulnerabilitySummary: 'The application attempts to clean inputs by stripping "../" once in a single non-recursive pass. When an attacker sends nested sequences like "....//", removing the middle "../" causes the outer characters to collapse inwards and reform a live "../" traversal token.',
+        labAnalogy: 'Cutting the middle out of an accordion sandwich: when the center slice is pulled out, the two ends snap together into the exact same shape.',
         bullets: [
             'Instead of blocking, the server attempts to clean input by stripping <code>../</code> once (single pass).',
             'Because the strip only runs once, nested patterns like <code>....//</code> collapse into valid <code>../</code> sequences.',
@@ -383,6 +389,8 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-sequences-stripped-with-superfluous-url-decode',
         filterBadge: 'DOUBLE DECODE',
         backendFile: 'gateway_filter.java',
+        vulnerabilitySummary: 'A front-end web server or reverse proxy inspects input after a single URL-decode, passing benign-looking "%2e%2e%2f" tokens. Then the back-end application redundantly URL-decodes the parameter a second time, restoring the dangerous "../" sequence right before reading the file.',
+        labAnalogy: 'A double-sealed envelope: the front desk security inspects the outer envelope and finds harmless cipher text, but the recipient unpeels the inner layer to reveal the hidden command.',
         bullets: [
             'The web server URL-decodes the query parameter once before checking for <code>../</code>.',
             'After the security check passes, the application executes a <strong>second URL-decode</strong> before opening the file.',
@@ -505,6 +513,8 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-validate-start-of-path',
         filterBadge: 'PREFIX CHECK',
         backendFile: 'media_controller.go',
+        vulnerabilitySummary: 'The application enforces that the requested path must begin with the expected base directory (/var/www/images/). However, because it fails to canonicalize the path before checking, attackers can include the required prefix and immediately append relative climbing sequences right after it (/var/www/images/../../../etc/passwd).',
+        labAnalogy: 'A building entrance that only checks if you step in through the main front revolving door, but ignores where you walk once you are inside the lobby.',
         bullets: [
             'The client transmits the full file path (e.g., <code>/var/www/images/218.png</code>).',
             'The backend verifies that the raw string begins with <code>/var/www/images/</code> before opening it.',
@@ -626,6 +636,8 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-validate-file-extension-null-byte-bypass',
         filterBadge: 'NULL BYTE %00',
         backendFile: 'legacy_image.c / php',
+        vulnerabilitySummary: 'The application enforces that the filename parameter must end with an approved extension like ".png". In legacy C-backed runtimes, a null byte (%00 / 0x00) marks the end of a string in memory. Appending "%00.png" satisfies the high-level suffix validation check while the operating system syscall stops reading at the null byte, opening /etc/passwd instead.',
+        labAnalogy: 'Writing a real destination address in permanent ink, followed by an invisible eraser symbol and a fake label to fool the postal inspector.',
         bullets: [
             'Application code verifies that the decoded filename ends with an expected extension (<code>.png</code>).',
             'However, underlying C-based OS file calls treat a null byte (<code>0x00</code> / <code>%00</code>) as the end of the string.',
