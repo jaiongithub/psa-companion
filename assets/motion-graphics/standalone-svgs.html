@@ -1,0 +1,478 @@
+<!-- =========================================================================
+     PSA COMPANION - EMBEDDABLE SVG MOTION GRAPHICS SUITE
+     Self-contained, responsive, zero-dependency, cyber-dark theme
+     ========================================================================= -->
+
+<!-- =========================================================================
+     GRAPHIC 1: WHAT IS PATH TRAVERSAL? (Normal vs Traversal Inode Escape)
+     Dimensions: viewBox="0 0 800 280", Responsive, Pure SVG + SMIL
+     ========================================================================= -->
+<svg viewBox="0 0 800 280" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-2xl select-none font-mono" role="img" aria-label="What is Path Traversal animated vector graphic" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradients & Glows -->
+    <linearGradient id="pt1-bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </linearGradient>
+    <filter id="pt1-glow-green" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="pt1-glow-rose" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="pt1-arr-cyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#06b6d4"/>
+    </marker>
+    <marker id="pt1-arr-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="pt1-arr-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+    </marker>
+  </defs>
+
+  <!-- Background subtle cyber grid -->
+  <pattern id="pt1-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+    <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1e293b" stroke-width="0.5" stroke-opacity="0.5"/>
+  </pattern>
+  <rect width="800" height="280" fill="#020617"/>
+  <rect width="800" height="280" fill="url(#pt1-grid)"/>
+
+  <!-- ZONE 1: HTTP CLIENT BROWSER (x: 20 to 220) -->
+  <g transform="translate(20, 20)">
+    <rect x="0" y="0" width="200" height="240" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+    <!-- Browser Titlebar -->
+    <rect x="0" y="0" width="200" height="24" rx="8" fill="#0f172a"/>
+    <circle cx="12" cy="12" r="3" fill="#f43f5e"/>
+    <circle cx="22" cy="12" r="3" fill="#f59e0b"/>
+    <circle cx="32" cy="12" r="3" fill="#10b981"/>
+    <text x="44" y="15" fill="#64748b" font-size="7.5" font-weight="bold">Web Browser (Client)</text>
+
+    <!-- Address Bar -->
+    <rect x="10" y="32" width="180" height="20" rx="4" fill="#020617" stroke="#334155"/>
+    <text x="16" y="45" fill="#94a3b8" font-size="7">https://victim-shop.com</text>
+
+    <!-- Request 1: Normal Query -->
+    <rect x="10" y="60" width="180" height="38" rx="4" fill="#052e16" fill-opacity="0.3" stroke="#10b981" stroke-width="0.8"/>
+    <text x="16" y="74" fill="#34d399" font-size="7.5" font-weight="bold">A. Benign Request</text>
+    <text x="16" y="88" fill="#a7f3d0" font-size="7">GET /image?filename=<tspan fill="#ffffff" font-weight="bold">218.png</tspan></text>
+
+    <!-- Request 2: Traversal Payload -->
+    <rect x="10" y="106" width="180" height="42" rx="4" fill="#200a12" fill-opacity="0.4" stroke="#f43f5e" stroke-width="1"/>
+    <text x="16" y="120" fill="#fb7185" font-size="7.5" font-weight="bold">B. Traversal Exploit</text>
+    <text x="16" y="133" fill="#fda4af" font-size="7">GET /image?filename=</text>
+    <text x="16" y="143" fill="#f43f5e" font-size="7.5" font-weight="bold">../../../etc/passwd</text>
+
+    <!-- Response Sink -->
+    <rect x="10" y="156" width="180" height="74" rx="4" fill="#020617" stroke="#1e293b"/>
+    <text x="16" y="171" fill="#64748b" font-size="7" font-weight="bold">CLIENT RECEPTION SINK</text>
+    <text x="16" y="187" fill="#34d399" font-size="7">✓ 200 OK: image/png (218.png)</text>
+    <text x="16" y="202" fill="#fb7185" font-size="7">🚨 200 OK: root:x:0:0:root...</text>
+    <text x="16" y="220" fill="#f59e0b" font-size="6.5">⚠️ OS /etc/passwd leaked to network!</text>
+  </g>
+
+  <!-- INGRESS CONNECTOR LINES -->
+  <path d="M 220 100 L 255 100" stroke="#06b6d4" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#pt1-arr-cyan)"/>
+  <circle r="3.5" fill="#06b6d4">
+    <animateMotion dur="2.2s" repeatCount="indefinite" path="M 220 100 L 255 100"/>
+  </circle>
+
+  <!-- ZONE 2: WEB APPLICATION PROCESS (x: 260 to 460) -->
+  <g transform="translate(260, 20)">
+    <rect x="0" y="0" width="200" height="240" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+    <rect x="0" y="0" width="200" height="24" rx="8" fill="#0f172a"/>
+    <text x="12" y="15" fill="#38bdf8" font-size="8" font-weight="bold">Web Server & Backend Code</text>
+
+    <!-- Naive String Concatenation Box -->
+    <rect x="10" y="32" width="180" height="72" rx="4" fill="#020617" stroke="#334155"/>
+    <text x="16" y="47" fill="#f59e0b" font-size="7" font-weight="bold">NAIVE STRING CONCATENATION:</text>
+    <text x="16" y="62" fill="#94a3b8" font-size="7">base = "/var/www/images/"</text>
+    <text x="16" y="76" fill="#cbd5e1" font-size="7.5">path = base + req.filename</text>
+    <text x="16" y="94" fill="#f43f5e" font-size="6.5">❌ No boundary validation check!</text>
+
+    <!-- Evaluated Path String Buffer -->
+    <rect x="10" y="112" width="180" height="52" rx="4" fill="#020617" stroke="#1e293b"/>
+    <text x="16" y="126" fill="#64748b" font-size="7">RESULTING SYNTACTIC PATH:</text>
+    <text x="16" y="140" fill="#34d399" font-size="7">/var/www/images/218.png</text>
+    <text x="16" y="154" fill="#fda4af" font-size="7" font-weight="bold">/var/www/images/../../../etc/passwd</text>
+
+    <!-- Kernel Syscall Box -->
+    <rect x="10" y="172" width="180" height="58" rx="4" fill="#0f172a" stroke="#1e293b"/>
+    <text x="16" y="188" fill="#cbd5e1" font-size="7.5" font-weight="bold">KERNEL SYSCALL: open(path)</text>
+    <text x="16" y="202" fill="#64748b" font-size="7">The OS Virtual Filesystem (VFS)</text>
+    <text x="16" y="216" fill="#94a3b8" font-size="7">interprets ".." as parent inode</text>
+  </g>
+
+  <!-- CONNECTOR WEB APP -> VFS -->
+  <path d="M 460 135 L 490 135" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3 3"/>
+
+  <!-- ZONE 3: OPERATING SYSTEM VFS & INODE MAP (x: 490 to 780) -->
+  <g transform="translate(490, 20)">
+    <rect x="0" y="0" width="290" height="240" rx="8" fill="#030712" stroke="#1e293b" stroke-width="1.2"/>
+    <rect x="0" y="0" width="290" height="24" rx="8" fill="#090d16"/>
+    <text x="12" y="15" fill="#94a3b8" font-size="8" font-weight="bold">Linux Virtual Filesystem (VFS)</text>
+
+    <!-- ROOT DIRECTORY: / (Inode #2) -->
+    <rect x="12" y="32" width="266" height="42" rx="5" fill="#180a14" stroke="#f43f5e" stroke-width="1.4"/>
+    <text x="22" y="47" fill="#fb7185" font-size="8" font-weight="bold">/ (System Root Directory)</text>
+    
+    <!-- Target File: /etc/passwd -->
+    <rect x="135" y="38" width="135" height="30" rx="4" fill="#0b1120" stroke="#f43f5e" stroke-width="1.2"/>
+    <text x="144" y="56" fill="#fda4af" font-size="8" font-weight="bold">🔑 /etc/passwd</text>
+    <circle cx="258" cy="53" r="4" fill="#f43f5e" filter="url(#pt1-glow-rose)">
+      <animate attributeName="opacity" values="0.3;1;0.3" dur="1.2s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Intermediate Level: /var -->
+    <rect x="24" y="80" width="254" height="26" rx="4" fill="#090d16" stroke="#1e293b"/>
+    <text x="34" y="97" fill="#cbd5e1" font-size="7.5">📁 /var</text>
+    <text x="220" y="97" fill="#64748b" font-size="7">inode 1042</text>
+
+    <!-- Intermediate Level: /var/www -->
+    <rect x="36" y="112" width="242" height="26" rx="4" fill="#090d16" stroke="#1e293b"/>
+    <text x="46" y="129" fill="#cbd5e1" font-size="7.5">📁 /var/www</text>
+    <text x="220" y="129" fill="#64748b" font-size="7">inode 1049</text>
+
+    <!-- SANDBOXED JAIL: /var/www/images/ -->
+    <rect x="48" y="144" width="230" height="86" rx="6" fill="#052e16" fill-opacity="0.35" stroke="#10b981" stroke-width="1.6"/>
+    <text x="58" y="162" fill="#34d399" font-size="8" font-weight="bold">🛡️ SANDBOX: /var/www/images/</text>
+
+    <!-- Permitted Asset: 218.png -->
+    <rect x="58" y="172" width="210" height="28" rx="4" fill="#0b1120" stroke="#10b981"/>
+    <text x="68" y="190" fill="#6ee7b7" font-size="8" font-weight="bold">🖼️ 218.png</text>
+    <text x="185" y="190" fill="#10b981" font-size="7">✓ IN-BOUNDS</text>
+
+    <text x="58" y="222" fill="#64748b" font-size="6.5">Legitimate assets strictly localized inside sandbox</text>
+  </g>
+
+  <!-- ANIMATED TRAJECTORY A: NORMAL CONFINED IN-BOUNDS PATH -->
+  <path d="M 460 135 C 475 135, 520 205, 545 205" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="3 3" marker-end="url(#pt1-arr-green)"/>
+  <circle r="4" fill="#34d399" filter="url(#pt1-glow-green)">
+    <animateMotion dur="2.4s" repeatCount="indefinite" path="M 460 135 C 475 135, 520 205, 545 205"/>
+  </circle>
+
+  <!-- ANIMATED TRAJECTORY B: TRAVERSAL ESCAPE CLIMBING OUT -->
+  <!-- Steps: images -> www (step 1) -> var (step 2) -> root (step 3) -> /etc/passwd -->
+  <path d="M 460 135 C 475 135, 500 200, 525 200 C 535 160, 510 135, 530 130 C 540 95, 515 90, 535 85 C 545 55, 580 55, 625 55" fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#pt1-arr-rose)"/>
+  <circle r="5" fill="#fb7185" filter="url(#pt1-glow-rose)">
+    <animateMotion dur="3.2s" repeatCount="indefinite" path="M 460 135 C 475 135, 500 200, 525 200 C 535 160, 510 135, 530 130 C 540 95, 515 90, 535 85 C 545 55, 580 55, 625 55"/>
+  </circle>
+
+  <!-- Stepping Indicators -->
+  <rect x="475" y="162" width="46" height="15" rx="3" fill="#1e1b2e" stroke="#f43f5e" stroke-width="0.8"/>
+  <text x="479" y="173" fill="#fda4af" font-size="6.5">1. [..] /www</text>
+
+  <rect x="475" y="112" width="46" height="15" rx="3" fill="#1e1b2e" stroke="#f43f5e" stroke-width="0.8"/>
+  <text x="479" y="123" fill="#fda4af" font-size="6.5">2. [..] /var</text>
+
+  <rect x="475" y="72" width="46" height="15" rx="3" fill="#f43f5e"/>
+  <text x="478" y="83" fill="#020617" font-size="6.5" font-weight="bold">3. [..] ROOT</text>
+</svg>
+
+
+<!-- =========================================================================
+     GRAPHIC 2: THE PARENT DIRECTORY (..) AND ROOT CEILING INVARIANT
+     Dimensions: viewBox="0 0 800 250", Responsive, Pure SVG + SMIL
+     ========================================================================= -->
+<svg viewBox="0 0 800 250" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-2xl select-none font-mono" role="img" aria-label="Root Ceiling Invariant animated vector graphic" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pt2-ceilingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="50%" stop-color="#4c1d95"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <pattern id="pt2-stripes" width="16" height="16" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="16" stroke="#f59e0b" stroke-width="4" opacity="0.3"/>
+    </pattern>
+    <marker id="pt2-arr-bounce" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="250" fill="#020617"/>
+
+  <!-- REINFORCED SYSTEM ROOT CEILING BEAM -->
+  <g transform="translate(30, 16)">
+    <rect x="0" y="0" width="740" height="32" rx="6" fill="url(#pt2-ceilingGrad)" stroke="#8b5cf6" stroke-width="1.8"/>
+    <rect x="0" y="0" width="740" height="32" rx="6" fill="url(#pt2-stripes)"/>
+    <text x="20" y="21" fill="#f8fafc" font-size="10.5" font-weight="bold">
+      🛡️ IMPENETRABLE ROOT CEILING: / (POSIX INODE #2: PARENT POINTS TO ITSELF)
+    </text>
+    <rect x="545" y="5" width="180" height="22" rx="4" fill="#0f172a" stroke="#8b5cf6"/>
+    <text x="557" y="20" fill="#c084fc" font-size="8.5" font-weight="bold">cd /.. ➔ STILL / (CLAMPED)</text>
+  </g>
+
+  <!-- INODE DIRECTORY LADDER -->
+  <!-- Level 0: System Root (inode #2) -->
+  <g transform="translate(50, 60)">
+    <rect x="0" y="0" width="700" height="34" rx="5" fill="#180a14" stroke="#f43f5e" stroke-width="1.2"/>
+    <text x="14" y="21" fill="#fb7185" font-size="8.5" font-weight="bold">Level 0: / (Root Inode #2)</text>
+    <rect x="200" y="5" width="160" height="24" rx="3" fill="#0b1120" stroke="#f43f5e"/>
+    <text x="210" y="21" fill="#fda4af" font-size="8" font-weight="bold">🔑 TARGET: /etc/passwd</text>
+    <text x="480" y="21" fill="#94a3b8" font-size="7.5">Inode parent table: [ . = 2, .. = 2 ]</text>
+  </g>
+
+  <!-- Level 1: /var (inode #1042) -->
+  <g transform="translate(90, 102)">
+    <rect x="0" y="0" width="660" height="34" rx="5" fill="#0f172a" stroke="#1e293b"/>
+    <text x="14" y="21" fill="#cbd5e1" font-size="8.5" font-weight="bold">Level 1: /var</text>
+    <text x="120" y="21" fill="#64748b" font-size="7.5">Operating System Variables (inode 1042)</text>
+    <text x="440" y="21" fill="#64748b" font-size="7">../ climbs to Root</text>
+  </g>
+
+  <!-- Level 2: /var/www (inode #1049) -->
+  <g transform="translate(130, 144)">
+    <rect x="0" y="0" width="620" height="34" rx="5" fill="#0f172a" stroke="#1e293b"/>
+    <text x="14" y="21" fill="#cbd5e1" font-size="8.5" font-weight="bold">Level 2: /var/www</text>
+    <text x="150" y="21" fill="#64748b" font-size="7.5">Web Application Tree (inode 1049)</text>
+    <text x="400" y="21" fill="#64748b" font-size="7">../ climbs to /var</text>
+  </g>
+
+  <!-- Level 3: /var/www/images/ (Starting Base) -->
+  <g transform="translate(170, 186)">
+    <rect x="0" y="0" width="580" height="40" rx="6" fill="#052e16" fill-opacity="0.45" stroke="#10b981" stroke-width="1.6"/>
+    <text x="14" y="24" fill="#34d399" font-size="9" font-weight="bold">Level 3: /var/www/images/ (SANDBOX STARTING BASE)</text>
+    <rect x="360" y="7" width="100" height="26" rx="3" fill="#020617" stroke="#10b981"/>
+    <text x="372" y="23" fill="#6ee7b7" font-size="8">🖼️ 218.png</text>
+  </g>
+
+  <!-- ANIMATED TRAVERSAL CLIMBER VECTOR -->
+  <!-- Climbs Level 3 -> 2 -> 1 -> Root -> Ceiling Bounce -> /etc/passwd -->
+  <path d="M 200 206 L 160 161 L 120 119 L 80 77 L 80 44 L 105 32 L 105 44 L 260 77" fill="none" stroke="#f43f5e" stroke-width="2.4" stroke-dasharray="5 3" marker-end="url(#pt2-arr-bounce)"/>
+  <circle r="5" fill="#ec4899">
+    <animateMotion dur="3.8s" repeatCount="indefinite" path="M 200 206 L 160 161 L 120 119 L 80 77 L 80 44 L 105 32 L 105 44 L 260 77"/>
+  </circle>
+
+  <!-- Step callout badges -->
+  <g transform="translate(140, 155)">
+    <rect width="45" height="16" rx="3" fill="#1e1b2e" stroke="#f43f5e"/>
+    <text x="5" y="11" fill="#fda4af" font-size="6.5">1. [..] /www</text>
+  </g>
+  <g transform="translate(100, 113)">
+    <rect width="45" height="16" rx="3" fill="#1e1b2e" stroke="#f43f5e"/>
+    <text x="5" y="11" fill="#fda4af" font-size="6.5">2. [..] /var</text>
+  </g>
+  <g transform="translate(60, 71)">
+    <rect width="45" height="16" rx="3" fill="#f43f5e"/>
+    <text x="5" y="11" fill="#020617" font-size="6.5" font-weight="bold">3. [..] ROOT</text>
+  </g>
+  <!-- Bounce badge -->
+  <g transform="translate(75, 22)">
+    <rect width="115" height="18" rx="3" fill="#ec4899"/>
+    <text x="6" y="12" fill="#020617" font-size="7" font-weight="bold">4 & 5. [..] CLAMP TO /</text>
+  </g>
+
+  <!-- Explanatory note -->
+  <text x="380" y="240" fill="#fde68a" font-size="7">
+    💡 SURPLUS INVARIANT: Attacker sends 10x "../". Steps 1-3 reach root. Steps 4-10 clamp at root. The path resolves safely to /etc/passwd without crashing!
+  </text>
+</svg>
+
+
+<!-- =========================================================================
+     GRAPHIC 3: FILTER BYPASS MECHANICS (Single-Pass Strip & Double Decode)
+     Dimensions: viewBox="0 0 800 240", Responsive, Pure SVG + SMIL
+     ========================================================================= -->
+<svg viewBox="0 0 800 240" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-2xl select-none font-mono" role="img" aria-label="Filter Bypass Mechanics animated vector graphic" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pt3-arr-amb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="240" fill="#020617"/>
+
+  <!-- LEFT PANEL: TRICK A - SINGLE-PASS NON-RECURSIVE STRIP (....//) -->
+  <g transform="translate(20, 15)">
+    <rect x="0" y="0" width="370" height="210" rx="8" fill="#0b1120" stroke="#f59e0b" stroke-width="1.2"/>
+    <rect x="0" y="0" width="370" height="24" rx="8" fill="#180f08"/>
+    <text x="14" y="16" fill="#fbbf24" font-size="8.5" font-weight="bold">TRICK A: SINGLE-PASS STRIP COLLAPSE (....//)</text>
+
+    <!-- Stage 1: Raw Input -->
+    <rect x="12" y="34" width="346" height="38" rx="4" fill="#020617" stroke="#334155"/>
+    <text x="18" y="48" fill="#94a3b8" font-size="7">1. Attacker crafts nested input:</text>
+    <text x="18" y="63" fill="#fde68a" font-size="9" font-weight="bold">....//....//etc/passwd</text>
+
+    <!-- Stage 2: Flawed Sanitizer deletes inner ../ -->
+    <rect x="12" y="80" width="346" height="66" rx="4" fill="#020617" stroke="#f59e0b" stroke-dasharray="3 2"/>
+    <text x="18" y="94" fill="#f59e0b" font-size="7" font-weight="bold">2. Flawed Sanitizer: input.replace("../", "") [1 pass only]</text>
+    
+    <!-- Character inspection visualization -->
+    <text x="18" y="112" fill="#38bdf8" font-size="10">.</text>
+    <text x="28" y="112" fill="#f43f5e" font-size="10" font-weight="bold">
+      [../]
+      <animate attributeName="opacity" values="1;0.1;1" dur="2s" repeatCount="indefinite"/>
+    </text>
+    <text x="64" y="112" fill="#38bdf8" font-size="10">./</text>
+    <text x="90" y="112" fill="#64748b" font-size="7">✂️ Inner [../] is deleted once</text>
+    
+    <text x="18" y="134" fill="#ef4444" font-size="7">Outer characters "." and "./" are pushed together!</text>
+
+    <!-- Stage 3: Weaponized Reconstitution -->
+    <rect x="12" y="154" width="346" height="46" rx="4" fill="#1c0a10" stroke="#f43f5e" stroke-width="1.2"/>
+    <text x="18" y="170" fill="#94a3b8" font-size="7">3. Magnetic Snap: Outer remnants fuse into an active payload:</text>
+    <text x="18" y="188" fill="#fda4af" font-size="9" font-weight="bold">
+      "." + "./" ➔ <tspan fill="#ffffff">../</tspan> ➔ /etc/passwd accessed!
+    </text>
+  </g>
+
+  <!-- RIGHT PANEL: TRICK B - DOUBLE URL ENCODING PIPELINE (%252e) -->
+  <g transform="translate(410, 15)">
+    <rect x="0" y="0" width="370" height="210" rx="8" fill="#0b1120" stroke="#a855f7" stroke-width="1.2"/>
+    <rect x="0" y="0" width="370" height="24" rx="8" fill="#170c24"/>
+    <text x="14" y="16" fill="#c084fc" font-size="8.5" font-weight="bold">TRICK B: MULTI-TIER DOUBLE URL DECODING (%252e)</text>
+
+    <!-- Stage 1: Ingress -->
+    <rect x="12" y="34" width="346" height="42" rx="4" fill="#020617" stroke="#334155"/>
+    <text x="18" y="48" fill="#94a3b8" font-size="7">1. Browser sends double-encoded query:</text>
+    <text x="18" y="64" fill="#c084fc" font-size="8.5" font-weight="bold">%252e%252e%252f (%25 is hex for "%")</text>
+
+    <!-- Stage 2: Front-End WAF Inspection -->
+    <rect x="12" y="84" width="346" height="52" rx="4" fill="#052e16" fill-opacity="0.4" stroke="#10b981"/>
+    <text x="18" y="98" fill="#34d399" font-size="7" font-weight="bold">2. Reverse Proxy / WAF Decode Pass 1:</text>
+    <text x="18" y="112" fill="#a7f3d0" font-size="7.5">%252e ➔ %2e%2e%2f</text>
+    <text x="18" y="126" fill="#10b981" font-size="7">✓ WAF rule checks for literal "../" ➔ Not found! Passed!</text>
+
+    <!-- Stage 3: Backend Application Execution -->
+    <rect x="12" y="144" width="346" height="56" rx="4" fill="#1c0a10" stroke="#f43f5e" stroke-width="1.2"/>
+    <text x="18" y="158" fill="#fb7185" font-size="7" font-weight="bold">3. Backend Web Framework Decode Pass 2:</text>
+    <text x="18" y="172" fill="#fda4af" font-size="7.5">%2e ➔ "." , %2f ➔ "/" ➔ Unpacks into literal "../" !</text>
+    <text x="18" y="188" fill="#f43f5e" font-size="7" font-weight="bold">🚨 OS executes: /var/www/images/../../etc/passwd</text>
+  </g>
+</svg>
+
+
+<!-- =========================================================================
+     GRAPHIC 4: HOW THE DEFENSE WORKS (The Canonical Path Gatekeeper)
+     Dimensions: viewBox="0 0 800 240", Responsive, Pure SVG + SMIL
+     ========================================================================= -->
+<svg viewBox="0 0 800 240" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-2xl select-none font-mono" role="img" aria-label="Canonical Path Gatekeeper animated vector graphic" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pt4-arr-cyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#06b6d4"/>
+    </marker>
+    <marker id="pt4-arr-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="pt4-arr-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="240" fill="#020617"/>
+
+  <!-- STEP 1: UNTRUSTED USER INPUT (x: 20 to 190) -->
+  <g transform="translate(20, 20)">
+    <rect x="0" y="0" width="170" height="200" rx="8" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+    <rect x="0" y="0" width="170" height="24" rx="8" fill="#0f172a"/>
+    <text x="12" y="16" fill="#38bdf8" font-size="8" font-weight="bold">1. Untrusted Input</text>
+
+    <rect x="10" y="32" width="150" height="42" rx="4" fill="#020617" stroke="#10b981" stroke-width="0.8"/>
+    <text x="16" y="47" fill="#34d399" font-size="7" font-weight="bold">Stream A (Benign):</text>
+    <text x="16" y="62" fill="#a7f3d0" font-size="8">photo.jpg</text>
+
+    <rect x="10" y="82" width="150" height="46" rx="4" fill="#020617" stroke="#f43f5e" stroke-width="0.8"/>
+    <text x="16" y="97" fill="#fb7185" font-size="7" font-weight="bold">Stream B (Exploit):</text>
+    <text x="16" y="112" fill="#fda4af" font-size="7.5" font-weight="bold">../../../etc/passwd</text>
+
+    <rect x="10" y="136" width="150" height="54" rx="4" fill="#0f172a"/>
+    <text x="16" y="152" fill="#64748b" font-size="7">BASE DIRECTORY:</text>
+    <text x="16" y="166" fill="#cbd5e1" font-size="7.5" font-weight="bold">/var/www/images/</text>
+    <text x="16" y="180" fill="#94a3b8" font-size="6.5">Pre-canonical join executed</text>
+  </g>
+
+  <!-- CONNECTOR 1 -> 2 -->
+  <path d="M 190 120 L 220 120" stroke="#06b6d4" stroke-width="2" stroke-dasharray="3 3" marker-end="url(#pt4-arr-cyan)"/>
+
+  <!-- STEP 2: THE CANONICAL RESOLVER (realpath) (x: 225 to 445) -->
+  <g transform="translate(225, 20)">
+    <rect x="0" y="0" width="220" height="200" rx="8" fill="#090d16" stroke="#38bdf8" stroke-width="1.4"/>
+    <rect x="0" y="0" width="220" height="24" rx="8" fill="#0c192e"/>
+    <text x="12" y="16" fill="#38bdf8" font-size="8" font-weight="bold">2. Canonical Resolver (realpath)</text>
+
+    <!-- Syscall explanation -->
+    <rect x="10" y="32" width="200" height="44" rx="4" fill="#020617" stroke="#1e293b"/>
+    <text x="16" y="47" fill="#94a3b8" font-size="7">KERNEL SYSCALL: realpath()</text>
+    <text x="16" y="60" fill="#e2e8f0" font-size="7.5">Resolves symlinks & ../ tokens</text>
+    <text x="16" y="70" fill="#64748b" font-size="6.5">Produces absolute physical disk path</text>
+
+    <!-- Canonicalized Output Box -->
+    <rect x="10" y="84" width="200" height="106" rx="4" fill="#020617" stroke="#334155"/>
+    <text x="16" y="100" fill="#64748b" font-size="7" font-weight="bold">RESOLVED PHYSICAL PATHS:</text>
+    
+    <text x="16" y="118" fill="#34d399" font-size="7.5" font-weight="bold">Candidate A (Benign):</text>
+    <text x="16" y="130" fill="#a7f3d0" font-size="7">/var/www/images/photo.jpg</text>
+    
+    <text x="16" y="152" fill="#fb7185" font-size="7.5" font-weight="bold">Candidate B (Exploit):</text>
+    <text x="16" y="166" fill="#fda4af" font-size="7.5">/etc/passwd</text>
+    <text x="16" y="180" fill="#f43f5e" font-size="6.5">All dots stripped: exposes root inode!</text>
+  </g>
+
+  <!-- CONNECTOR 2 -> 3 -->
+  <path d="M 445 120 L 475 120" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3"/>
+
+  <!-- STEP 3: THE PREFIX GATEKEEPER & VERDICT (x: 480 to 780) -->
+  <g transform="translate(480, 20)">
+    <rect x="0" y="0" width="300" height="200" rx="8" fill="#0b1120" stroke="#10b981" stroke-width="1.4"/>
+    <rect x="0" y="0" width="300" height="24" rx="8" fill="#052e16"/>
+    <text x="12" y="16" fill="#34d399" font-size="8" font-weight="bold">3. Boundary Prefix Gatekeeper</text>
+
+    <!-- Comparison Rule -->
+    <rect x="12" y="32" width="276" height="44" rx="4" fill="#020617" stroke="#1e293b"/>
+    <text x="18" y="47" fill="#94a3b8" font-size="7">STRICT PREFIX ASSERTION:</text>
+    <text x="18" y="62" fill="#f59e0b" font-size="7.5" font-weight="bold">candidate.startswith(base_dir + os.sep)</text>
+
+    <!-- Branch A: Permitted -->
+    <rect x="12" y="84" width="276" height="48" rx="4" fill="#052e16" fill-opacity="0.5" stroke="#10b981"/>
+    <text x="18" y="100" fill="#34d399" font-size="7.5" font-weight="bold">✅ CANDIDATE A: PREFIX MATCHED</text>
+    <text x="18" y="114" fill="#a7f3d0" font-size="7">Starts with "/var/www/images/" ➔ In-bounds!</text>
+    <text x="18" y="126" fill="#10b981" font-size="7">Outcome: HTTP 200 OK File Delivered</text>
+
+    <!-- Branch B: Blocked -->
+    <rect x="12" y="140" width="276" height="52" rx="4" fill="#260810" stroke="#f43f5e" stroke-width="1.2"/>
+    <text x="18" y="156" fill="#fb7185" font-size="7.5" font-weight="bold">⛔ CANDIDATE B: PREFIX MISMATCH</text>
+    <text x="18" y="170" fill="#fda4af" font-size="7">"/etc/passwd" DOES NOT start with safe base!</text>
+    <text x="18" y="184" fill="#f43f5e" font-size="7" font-weight="bold">Outcome: raise PermissionError ➔ 403 Forbidden</text>
+  </g>
+</svg>
+
+
+<!-- =========================================================================
+     GRAPHIC 5: SECTION 3 SIMULATION GUIDE & ARCHITECTURAL LEGEND
+     Dimensions: viewBox="0 0 800 120", Responsive, Pure SVG + SMIL
+     ========================================================================= -->
+<svg viewBox="0 0 800 120" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-2xl select-none font-mono" role="img" aria-label="Simulator Guide Legend vector graphic" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="120" fill="#020617"/>
+
+  <!-- ZONE 1: HTTP INGRESS -->
+  <g transform="translate(20, 16)">
+    <rect x="0" y="0" width="235" height="88" rx="6" fill="#0b1120" stroke="#06b6d4" stroke-width="1.2"/>
+    <circle cx="16" cy="18" r="6" fill="#06b6d4"/>
+    <text x="30" y="21" fill="#38bdf8" font-size="8.5" font-weight="bold">ZONE 1: HTTP CLIENT INGRESS</text>
+    <text x="16" y="44" fill="#cbd5e1" font-size="7.5">Crafts untrusted ?filename= parameter</text>
+    <text x="16" y="60" fill="#94a3b8" font-size="7">Visualizes parameter encoding formats:</text>
+    <text x="16" y="76" fill="#38bdf8" font-size="7">Literal ../, nested ....//, or double hex %252e</text>
+  </g>
+
+  <!-- ZONE 2: PATH JOINER SINK -->
+  <g transform="translate(280, 16)">
+    <rect x="0" y="0" width="235" height="88" rx="6" fill="#0b1120" stroke="#f59e0b" stroke-width="1.2"/>
+    <circle cx="16" cy="18" r="6" fill="#f59e0b"/>
+    <text x="30" y="21" fill="#fbbf24" font-size="8.5" font-weight="bold">ZONE 2: APP SINK & PARSER</text>
+    <text x="16" y="44" fill="#cbd5e1" font-size="7.5">Evaluates string concatenation buffer</text>
+    <text x="16" y="60" fill="#94a3b8" font-size="7">Demonstrates how naive filters strip strings</text>
+    <text x="16" y="76" fill="#fbbf24" font-size="7">or multi-tier decoding slips past WAF rules</text>
+  </g>
+
+  <!-- ZONE 3: OPERATING SYSTEM VFS -->
+  <g transform="translate(540, 16)">
+    <rect x="0" y="0" width="240" height="88" rx="6" fill="#0b1120" stroke="#f43f5e" stroke-width="1.2"/>
+    <circle cx="16" cy="18" r="6" fill="#f43f5e"/>
+    <text x="30" y="21" fill="#fb7185" font-size="8.5" font-weight="bold">ZONE 3: OS VFS & INODE HIERARCHY</text>
+    <text x="16" y="44" fill="#cbd5e1" font-size="7.5">The Virtual Filesystem sandbox barrier</text>
+    <text x="16" y="60" fill="#34d399" font-size="7">🟢 Green: Safe within /var/www/images/</text>
+    <text x="16" y="76" fill="#f43f5e" font-size="7">🔴 Red: Broken out into root /etc/passwd</text>
+  </g>
+</svg>
