@@ -8,6 +8,9 @@ import { arenaScenarios as pathTraversalArena } from './path-traversal/arena.con
 import { moduleMetadata as commandInjectionMeta, fundamentals as commandInjectionFundamentals, labs as commandInjectionLabs } from './command-injection/module.config.js';
 import { arenaScenarios as commandInjectionArena } from './command-injection/arena.config.js';
 
+import { moduleMetadata as accessControlMeta, fundamentals as accessControlFundamentals, labs as accessControlLabs } from './access-control/module.config.js';
+import { arenaScenarios as accessControlArena } from './access-control/arena.config.js';
+
 export const MODULE_REGISTRY = {
     'path-traversal': {
         metadata: pathTraversalMeta,
@@ -23,6 +26,14 @@ export const MODULE_REGISTRY = {
         labs: commandInjectionLabs,
         arena: commandInjectionArena,
         motionGraphicType: 'command-injection-boundary',
+        status: 'available'
+    },
+    'access-control': {
+        metadata: accessControlMeta,
+        fundamentals: accessControlFundamentals,
+        labs: accessControlLabs,
+        arena: accessControlArena,
+        motionGraphicType: 'access-control-boundary',
         status: 'available'
     },
     'sql-injection': {

@@ -6,6 +6,7 @@ import { escapeHtml } from './quiz-engine.js';
 import { DEFAULT_VFS_TREE_NODES } from '../engines/posix-vfs-engine.js';
 import { ConfinementBoundaryMotionGraphic } from '../../assets/motion-graphics/confinement-boundary.js';
 import { CommandInjectionMotionGraphic } from '../../assets/motion-graphics/command-injection-boundary.js';
+import { AccessControlMotionGraphic } from '../../assets/motion-graphics/access-control-boundary.js';
 
 export class UIRenderer {
     constructor({ moduleConfig, arenaConfig, stateManager, pipelineTracer, quizEngine, router }) {
@@ -29,10 +30,13 @@ export class UIRenderer {
 
         // Mount modular motion graphic component
         const motionType = this.moduleConfig.moduleMetadata.motionGraphicType ||
-            (this.moduleConfig.moduleMetadata.slug === 'command-injection' ? 'command-injection-boundary' : 'confinement-boundary');
+            (this.moduleConfig.moduleMetadata.slug === 'command-injection' ? 'command-injection-boundary' :
+             this.moduleConfig.moduleMetadata.slug === 'access-control' ? 'access-control-boundary' : 'confinement-boundary');
 
         if (motionType === 'command-injection-boundary') {
             this.motionGraphic = new CommandInjectionMotionGraphic('normal-motion-graphic-host');
+        } else if (motionType === 'access-control-boundary') {
+            this.motionGraphic = new AccessControlMotionGraphic('normal-motion-graphic-host');
         } else {
             this.motionGraphic = new ConfinementBoundaryMotionGraphic('normal-motion-graphic-host', {
                 trustedRoot: '/var/www/images/',
@@ -560,9 +564,11 @@ export class UIRenderer {
             }
         }
 
-        // 5. Render Virtual Tree (POSIX Filesystem or OS Shell Process Tree)
+        // 5. Render Virtual Tree (POSIX Filesystem, OS Shell Process Tree, or Authorization Matrix)
         if (this.moduleConfig.moduleMetadata.slug === 'command-injection') {
             this.renderProcessTree(lab, rawInput, result, isExploitHit);
+        } else if (this.moduleConfig.moduleMetadata.slug === 'access-control') {
+            this.renderAuthMatrix(lab, rawInput, result, isExploitHit);
         } else {
             this.renderVfsTree(result.canonicalPath, result.traversalSteps);
         }
@@ -650,6 +656,106 @@ export class UIRenderer {
                 <span class="text-[9px] text-slate-600">quiescent</span>
               </div>
             `}
+          </div>
+        `;
+    }
+
+    renderAuthMatrix(lab, rawInput, result, isExploitHit) {
+        const titleEl = document.getElementById('vfs-tree-title');
+        const subtitleEl = document.getElementById('vfs-tree-subtitle');
+        const treeEl = document.getElementById('vfs-tree');
+
+        if (titleEl) titleEl.textContent = 'Policy Enforcement Point (PEP)';
+        if (subtitleEl) subtitleEl.textContent = 'Live Authorization Matrix';
+        if (!treeEl) return;
+
+        // Deduce active session context from rawInput / lab
+        const hasAdminRole = /role["':\s]*(?:admin|administrator|1|true)|Admin=1|role=admin|administrator/i.test(rawInput);
+        const hasCarlosTarget = /carlos/i.test(rawInput);
+        const hasDirectIdor = /id=|\/transcript\/\d+|\/download\/|\/user\/|guid|api_key/i.test(rawInput);
+
+        const currentSubject = hasAdminRole ? 'wiener (ELEVATED: role=admin)' : 'wiener (standard_user)';
+        const sessionBadge = hasAdminRole ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-slate-300 border-slate-700';
+
+        let targetObject = 'Standard User Dashboard';
+        if (hasCarlosTarget) {
+            targetObject = 'carlos (Restricted Tenant Object)';
+        } else if (/admin/i.test(rawInput)) {
+            targetObject = 'Administrative Console (/admin)';
+        } else if (hasDirectIdor) {
+            targetObject = 'Direct Object Identifier Reference';
+        }
+
+        const dispositionBadge = isExploitHit
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+            : (result.blocked
+                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                : 'bg-sky-500/20 text-sky-300 border-sky-500/40');
+
+        const dispositionText = isExploitHit
+            ? 'PERMITTED (UNAUTHORIZED ACCESS)'
+            : (result.blocked ? 'DENIED (403 FORBIDDEN / 401)' : 'PERMITTED (AUTHORIZED SCOPE)');
+
+        treeEl.innerHTML = `
+          <div class="space-y-2.5 font-mono text-xs">
+            <!-- Active Subject Identity -->
+            <div class="p-2 rounded bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-sky-400">👤</span>
+                <span class="text-slate-400 text-[11px]">Subject:</span>
+                <span class="text-slate-200 font-semibold">${escapeHtml(currentSubject)}</span>
+              </div>
+              <span class="text-[9px] px-1.5 py-0.5 rounded border ${sessionBadge}">
+                ${hasAdminRole ? 'ROLE MODIFIED' : 'SESSION: VALID'}
+              </span>
+            </div>
+
+            <!-- Target Resource & Requested Object -->
+            <div class="p-2 rounded bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-2 truncate">
+                <span class="text-amber-400">🎯</span>
+                <span class="text-slate-400 text-[11px]">Target:</span>
+                <span class="text-slate-200 truncate font-semibold">${escapeHtml(targetObject)}</span>
+              </div>
+              <span class="text-[9px] px-1.5 py-0.5 rounded border ${hasCarlosTarget ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}">
+                ${hasCarlosTarget ? 'PRIVILEGED' : 'TENANT OBJECT'}
+              </span>
+            </div>
+
+            <!-- Policy Evaluation Boundary -->
+            <div class="p-2.5 rounded bg-slate-950 border border-slate-800/90 space-y-1.5 text-[11px]">
+              <div class="flex items-center justify-between text-slate-400">
+                <span>Access Policy:</span>
+                <span class="font-bold text-slate-300">${escapeHtml(lab.filterBadge || 'ROLE-BASED ACL')}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Session Ownership Check:</span>
+                <span class="${isExploitHit ? 'text-rose-400 font-bold' : 'text-slate-400'}">
+                  ${isExploitHit ? 'BYPASSED / MISSING' : 'ENFORCED'}
+                </span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">HTTP Method / Routing:</span>
+                <span class="text-slate-300">${escapeHtml(lab.httpMethod || 'GET')} ${escapeHtml(lab.endpointPrefix || '')}</span>
+              </div>
+            </div>
+
+            <!-- Final Decision Banner -->
+            <div class="p-2 rounded border flex items-center justify-between ${dispositionBadge}">
+              <div class="flex items-center gap-1.5">
+                <span>${isExploitHit ? '🚨' : (result.blocked ? '🛡️' : '✅')}</span>
+                <span class="font-bold text-[11px]">${dispositionText}</span>
+              </div>
+              <span class="text-[10px] uppercase font-bold">
+                ${isExploitHit ? 'LAB SOLVED' : (result.blocked ? 'BLOCKED' : 'NORMAL')}
+              </span>
+            </div>
+
+            <!-- Illustrative Audit Trace -->
+            <div class="px-2 py-1 text-[10px] text-slate-500 flex items-center justify-between border-t border-slate-800/60 pt-1.5">
+              <span>Audit Log: ${isExploitHit ? 'Unauthorized object access registered' : 'Standard access policy applied'}</span>
+              <span>PDP v2.4</span>
+            </div>
           </div>
         `;
     }
