@@ -131,6 +131,7 @@ export const labs = [
         backendFile: 'stock_service.py',
         storyChapter: 'Chapter 1: The Careless Stock Checker',
         storyTitle: 'Zero Defenses: Direct Shell Concatenation',
+        objective: 'Break out of the warehouse stock command using a shell separator (like | or ;) and run "whoami" to display the server username ("peter-lab").',
         storyBridge: 'Welcome to our first target, operative! This online shop has a "Check Stock" button that queries a warehouse script on the server. The developers never imagined anyone would type anything other than a store ID number like 1 or 2, so they glued storeId straight into a shell command and printed the script output straight back onto the webpage. Let\'s use a shell operator to run whoami and prove we have command execution!',
         defenderReaction: 'Dev Log: "storeId is just a small dropdown number! Why waste time sanitizing it? Ship it!"',
         companionDialogue: {
@@ -343,6 +344,7 @@ export const labs = [
         backendFile: 'feedback_mailer.js',
         storyChapter: 'Chapter 2: The Silent Treatment',
         storyTitle: 'Blind Execution: Output Hidden, Side-Channels Open',
+        objective: 'Prove blind shell command execution exists by making the server pause for 10 seconds ("x || ping -c 10 127.0.0.1 ||").',
         storyBridge: 'Alert! After seeing our Lab 1 whoami output on their storefront, the developers panicked. On their new Feedback Form, they still pass your email into a shell mail command (mail -s "Feedback" -r <email> feedback@corp.local)—but this time they throw away all command output and always reply with a generic "Thank you for your feedback!" JSON message. They think "If hackers can\'t see anything, they can\'t prove anything!" Haha—they forgot about time! If we force the server to pause for 10 seconds before replying, our stopwatch will prove the command ran!',
         defenderReaction: 'Dev Log: "We hid all command output and only return a static Thank-You message. Even if something runs, attackers are totally blind!"',
         companionDialogue: {
@@ -522,6 +524,7 @@ export const labs = [
         backendFile: 'feedback_processor.php',
         storyChapter: 'Chapter 3: Leaving a Note on the Noticeboard',
         storyTitle: 'Blind Execution with Writable Web Root',
+        objective: 'Bypass the timing-tool blocklist and capture "whoami" output by redirecting stdout into "/var/www/images/output.txt" using ">".',
         storyBridge: 'The devs noticed unusual 10-second hangs in their monitoring logs from Lab 2! So they slapped a 2-second timeout killer and blocked "ping" and "sleep" on the feedback form. Now they think we\'re completely stuck in the dark... haha! Wait a second—remember how this site serves product images from /var/www/images/? If the web server lets us write a file into that public folder using the ">" redirection symbol, we can simply browse to /image?filename=output.txt and read our command output in plain sight!',
         defenderReaction: 'Dev Log: "Blocked ping and sleep, plus added a 2-second command timeout! No more timing tricks, and stdout is still hidden. Case closed!"',
         companionDialogue: {
@@ -697,6 +700,7 @@ export const labs = [
         backendFile: 'asynchronous_notifier.py',
         storyChapter: 'Chapter 4: Calling Home Over DNS',
         storyTitle: 'Async Worker & Read-Only Web Root',
+        objective: 'Overcome the read-only folder and async background worker by forcing the server to trigger an outbound DNS lookup ("nslookup collaborator.net").',
         storyBridge: 'Whoa—security ops stepped in after Lab 3! They locked /var/www/images/ as strictly READ-ONLY so nothing can be written there, AND they moved the feedback mailer into a background queue that replies in 5 milliseconds no matter what happens in the background. They\'re celebrating right now, thinking the fortress is airtight! But look closely: the server can still talk to the internet! If we tell it to look up a domain name we control using "nslookup", our Collaborator listener will catch the outbound DNS knock!',
         defenderReaction: 'Dev Log: "Web root is read-only AND the mailer runs asynchronously in the background. Zero output, zero file writes, zero timing leaks. Unhackable!"',
         companionDialogue: {
@@ -874,6 +878,7 @@ export const labs = [
         backendFile: 'notification_gateway.java',
         storyChapter: 'Chapter 5: Smuggling Secrets Inside a Domain Name',
         storyTitle: 'Out-of-Band Exfiltration via Command Substitution',
+        objective: 'Exfiltrate blind command output over DNS by embedding "$(whoami)" command substitution as a subdomain prefix in an nslookup query.',
         storyBridge: 'Okay, in Lab 4 our Collaborator rang like a doorbell—we proved the server obeyed us, which is huge! The devs saw a stray lookup in their logs and shrugged: "So what? They triggered a static DNS ping, they still don\'t know anything about our server or whoami!" Let\'s wipe that grin off their faces! Shells have a trick called Command Substitution: anything inside $(...) runs FIRST, and its answer gets glued straight into the outer command. Watch what happens when we put $(whoami) right in front of our Collaborator domain!',
         defenderReaction: 'Dev Log: "Fine, an attacker made the server do a static DNS lookup. Big deal—they still can\'t read a single word of output from our server!"',
         companionDialogue: {

@@ -1679,34 +1679,52 @@ export class UIRenderer {
 
         const storyBridgeText = document.getElementById('story-bridge-text');
         if (storyBridgeText) {
-            storyBridgeText.textContent = lab.storyBridge || lab.vulnerabilitySummary || '';
+            storyBridgeText.textContent = lab.storyBridge || lab.vulnerabilitySummary || (lab.bullets && lab.bullets[0]?.replace(/<[^>]+>/g, '')) || '';
+        }
+
+        const connectionBadge = document.getElementById('story-connection-badge');
+        if (connectionBadge) {
+            connectionBadge.textContent = this.activeLabIndex === 0
+                ? 'Origin Story · Initial Exposure'
+                : `Continues from Lab ${String(this.activeLabIndex).padStart(2, '0')} Breach →`;
+        }
+
+        const objectiveEl = document.getElementById('lab-objective-text');
+        if (objectiveEl) {
+            objectiveEl.textContent = lab.objective || this.moduleConfig.moduleMetadata.commonMission?.description?.replace(/<[^>]+>/g, '') || `Bypass ${lab.filterBadge || 'the security boundary'} to solve ${lab.title}.`;
         }
 
         const defenderNote = document.getElementById('story-defender-note');
         if (defenderNote) {
-            defenderNote.textContent = lab.defenderReaction || 'Dev Log: "Input check deployed. Our servers are safe."';
+            defenderNote.textContent = lab.defenderReaction || `Dev Log (${lab.filterBadge || 'Patch'}): "We added checks for ${lab.title}—nobody should bypass this now!"`;
         }
 
         const speechBubble = document.getElementById('companion-speech-bubble');
         const statusBadge = document.getElementById('companion-status-badge');
 
-        if (speechBubble && lab.companionDialogue) {
+        const dialogue = lab.companionDialogue || {
+            briefing: `Mission: ${lab.objective || lab.hint || lab.title}`,
+            solved: `Target breached on Lab ${lab.number}! Complete the 2 quiz questions to lock in your readiness.`,
+            blocked: `Defense blocked that attempt (${lab.filterBadge || 'Filter'}). Hint: ${lab.hint || 'Inspect the backend snippet and try another probe.'}`
+        };
+
+        if (speechBubble) {
             if (mood === 'solved') {
-                speechBubble.textContent = customMessage || lab.companionDialogue.solved;
+                speechBubble.textContent = customMessage || dialogue.solved;
                 if (statusBadge) {
                     statusBadge.textContent = 'BYTE // TARGET BREACHED!';
                     statusBadge.className = 'text-emerald-400 font-bold';
                 }
             } else if (mood === 'blocked') {
-                speechBubble.textContent = customMessage || lab.companionDialogue.blocked;
+                speechBubble.textContent = customMessage || dialogue.blocked;
                 if (statusBadge) {
                     statusBadge.textContent = 'BYTE // DEFENSE DETECTED';
                     statusBadge.className = 'text-rose-400 font-bold';
                 }
             } else {
-                speechBubble.textContent = customMessage || lab.companionDialogue.briefing;
+                speechBubble.textContent = customMessage || dialogue.briefing;
                 if (statusBadge) {
-                    statusBadge.textContent = 'BYTE // TACTICAL GUIDE';
+                    statusBadge.textContent = `BYTE // LAB ${lab.number} BRIEFING`;
                     statusBadge.className = 'text-cyan-300';
                 }
             }

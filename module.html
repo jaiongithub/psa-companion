@@ -237,6 +237,14 @@
                             <!-- Populated dynamically -->
                         </p>
 
+                        <!-- Byte's Lab Mission Objective Banner -->
+                        <div class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/40 flex items-start gap-2.5">
+                            <span class="text-xs font-mono font-bold text-emerald-400 shrink-0 mt-0.5">🎯 OBJECTIVE:</span>
+                            <p id="lab-objective-text" class="text-xs sm:text-sm font-semibold text-emerald-100 leading-snug">
+                                <!-- Populated dynamically per lab -->
+                            </p>
+                        </div>
+
                         <!-- Defender's Naive Quote vs Companion's Take -->
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
                             <!-- Defender Note -->
@@ -679,12 +687,12 @@
 
     <!-- MODULE ENTRY SCRIPT -->
     <script type="module">
-        import { getModule } from './src/modules/registry.js';
-        import { StateManager } from './src/core/state-manager.js';
-        import { Router } from './src/core/router.js';
-        import { PipelineTracer } from './src/core/pipeline-tracer.js';
-        import { QuizEngine } from './src/core/quiz-engine.js';
-        import { UIRenderer } from './src/core/ui-renderer.js';
+        import { getModule } from './src/modules/registry.js?v=20261128c';
+        import { StateManager } from './src/core/state-manager.js?v=20261128c';
+        import { Router } from './src/core/router.js?v=20261128c';
+        import { PipelineTracer } from './src/core/pipeline-tracer.js?v=20261128c';
+        import { QuizEngine } from './src/core/quiz-engine.js?v=20261128c';
+        import { UIRenderer } from './src/core/ui-renderer.js?v=20261128c';
 
         const router = new Router();
         const route = router.getQueryParams();

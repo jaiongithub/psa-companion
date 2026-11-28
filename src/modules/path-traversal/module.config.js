@@ -57,6 +57,7 @@ export const labs = [
         backendFile: 'image_loader.py',
         storyChapter: 'Chapter 1: The Careless Developer & The Open Door',
         storyTitle: 'Zero Defenses: Direct String Concatenation',
+        objective: 'Escape the /var/www/images/ folder using "../" directory climbing sequences to read "/etc/passwd".',
         storyBridge: 'Welcome aboard, security researcher! Our target is an internal image delivery service. The developers were in a hurry to launch and assumed users would only ever request legitimate image filenames like 218.png. They simply glued whatever filename we pass directly onto /var/www/images/ without a single check! Let\'s show them why trusting user input is fatal by walking straight into /etc/passwd.',
         defenderReaction: 'Dev Log: "Why would anyone type anything except a filename? It works on my machine!"',
         companionDialogue: {
@@ -169,6 +170,7 @@ export const labs = [
         backendFile: 'image_loader.js',
         storyChapter: 'Chapter 2: The Panicked Patch & The Forgotten Elevator',
         storyTitle: 'Naive Blacklist: Blocking Traversal Sequences',
+        objective: 'Bypass the "../" blocklist by supplying a root-anchored absolute path ("/etc/passwd") that discards the base folder.',
         storyBridge: 'Alert! The sysadmin noticed our ../../../etc/passwd requests in the server logs from Lab 1 and sounded the emergency alarm! The developer hastily rushed out a patch: "Contains ../? BLOCKED!" They patted themselves on the back and went to lunch, thinking their server is bulletproof... ha ha! But they don\'t realize that standard path resolution functions (like path.resolve) reset straight to the root filesystem whenever a path starts with a leading slash "/"! They locked the staircase, but left the express elevator wide open!',
         defenderReaction: 'Dev Log: "Hah! I added a check for ../! Attackers can never climb directories now! We are 100% secure!"',
         companionDialogue: {
@@ -304,6 +306,7 @@ export const labs = [
         backendFile: 'sanitize.php',
         storyChapter: 'Chapter 3: The Broken Paper Shredder',
         storyTitle: 'Sanitization Anti-Pattern: Single-Pass Non-Recursive Strip',
+        objective: 'Outsmart the single-pass "../" remover using nested sequences ("....//") so the stripped inner token reforms live "../" steps to read "/etc/passwd".',
         storyBridge: 'Total chaos in the dev sprint! After our absolute path bypass in Lab 2, management demanded a complete overhaul. A junior developer suggested: "Why don\'t we just strip and delete ../ from their input with str_replace()?" Brilliant idea, right? WRONG! Their sanitizer only runs once in a single non-recursive pass. If we nest a traversal token inside another—like "....//"—their filter dutifully shreds the inner "../", pulling the outer dots and slash together like an accordion to reconstruct a brand new "../"! They built a shredder that pieces the attack back together for us!',
         defenderReaction: 'Dev Log: "I replaced ../ with an empty string! Even if they type ../, it vanishes into thin air! Unhackable!"',
         companionDialogue: {
@@ -418,6 +421,7 @@ export const labs = [
         backendFile: 'gateway_filter.java',
         storyChapter: 'Chapter 4: The Sleepy Proxy & The Double Agent',
         storyTitle: 'Architectural Mismatch: Superfluous URL-Decode',
+        objective: 'Bypass the front-end WAF inspection by double-URL-encoding dots and slashes ("%252e%252e%252f") so the backend decode restores "../" and reads "/etc/passwd".',
         storyBridge: 'The company finally got serious and purchased an expensive enterprise Web Application Firewall (WAF) to sit in front of the application. The WAF inspects every request and blocks any literal "../". But here is the twist: the WAF URL-decodes the request once to inspect it. Meanwhile, the sleepy backend developer ALSO wrote a redundant URLDecoder.decode() inside the application code! If we double-URL-encode our dots and slashes (%252e%252e%252f), the WAF decodes %25 to %—seeing harmless %2e%2e%2f and waving it through. Then the backend decodes it a second time into live "../"! Double the decode, double the fun!',
         defenderReaction: 'Dev Log: "We deployed a commercial WAF that drops any packet containing traversal tokens. Our backend is completely insulated!"',
         companionDialogue: {
@@ -551,6 +555,7 @@ export const labs = [
         backendFile: 'media_controller.go',
         storyChapter: 'Chapter 5: The Clueless Bouncer at the Revolving Door',
         storyTitle: 'Validation Ordering Flaw: Validation of Start of Path',
+        objective: 'Satisfy the path prefix check by starting with "/var/www/images/" before climbing out with "../../../etc/passwd".',
         storyBridge: 'The developers are exasperated now. They threw away the blacklists and said: "Enough is enough! The input MUST strictly start with /var/www/images/ or we throw a 403 Forbidden error!" Sounds like a solid whitelist check, right? Well, look at their source code: they check the string prefix BEFORE canonicalizing the path! As long as our request starts with /var/www/images/, their bouncer smiles and lets us enter the building. But once inside, we immediately use ../../../ to climb out the back window! A bouncer who only watches the entrance cannot stop you from taking the emergency exit.',
         defenderReaction: 'Dev Log: "Strict prefix validation implemented! Every single request must start with /var/www/images/. There is mathematically no way out now!"',
         companionDialogue: {
@@ -683,6 +688,7 @@ export const labs = [
         backendFile: 'legacy_image.c / php',
         storyChapter: 'Chapter 6: The Poison Pill & The Ancient C Curse',
         storyTitle: 'Memory Model Divergence: File Extension Null Byte Bypass',
+        objective: 'Bypass the mandatory ".png" extension check using a URL-encoded null byte ("%00.png") so the C-level file read stops at "/etc/passwd".',
         storyBridge: 'The final boss! The security team declared: "No more path gimmicks! The requested file MUST end with an approved image extension: .png!" If the string doesn\'t end in .png, the server instantly aborts. It seems airtight—/etc/passwd definitely does not end in .png! But the application runs on a legacy C runtime (or older PHP). In the C programming language, strings are not stored with length headers; they end at the first null byte (0x00). If we inject a URL-encoded null byte %00 followed by .png, the high-level suffix check sees .png and approves it, but the low-level C open() syscall terminates at the null byte, opening /etc/passwd! Deliver the final strike and claim total victory!',
         defenderReaction: 'Dev Log: "All files must end with .png. Passwd does not end with .png. We win. Case closed."',
         companionDialogue: {
