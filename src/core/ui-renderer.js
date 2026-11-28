@@ -80,6 +80,10 @@ export class UIRenderer {
         if (moduleTitleEl) {
             moduleTitleEl.textContent = meta.name;
         }
+        const cockpitModName = document.getElementById('cockpit-module-name');
+        if (cockpitModName) {
+            cockpitModName.textContent = meta.name;
+        }
         const moduleTaglineEl = document.getElementById('header-module-tagline');
         if (moduleTaglineEl) {
             moduleTaglineEl.textContent = meta.tagline;
@@ -155,6 +159,18 @@ export class UIRenderer {
         }
 
         const lab = this.moduleConfig.labs[index];
+
+        // Close sidebar drawer if open
+        const sidebarDrawer = document.getElementById('sidebar-drawer');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        if (sidebarDrawer) sidebarDrawer.classList.add('-translate-x-[120%]');
+        if (sidebarBackdrop) sidebarBackdrop.classList.add('hidden');
+
+        // Cockpit Lab Pill
+        const cockpitLabPill = document.getElementById('cockpit-lab-pill');
+        if (cockpitLabPill) {
+            cockpitLabPill.textContent = `Lab ${lab.number}: ${lab.title}`;
+        }
 
         // Header info
         const badgeEl = document.getElementById('lab-badge');
@@ -247,6 +263,17 @@ export class UIRenderer {
 
     showPlaygroundView() {
         this.currentView = 'playground';
+
+        // Close sidebar drawer if open
+        const sidebarDrawer = document.getElementById('sidebar-drawer');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        if (sidebarDrawer) sidebarDrawer.classList.add('-translate-x-[120%]');
+        if (sidebarBackdrop) sidebarBackdrop.classList.add('hidden');
+
+        const cockpitLabPill = document.getElementById('cockpit-lab-pill');
+        if (cockpitLabPill) {
+            cockpitLabPill.textContent = 'Exploit Playground';
+        }
 
         // Switch main workspace view: hide lab cockpit, show exploit playground
         const labView = document.getElementById('lab-cockpit-view');
@@ -366,6 +393,97 @@ export class UIRenderer {
         const progBar = document.getElementById('global-progress-bar');
         if (progText) progText.textContent = `${readyCount} / ${totalLabs} Labs Ready`;
         if (progBar) progBar.style.width = `${pct}%`;
+
+        // Cockpit Compact Progress Pill
+        const compactProg = document.getElementById('compact-progress-label');
+        if (compactProg) {
+            compactProg.textContent = `${readyCount}/${totalLabs}`;
+        }
+
+        // Stepper Dots in Top Cockpit Bar
+        const stepperDots = document.getElementById('stepper-dots');
+        if (stepperDots) {
+            stepperDots.innerHTML = this.moduleConfig.labs.map((l, i) => {
+                const isCurrent = this.currentView === 'lab' && i === this.activeLabIndex;
+                const isSolved = this.stateManager.isLabComplete(l);
+                let dotColor = 'bg-slate-700 hover:bg-slate-500';
+                if (isSolved) dotColor = 'bg-emerald-400 hover:bg-emerald-300';
+                else if (isCurrent) dotColor = 'bg-cyan-400 ring-2 ring-cyan-400/40';
+
+                return `<button type="button" data-dot-idx="${i}" class="w-2.5 h-2.5 rounded-full transition-all ${dotColor}" title="Lab ${l.number}: ${escapeHtml(l.title)}"></button>`;
+            }).join('');
+
+            stepperDots.querySelectorAll('button').forEach(btn => {
+                btn.onclick = () => {
+                    const idx = parseInt(btn.getAttribute('data-dot-idx'), 10);
+                    this.selectLab(idx);
+                };
+            });
+        }
+
+        // Stepper Previous / Next Buttons
+        const prevBtn = document.getElementById('prev-lab-btn');
+        const nextBtn = document.getElementById('next-lab-btn');
+        if (prevBtn) prevBtn.disabled = this.activeLabIndex <= 0;
+        if (nextBtn) nextBtn.disabled = this.activeLabIndex >= this.moduleConfig.labs.length - 1;
+
+        // Render Collapsed 52px Icon Rail (#sidebar-rail)
+        const railContainer = document.getElementById('sidebar-rail');
+        if (railContainer) {
+            const railHtml = this.moduleConfig.labs.map((lab, idx) => {
+                const isActive = this.currentView === 'lab' && idx === this.activeLabIndex;
+                const complete = this.stateManager.isLabComplete(lab);
+
+                let borderClass = 'border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 bg-slate-900/60';
+                let pipBadge = '';
+                if (complete) {
+                    borderClass = 'border-emerald-500/50 text-emerald-300 bg-emerald-950/40 shadow-sm';
+                    pipBadge = '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-slate-950"></span>';
+                } else if (isActive) {
+                    borderClass = 'border-cyan-400 text-cyan-200 bg-cyan-950/50 shadow-md shadow-cyan-500/20';
+                    pipBadge = '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-cyan-400 border border-slate-950 animate-pulse"></span>';
+                }
+
+                return `
+                  <button type="button" data-lab-index="${idx}" title="${escapeHtml(lab.title)}"
+                          class="rail-lab-btn relative w-9 h-9 rounded-lg border flex items-center justify-center font-mono text-xs font-bold transition-all ${borderClass}">
+                    <span>${lab.number}</span>
+                    ${pipBadge}
+                  </button>
+                `;
+            }).join('');
+
+            let pgBorder = 'border-slate-800 text-rose-400/80 hover:text-rose-300 hover:border-rose-700/60 bg-slate-900/60';
+            let pgPip = '';
+            if (allPlaygroundSolved) {
+                pgBorder = 'border-emerald-500/50 text-emerald-300 bg-emerald-950/40 shadow-sm';
+                pgPip = '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-slate-950"></span>';
+            } else if (isPlaygroundActive) {
+                pgBorder = 'border-rose-500 text-rose-200 bg-rose-950/50 shadow-md shadow-rose-500/20';
+                pgPip = '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-400 border border-slate-950 animate-pulse"></span>';
+            }
+
+            const railPlayground = `
+              <div class="w-7 h-[1px] bg-slate-800/80 my-1"></div>
+              <button type="button" id="rail-playground-btn" title="Exploit Playground (${solvedTotal}/${this.arenaConfig.length} Solved)"
+                      class="relative w-9 h-9 rounded-lg border flex items-center justify-center text-sm font-bold transition-all ${pgBorder}">
+                <span>🎯</span>
+                ${pgPip}
+              </button>
+            `;
+
+            railContainer.innerHTML = railHtml + railPlayground;
+
+            railContainer.querySelectorAll('.rail-lab-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const idx = parseInt(btn.getAttribute('data-lab-index'), 10);
+                    this.selectLab(idx);
+                };
+            });
+
+            const railPgBtn = document.getElementById('rail-playground-btn');
+            if (railPgBtn) railPgBtn.onclick = () => this.showPlaygroundView();
+        }
     }
 
     renderQuiz() {

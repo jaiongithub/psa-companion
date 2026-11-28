@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PSA Companion // Theory & Mental Models</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#020617',
+                            panel: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <style>
+        /* Smooth Reading Progress Bar */
+        #reading-progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(to right, #10b981, #06b6d4, #3b82f6);
+            z-index: 100;
+            transition: width 0.1s ease-out;
+        }
+
+        /* Subtle code block callouts */
+        .code-syntax {
+            counter-reset: line;
+        }
+        .code-syntax .line::before {
+            counter-increment: line;
+            content: counter(line);
+            display: inline-block;
+            width: 2rem;
+            color: #475569;
+            text-align: right;
+            margin-right: 1rem;
+            user-select: none;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col cyber-grid selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Reading Progress Bar -->
+    <div id="reading-progress-bar" style="width: 0%;"></div>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            <!-- Brand & Breadcrumb -->
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-2 group" title="Return to All Modules">
+                    <div
+                        class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-4 h-4 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                        </svg>
+                    </div>
+                </a>
+                <div class="flex items-center gap-2 text-xs sm:text-sm">
+                    <a href="index.html" class="font-bold tracking-tight text-slate-300 hover:text-white transition-colors">
+                        PSA Companion
+                    </a>
+                    <span class="text-slate-600">/</span>
+                    <span id="nav-module-title" class="font-semibold text-slate-300 truncate max-w-[150px] sm:max-w-none">
+                        Directory & Path Traversal
+                    </span>
+                    <span class="text-slate-600">/</span>
+                    <span class="text-emerald-400 font-mono font-medium hidden sm:inline">Theory & Fundamentals</span>
+                </div>
+            </div>
+
+            <!-- Header Quick Actions -->
+            <div class="flex items-center gap-3">
+                <a id="header-launch-cockpit-btn" href="module.html?module=path-traversal&lab=1"
+                    class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 shadow-md shadow-emerald-500/10 transition-all">
+                    <span>⚡ Enter Lab Cockpit</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN EDITORIAL CONTENT -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+
+        <!-- HERO SECTION -->
+        <section class="space-y-4 text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <span id="hero-category-badge" class="px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold uppercase tracking-wider bg-slate-900 border border-slate-700 text-slate-300">
+                    Server-Side Vulnerability
+                </span>
+                <span id="hero-difficulty-badge" class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                    PRACTITIONER
+                </span>
+                <span id="hero-lab-count-badge" class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    6 PortSwigger Labs
+                </span>
+            </div>
+
+            <h1 id="hero-module-title" class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+                Directory & Path Traversal: Foundations & Mental Models
+            </h1>
+
+            <p id="hero-module-tagline" class="text-base sm:text-lg text-slate-400 max-w-3xl leading-relaxed">
+                Learn the mechanics of arbitrary filesystem access vulnerabilities, why canonicalization flaws occur, and how operating systems evaluate directory hierarchy tokens before entering hands-on PortSwigger Academy labs.
+            </p>
+
+            <!-- Quick Jump Anchor Ribbon -->
+            <div class="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs font-mono">
+                <a href="#section-pillars" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-cyan-300 border border-slate-800 transition-colors">
+                    1. Core Mental Models
+                </a>
+                <a href="#section-analogy" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition-colors">
+                    2. The Corporate Archive Analogy
+                </a>
+                <a href="#section-motion-graphic" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-sky-300 border border-slate-800 transition-colors">
+                    3. Interactive Motion Graphic
+                </a>
+                <a href="#section-defenses" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-amber-300 border border-slate-800 transition-colors">
+                    4. Secure Coding & Defenses
+                </a>
+                <a href="#section-lab-matrix" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-purple-300 border border-slate-800 transition-colors">
+                    5. PortSwigger Lab Roadmap
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 1: CORE MENTAL MODELS -->
+        <section id="section-pillars" class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-mono text-sm font-bold flex items-center justify-center">
+                    01
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Core Mental Models & Invariants</h2>
+                    <p class="text-xs text-slate-400">Why path traversal exists across modern programming environments</p>
+                </div>
+            </div>
+
+            <div id="pillars-container" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Dynamically populated or default fallback -->
+                <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-mono font-bold uppercase tracking-wider text-sky-400 mb-2">01. The Impedance Mismatch</div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Web applications handle paths as <strong>lexical strings</strong> (e.g. string concatenation <code class="text-cyan-300">base + filename</code>). However, the underlying Operating System kernel handles paths as <strong>semantic filesystem inodes</strong>. An input like <code class="text-rose-300">../../../etc/passwd</code> textually begins inside the base directory, yet semantically climbs straight to the system root.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 mb-2">02. POSIX Root Ceiling Invariant</div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            In Unix and POSIX-compliant filesystems, the root directory <code class="text-emerald-300">/</code> is strictly its own parent: <code class="text-emerald-300">/.. == /</code>. Climbing above root safely halts at root. Because excess <code class="text-amber-300">../</code> tokens simply clamp at <code class="text-emerald-300">/</code>, an attacker doesn't need to guess the exact folder depth — 10 traversal steps reliably land at root.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-mono font-bold uppercase tracking-wider text-amber-400 mb-2">03. Canonicalization Pitfalls</div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Defenses often attempt single-pass string sanitization (like removing <code class="text-rose-300">../</code> once) or filtering before decoding. Stripping <code class="text-rose-300">../</code> non-recursively turns nested <code class="text-amber-300">....//</code> into <code class="text-rose-300">../</code>. Double-encoding <code class="text-amber-300">%252e%252e%252f</code> slips past naive reverse-proxy firewalls and unpacks directly on the application server.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: THE REAL-WORLD ANALOGY -->
+        <section id="section-analogy" class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-sm font-bold flex items-center justify-center">
+                    02
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">The Real-World Analogy: The Careless Clerk</h2>
+                    <p class="text-xs text-slate-400">Understanding directory climbing through physical navigation</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <p>
+                        Imagine a corporate headquarters with an archive clerk stationed in <strong>Sub-Basement Level 3</strong> (<code class="text-cyan-300">/var/www/images/</code>). The clerk's official job description is to retrieve marketing pamphlets for visitors.
+                    </p>
+                    <p>
+                        The application developer gave the clerk a naive rule: <br/>
+                        <code class="block mt-2 p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-amber-300">
+                            fetch_document = "/Sub-Basement-3/Brochures/" + visitor_input
+                        </code>
+                    </p>
+                    <p>
+                        A benign visitor asks for <code class="text-emerald-400">"product_catalog.pdf"</code>. The clerk walks to <code class="text-slate-200">/Sub-Basement-3/Brochures/product_catalog.pdf</code> and returns it.
+                    </p>
+                    <p>
+                        Then a malicious visitor asks for: <br/>
+                        <code class="text-rose-400 font-mono font-bold">"../../../../ExecutiveSuite/Payroll_Salaries.xlsx"</code>
+                    </p>
+                    <p>
+                        Because the clerk was never instructed to verify whether they stepped outside the basement door, they blindly follow the physical instructions: <em>climb 4 flights of stairs out of the basement, enter the Executive Suite, and hand over the confidential payroll roster</em>.
+                    </p>
+                </div>
+
+                <!-- Visual Floor Comparison Diagram -->
+                <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs space-y-2">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-3 font-bold">Filesystem Elevation Hierarchy</div>
+                    
+                    <div class="p-2.5 rounded bg-rose-950/40 border border-rose-500/40 text-rose-300 flex items-center justify-between">
+                        <span>/ (System Root - Executive Floor)</span>
+                        <span class="text-[10px] bg-rose-950 text-rose-400 px-1.5 py-0.5 rounded">TARGET: /etc/passwd</span>
+                    </div>
+                    
+                    <div class="pl-4 py-1 text-slate-600 flex items-center gap-2">
+                        <span>↑ 3. Step up (..)</span>
+                    </div>
+
+                    <div class="p-2 rounded bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-between">
+                        <span>/var (Intermediate Directory)</span>
+                        <span class="text-[10px] text-slate-600">Level 1</span>
+                    </div>
+
+                    <div class="pl-4 py-1 text-slate-600 flex items-center gap-2">
+                        <span>↑ 2. Step up (..)</span>
+                    </div>
+
+                    <div class="p-2 rounded bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-between">
+                        <span>/var/www (Web Application Root)</span>
+                        <span class="text-[10px] text-slate-600">Level 2</span>
+                    </div>
+
+                    <div class="pl-4 py-1 text-slate-600 flex items-center gap-2">
+                        <span>↑ 1. Step up (..)</span>
+                    </div>
+
+                    <div class="p-2.5 rounded bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 flex items-center justify-between">
+                        <span>/var/www/images/ (Sub-Basement Sandbox)</span>
+                        <span class="text-[10px] bg-emerald-950 text-emerald-400 px-1.5 py-0.5 rounded">STARTING BASE</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: INTERACTIVE SVG MOTION GRAPHIC -->
+        <section id="section-motion-graphic" class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 font-mono text-sm font-bold flex items-center justify-center">
+                        03
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Interactive Confinement Boundary Motion Graphic</h2>
+                        <p class="text-xs text-slate-400">Visualizing sandbox containment vs traversal escape across defense layers</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Interactive SVG Engine</span>
+                </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Use the interactive controls below to compare normal file resolution with an unconstrained traversal escape, and observe how input evasion techniques bypass simple security filters.
+            </p>
+
+            <!-- Modular Motion Graphic Host -->
+            <div id="normal-motion-graphic-host" class="rounded-xl bg-slate-950 border border-slate-800 p-4 sm:p-6 min-h-[460px] flex flex-col justify-between">
+                <!-- Mounted dynamically by learn-loader.js -->
+            </div>
+        </section>
+
+        <!-- SECTION 4: SECURE CODING & DEFENSE BLUEPRINT -->
+        <section id="section-defenses" class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono text-sm font-bold flex items-center justify-center">
+                    04
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Anatomy of Defense: The Secure Jail Pattern</h2>
+                    <p class="text-xs text-slate-400">Why blacklists fail and how to implement airtight path canonicalization</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Vulnerable Code Example -->
+                <div class="rounded-xl bg-slate-950 border border-rose-500/30 overflow-hidden">
+                    <div class="px-4 py-2.5 bg-rose-950/30 border-b border-rose-500/30 flex items-center justify-between text-xs font-mono">
+                        <span class="text-rose-400 font-bold">❌ Vulnerable Implementation (Naive Blacklist)</span>
+                        <span class="text-slate-500">Python / Flask</span>
+                    </div>
+                    <div class="p-4 font-mono text-xs text-slate-300 leading-relaxed overflow-x-auto">
+                        <pre><code><span class="text-slate-500"># Flawed: Single-pass replace is trivial to bypass</span>
+<span class="text-purple-400">def</span> <span class="text-blue-400">load_image</span>(request):
+    filename = request.args.get(<span class="text-emerald-300">'filename'</span>)
+    <span class="text-slate-500"># Stripping once leaves "....//....//" vulnerable!</span>
+    clean_name = filename.replace(<span class="text-rose-400">'../'</span>, <span class="text-rose-400">''</span>)
+    path = os.path.join(<span class="text-emerald-300">'/var/www/images/'</span>, clean_name)
+    <span class="text-purple-400">return</span> open(path, <span class="text-emerald-300">'rb'</span>).read()</code></pre>
+                    </div>
+                </div>
+
+                <!-- Secure Code Example -->
+                <div class="rounded-xl bg-slate-950 border border-emerald-500/30 overflow-hidden">
+                    <div class="px-4 py-2.5 bg-emerald-950/30 border-b border-emerald-500/30 flex items-center justify-between text-xs font-mono">
+                        <span class="text-emerald-400 font-bold">✅ Gold Standard Defense (Canonical Prefix Verification)</span>
+                        <span class="text-slate-500">Python / Flask</span>
+                    </div>
+                    <div class="p-4 font-mono text-xs text-slate-300 leading-relaxed overflow-x-auto">
+                        <pre><code><span class="text-purple-400">def</span> <span class="text-blue-400">load_image_secure</span>(request):
+    base_dir = os.path.realpath(<span class="text-emerald-300">'/var/www/images/'</span>)
+    filename = request.args.get(<span class="text-emerald-300">'filename'</span>)
+    <span class="text-slate-500"># 1. Resolve canonical path against filesystem</span>
+    candidate = os.path.realpath(os.path.join(base_dir, filename))
+    <span class="text-slate-500"># 2. Assert canonical path strictly resides inside base</span>
+    <span class="text-purple-400">if</span> <span class="text-purple-400">not</span> candidate.startswith(base_dir + os.sep):
+        <span class="text-purple-400">raise</span> PermissionError(<span class="text-rose-300">"Directory traversal attempt detected"</span>)
+    <span class="text-purple-400">return</span> open(candidate, <span class="text-emerald-300">'rb'</span>).read()</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Defense Takeaways -->
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300 space-y-2">
+                <div class="font-bold text-white flex items-center gap-2">
+                    <span class="text-emerald-400">🛡️</span>
+                    <span>The Three Rules of Filesystem Security:</span>
+                </div>
+                <ul class="list-disc list-inside space-y-1.5 pl-2 text-slate-400">
+                    <li><strong class="text-slate-200">Never rely on string pattern blacklists</strong> (e.g. searching for <code class="text-rose-300">".."</code> or <code class="text-rose-300">"/"</code>) — character encodings and nested sequences routinely evade them.</li>
+                    <li><strong class="text-slate-200">Always canonicalize before validating:</strong> Use platform-native tools like POSIX <code class="text-cyan-300">realpath()</code>, Node.js <code class="text-cyan-300">path.resolve()</code>, or Java <code class="text-cyan-300">Path.normalize()</code>.</li>
+                    <li><strong class="text-slate-200">Prefer indirect file identifiers:</strong> Store images and assets under indexed database IDs (e.g. <code class="text-emerald-300">?image_id=482</code>) and map them internally to avoid exposing filesystem paths in HTTP parameters.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECTION 5: PORTSWIGGER LAB ROADMAP MATRIX -->
+        <section id="section-lab-matrix" class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 border border-purple-500/30 font-mono text-sm font-bold flex items-center justify-center">
+                        05
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">PortSwigger Academy Lab Roadmap</h2>
+                        <p class="text-xs text-slate-400">Direct launch matrix for hands-on execution in the single-screen cockpit</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Labs Grid -->
+            <div id="roadmap-labs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Dynamically populated from moduleConfig.labs -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-8 text-center text-xs text-slate-500 font-mono mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>PSA Companion &bull; Dedicated Theory & Mental Models Studio</div>
+            <a id="footer-cockpit-link" href="module.html?module=path-traversal&lab=1" class="text-emerald-400 hover:text-emerald-300 transition-colors">
+                Launch Single-Screen Lab Cockpit →
+            </a>
+        </div>
+    </footer>
+
+    <!-- DYNAMIC LOADER SCRIPT -->
+    <script type="module">
+        import { MODULE_REGISTRY } from './src/modules/registry.js';
+        import { ConfinementBoundaryMotionGraphic } from './assets/motion-graphics/confinement-boundary.js';
+        import { CommandInjectionMotionGraphic } from './assets/motion-graphics/command-injection-boundary.js';
+        import { AccessControlMotionGraphic } from './assets/motion-graphics/access-control-boundary.js';
+
+        const params = new URLSearchParams(window.location.search);
+        const moduleSlug = params.get('module') || 'path-traversal';
+        const mod = MODULE_REGISTRY[moduleSlug] || MODULE_REGISTRY['path-traversal'];
+
+        const meta = mod.metadata;
+        const fundamentals = mod.fundamentals;
+        const labs = mod.labs || [];
+
+        // Update Nav & Head Titles
+        document.title = `PSA Companion // ${meta.name} - Theory & Mental Models`;
+        document.getElementById('nav-module-title').textContent = meta.name;
+        document.getElementById('hero-module-title').textContent = `${meta.name}: Foundations & Mental Models`;
+        document.getElementById('hero-module-tagline').textContent = meta.tagline;
+
+        document.getElementById('hero-category-badge').textContent = meta.category || 'Server-Side Vulnerability';
+        document.getElementById('hero-difficulty-badge').textContent = meta.difficulty || 'PRACTITIONER';
+        document.getElementById('hero-lab-count-badge').textContent = `${labs.length} PortSwigger Labs`;
+
+        // Update Cockpit Bridge Links
+        const cockpitUrl = `module.html?module=${moduleSlug}&lab=1`;
+        document.getElementById('header-launch-cockpit-btn').href = cockpitUrl;
+        document.getElementById('footer-cockpit-link').href = cockpitUrl;
+
+        // Render Pillars
+        const pillarsContainer = document.getElementById('pillars-container');
+        if (fundamentals && fundamentals.pillars && pillarsContainer) {
+            pillarsContainer.innerHTML = fundamentals.pillars.map(p => `
+                <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-mono font-bold uppercase tracking-wider ${p.color || 'text-cyan-400'} mb-2">
+                            ${p.number}. ${p.title}
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            ${p.description}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Mount Motion Graphic Component
+        const motionHostId = 'normal-motion-graphic-host';
+        let motionGraphic = null;
+        if (mod.motionGraphicType === 'command-injection-boundary') {
+            motionGraphic = new CommandInjectionMotionGraphic(motionHostId);
+        } else if (mod.motionGraphicType === 'access-control-boundary') {
+            motionGraphic = new AccessControlMotionGraphic(motionHostId);
+        } else {
+            motionGraphic = new ConfinementBoundaryMotionGraphic(motionHostId, {
+                trustedRoot: '/var/www/images/',
+                targetFile: '/etc/passwd',
+                normalFile: '218.png'
+            });
+        }
+        motionGraphic.render();
+
+        // Render Lab Roadmap Matrix
+        const matrixContainer = document.getElementById('roadmap-labs-grid');
+        if (matrixContainer && labs.length > 0) {
+            matrixContainer.innerHTML = labs.map((lab, idx) => {
+                const labCockpitUrl = `module.html?module=${moduleSlug}&lab=${idx + 1}`;
+                const levelColor = lab.level === 'APPRENTICE' 
+                    ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30' 
+                    : 'bg-purple-500/10 text-purple-400 border-purple-500/30';
+
+                return `
+                    <div class="p-5 rounded-xl bg-slate-950 border border-slate-800/90 hover:border-slate-700 flex flex-col justify-between transition-all group">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${levelColor}">
+                                    ${lab.level}
+                                </span>
+                                <span class="text-xs font-mono text-slate-500">LAB ${lab.number}</span>
+                            </div>
+                            <h3 class="text-sm font-bold text-slate-100 group-hover:text-emerald-400 transition-colors mb-2">
+                                ${lab.title}
+                            </h3>
+                            <div class="mb-4">
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300/90">
+                                    Filter: ${lab.filterBadge || 'Filter Bypass'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <a href="${labCockpitUrl}"
+                            class="w-full py-2 px-3 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-emerald-500 text-slate-300 hover:text-slate-950 border border-slate-800 hover:border-emerald-500 transition-all">
+                            <span>Open in Cockpit →</span>
+                        </a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Reading Progress Bar Tracker
+        window.addEventListener('scroll', () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (window.scrollY / docHeight) * 100;
+            const bar = document.getElementById('reading-progress-bar');
+            if (bar) bar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+        });
+    </script>
+</body>
+
+</html>
