@@ -608,11 +608,11 @@ export class UIRenderer {
 
         // Update Interactive Companion Mascot Mood & Speech
         if (isExploitHit) {
-            this.renderCompanionStory(lab, 'solved');
-        } else if (result.blocked) {
-            this.renderCompanionStory(lab, 'blocked');
+            this.renderCompanionStory(lab, 'solved', result.companionMessage || null);
+        } else if (result.blocked || result.companionMood === 'blocked') {
+            this.renderCompanionStory(lab, 'blocked', result.companionMessage || null);
         } else {
-            this.renderCompanionStory(lab, prog.sandboxSolved ? 'solved' : 'briefing');
+            this.renderCompanionStory(lab, prog.sandboxSolved ? 'solved' : 'briefing', result.companionMessage || null);
         }
 
         if (isExploitHit && !prog.sandboxSolved) {
@@ -793,20 +793,67 @@ export class UIRenderer {
         const subtitleEl = document.getElementById('vfs-tree-subtitle');
         const treeEl = document.getElementById('vfs-tree');
 
-        if (titleEl) titleEl.textContent = 'OS Shell Process Tree';
-        if (subtitleEl) subtitleEl.textContent = 'Live Process Spawner';
+        const fallbackModes = {
+            'lab-1': 'process-spawn',
+            'lab-2': 'time-delay',
+            'lab-3': 'webroot-drop',
+            'lab-4': 'dns-listener',
+            'lab-5': 'dns-exfil'
+        };
+        const mode = lab.telemetryMode || fallbackModes[lab.id] || 'process-spawn';
+
+        const headers = {
+            'process-spawn': { title: 'OS Shell Process Tree', subtitle: 'Visible Stdout' },
+            'time-delay': { title: 'Process & Response Stopwatch', subtitle: 'Blind Timing Channel' },
+            'webroot-drop': { title: 'Web Root File Drop Monitor', subtitle: 'Writable /var/www/images/' },
+            'dns-listener': { title: 'Out-of-Band DNS Listener', subtitle: 'Burp Collaborator' },
+            'dns-exfil': { title: 'OAST Subshell & DNS Decoder', subtitle: 'Collaborator Exfiltration' }
+        };
+        const hdr = headers[mode] || { title: 'OS Shell Process Tree', subtitle: 'Live Process Spawner' };
+
+        if (titleEl) titleEl.textContent = hdr.title;
+        if (subtitleEl) subtitleEl.textContent = hdr.subtitle;
         if (!treeEl) return;
 
-        const isWhoami = /whoami/.test(rawInput);
-        const isPing = /ping/.test(rawInput);
-        const isNslookup = /nslookup/.test(rawInput);
-        const isSleep = /sleep/.test(rawInput);
-        const isCat = /cat/.test(rawInput);
+        const hasOperator = /[;&|\n`]|\$\(/.test(rawInput);
+        const isAborted = Boolean(result.blocked || (result.filterSummary && /ABORTED/i.test(result.filterSummary)));
+        let injectedCmd = null;
 
-        const injectedCmd = isWhoami ? 'whoami' : (isPing ? 'ping' : (isNslookup ? 'nslookup' : (isSleep ? 'sleep' : (isCat ? 'cat' : null))));
+        if (hasOperator && !isAborted) {
+            const afterOp = rawInput.split(/[;&|\n]+/).slice(1).join(' ');
+            const subshellMatch = /\$\(([^)]+)\)|`([^`]+)`/.exec(rawInput);
+            const searchScope = `${afterOp} ${subshellMatch ? (subshellMatch[1] || subshellMatch[2] || '') : ''}`.trim();
+            const cmdPatterns = [
+                ['nslookup', /\bnslookup\b/],
+                ['dig', /\bdig\b/],
+                ['host', /\bhost\b/],
+                ['curl', /\bcurl\b/],
+                ['ping', /\bping\b/],
+                ['sleep', /\bsleep\b/],
+                ['whoami', /\bwhoami\b/],
+                ['uname', /\buname\b/],
+                ['id', /\bid\b/],
+                ['cat', /\bcat\b/]
+            ];
+            if (searchScope) {
+                const matched = cmdPatterns.find(([, re]) => re.test(searchScope));
+                if (matched) {
+                    injectedCmd = matched[0];
+                } else {
+                    const token = searchScope.split(/\s+/)[0];
+                    if (token) injectedCmd = token;
+                }
+            }
+        }
 
-        treeEl.innerHTML = `
-          <div class="space-y-1 font-mono text-xs">
+        if (mode === 'dns-exfil' && injectedCmd === 'nslookup' && /(?:\$\(\s*whoami\s*\)|`\s*whoami\s*`)/.test(rawInput)) {
+            injectedCmd = 'nslookup $(whoami)...';
+        }
+
+        const primaryCmd = lab.backendFile.includes('stock') ? 'stockreport.sh' : 'mail -s "Feedback"';
+        const isAsyncMode = mode === 'dns-listener' || mode === 'dns-exfil';
+
+        const baseProcessHtml = `
             <!-- Root Systemd / Init -->
             <div class="px-2 py-1 rounded border border-transparent text-slate-500 flex items-center justify-between">
               <div class="flex items-center gap-1.5 truncate">
@@ -817,56 +864,210 @@ export class UIRenderer {
             </div>
 
             <!-- Web App Service -->
-            <div style="padding-left: 18px" class="pr-2 py-1 rounded border border-transparent text-slate-300 flex items-center justify-between">
+            <div style="padding-left: 14px" class="pr-2 py-1 rounded border border-transparent text-slate-300 flex items-center justify-between">
               <div class="flex items-center gap-1.5 truncate">
                 <span>⚡</span>
                 <span>[PID 2415] web-service (${escapeHtml(lab.backendFile)})</span>
               </div>
-              <span class="text-[9px] text-emerald-400/80">service</span>
+              <span class="text-[9px] ${isAsyncMode ? 'text-cyan-400/90' : 'text-emerald-400/80'}">${isAsyncMode ? 'async worker' : 'service'}</span>
             </div>
 
             <!-- Spawned Shell Context -->
-            <div style="padding-left: 32px" class="pr-2 py-1 rounded border border-slate-800 bg-slate-900/60 flex items-center justify-between ${result.blocked ? 'text-rose-400' : 'text-amber-300 font-semibold'}">
+            <div style="padding-left: 26px" class="pr-2 py-1 rounded border border-slate-800 bg-slate-900/60 flex items-center justify-between ${result.blocked ? 'text-rose-400' : 'text-amber-300 font-semibold'}">
               <div class="flex items-center gap-1.5 truncate">
                 <span>🐚</span>
                 <span class="truncate">[PID 3102] /bin/sh -c "${escapeHtml(result.joinedPath || '')}"</span>
               </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded ${result.blocked ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">
+              <span class="text-[9px] px-1.5 py-0.5 rounded shrink-0 ${result.blocked ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">
                 ${result.blocked ? 'BLOCKED' : 'INVOKED'}
               </span>
             </div>
 
             <!-- Intended Primary Command -->
-            <div style="padding-left: 46px" class="pr-2 py-1 rounded border border-transparent text-slate-400 flex items-center justify-between">
+            <div style="padding-left: 38px" class="pr-2 py-1 rounded border border-transparent text-slate-400 flex items-center justify-between">
               <div class="flex items-center gap-1.5 truncate">
                 <span>▸</span>
-                <span>[PID 3103] ${escapeHtml(lab.backendFile.includes('stock') ? 'stockreport.sh' : 'mail -s "..."')}</span>
+                <span>[PID 3103] ${escapeHtml(primaryCmd)}</span>
               </div>
               <span class="text-[9px] text-slate-500">primary</span>
             </div>
 
             <!-- Injected Rogue Child Process -->
             ${injectedCmd ? `
-              <div style="padding-left: 46px" class="pr-2 py-1 rounded border ${isExploitHit ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 font-bold' : 'bg-rose-500/15 border-rose-500/40 text-rose-300 font-semibold'} flex items-center justify-between">
+              <div style="padding-left: 38px" class="pr-2 py-1 rounded border ${isExploitHit ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 font-bold' : 'bg-rose-500/15 border-rose-500/40 text-rose-300 font-semibold'} flex items-center justify-between">
                 <div class="flex items-center gap-1.5 truncate">
                   <span>💀</span>
                   <span>[PID 3104] ${escapeHtml(injectedCmd)}</span>
                 </div>
-                <span class="text-[9px] px-1.5 py-0.5 rounded ${isExploitHit ? 'bg-emerald-500/25 text-emerald-300' : 'bg-rose-500/25 text-rose-300'}">
+                <span class="text-[9px] px-1.5 py-0.5 rounded shrink-0 ${isExploitHit ? 'bg-emerald-500/25 text-emerald-300' : 'bg-rose-500/25 text-rose-300'}">
                   ${isExploitHit ? 'TARGET HIT' : 'HIJACKED'}
                 </span>
               </div>
             ` : `
-              <div style="padding-left: 46px" class="pr-2 py-1 rounded border border-transparent text-slate-600 flex items-center justify-between">
+              <div style="padding-left: 38px" class="pr-2 py-1 rounded border border-transparent text-slate-600 flex items-center justify-between">
                 <div class="flex items-center gap-1.5 truncate">
                   <span>▫️</span>
                   <span class="italic">No secondary process spawned</span>
                 </div>
-                <span class="text-[9px] text-slate-600">quiescent</span>
+                <span class="text-[9px] text-slate-600">${isAborted ? 'aborted' : 'quiescent'}</span>
               </div>
             `}
+        `;
+
+        const modeTelemetryHtml = this.renderProcessTelemetryPanel(mode, injectedCmd, isAborted, result, isExploitHit);
+
+        treeEl.innerHTML = `
+          <div class="space-y-1.5 font-mono text-xs">
+            ${baseProcessHtml}
+            ${modeTelemetryHtml}
           </div>
         `;
+    }
+
+    renderProcessTelemetryPanel(mode, injectedCmd, isAborted, result, isExploitHit) {
+        if (mode === 'process-spawn') {
+            const activeStream = isExploitHit || Boolean(injectedCmd);
+            return `
+              <div class="mt-2 p-2 rounded-lg border ${activeStream ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-slate-900/70 border-slate-800'} flex items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-400">Pipe Stream</span>
+                <span class="text-[10px] px-2 py-0.5 rounded font-bold ${activeStream ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">
+                  [STDOUT -&gt; HTTP RESPONSE]
+                </span>
+              </div>
+            `;
+        }
+
+        if (mode === 'time-delay') {
+            const latencyMs = typeof result.latencyMs === 'number' ? result.latencyMs : (isExploitHit ? 10024 : 42);
+            const pct = Math.min(100, Math.max(4, Math.round((latencyMs / 10500) * 100)));
+            const isConfirmed = latencyMs >= 9500 || isExploitHit;
+            const isPartial = !isConfirmed && latencyMs >= 1000;
+
+            const barColor = isConfirmed ? 'bg-emerald-500' : (isPartial ? 'bg-amber-500' : 'bg-slate-600');
+            const textColor = isConfirmed ? 'text-emerald-300' : (isPartial ? 'text-amber-300' : 'text-slate-300');
+            const badgeText = isConfirmed
+                ? '⏱️ TIMING SIDE-CHANNEL CONFIRMED'
+                : (isPartial
+                    ? '⏳ PARTIAL DELAY (&lt; 10s TARGET)'
+                    : (isAborted ? '⚡ && ABORTED (MAIL FAILED)' : '⚡ BASELINE LATENCY'));
+
+            return `
+              <div class="mt-2 p-2.5 rounded-lg border border-slate-800 bg-slate-900/80 space-y-2">
+                <div class="flex items-center justify-between text-[10px]">
+                  <span class="text-slate-400">stdout: <span class="text-rose-300/90 font-semibold">🔇 DISCARDED (/dev/null)</span></span>
+                  <span class="font-bold ${textColor}">${latencyMs.toLocaleString('en-US')} ms</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                  <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10px]">
+                  <span class="text-slate-500">Response Stopwatch</span>
+                  <span class="px-1.5 py-0.5 rounded font-bold ${isConfirmed ? 'bg-emerald-500/20 text-emerald-300' : (isPartial ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400')}">${badgeText}</span>
+                </div>
+              </div>
+            `;
+        }
+
+        if (mode === 'webroot-drop') {
+            const droppedPath = result.droppedFile || (isExploitHit ? '/var/www/images/output.txt' : null);
+            const droppedName = droppedPath ? String(droppedPath).split('/').pop() : null;
+
+            return `
+              <div class="mt-2 p-2.5 rounded-lg border border-slate-800 bg-slate-900/80 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] pb-1 border-b border-slate-800/80">
+                  <span class="text-slate-400 font-semibold">📁 /var/www/images/</span>
+                  <span class="text-slate-500">stdout: 🔇 DISCARDED</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+                  <span>🖼️ 218.png</span>
+                  <span class="text-[9px] text-slate-500">EXISTING • 14.8 KB</span>
+                </div>
+                ${droppedName ? `
+                  <div class="flex items-center justify-between text-[11px] px-1.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold">
+                    <span>📄 ${escapeHtml(droppedName)}</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200">[CREATED]</span>
+                  </div>
+                  <div class="text-[10px] text-cyan-300 px-1 pt-0.5 truncate">
+                    ↳ Simulated Fetch: GET /image?filename=${escapeHtml(droppedName)} → 200 OK
+                  </div>
+                ` : `
+                  <div class="text-[10px] px-1 italic ${result.blocked ? 'text-rose-300' : 'text-slate-500'}">
+                    ${result.blocked ? '🚫 Blocked before shell execution — no file created' : 'No new files written to /var/www/images/'}
+                  </div>
+                `}
+              </div>
+            `;
+        }
+
+        if (mode === 'dns-listener') {
+            const oastDomain = result.oastDomain || (isExploitHit ? 'collaborator.net' : null);
+            return `
+              <div class="mt-2 space-y-1.5">
+                <div class="px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 flex items-center justify-between text-[10px]">
+                  <span class="text-slate-400">HTTP Worker</span>
+                  <span class="text-cyan-300 font-semibold">200 OK immediately (4 ms)</span>
+                </div>
+                ${result.readOnlyError ? `
+                  <div class="p-2 rounded-lg border border-rose-500/40 bg-rose-950/30 text-[10px] text-rose-300 space-y-0.5">
+                    <div class="font-bold">⚠️ Background stderr:</div>
+                    <div class="break-all text-rose-200/90">${escapeHtml(result.readOnlyError)}</div>
+                  </div>
+                ` : ''}
+                <div class="p-2.5 rounded-lg border ${oastDomain ? 'border-emerald-500/40 bg-emerald-950/30' : 'border-slate-800 bg-slate-900/80'} space-y-1">
+                  <div class="flex items-center justify-between text-[10px]">
+                    <span class="text-slate-400 font-semibold">Outbound DNS Listener</span>
+                    <span class="px-1.5 py-0.5 rounded font-bold ${oastDomain ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-500'}">
+                      ${oastDomain ? '📡 DNS A-RECORD RECEIVED' : 'IDLE (UDP:53)'}
+                    </span>
+                  </div>
+                  ${oastDomain ? `
+                    <div class="text-[11px] text-emerald-300 font-bold break-all">
+                      Server → UDP:53 DNS Query → ${escapeHtml(oastDomain)}
+                    </div>
+                  ` : `
+                    <div class="text-[10px] text-slate-500 italic">No outbound DNS queries captured by Collaborator.</div>
+                  `}
+                </div>
+              </div>
+            `;
+        }
+
+        if (mode === 'dns-exfil') {
+            const exfilVal = result.exfiltratedValue || (isExploitHit ? 'peter-exfil' : null);
+            const oastDomain = result.oastDomain || (exfilVal ? `${exfilVal}.collaborator.net` : null);
+            return `
+              <div class="mt-2 p-2.5 rounded-lg border ${exfilVal ? 'border-emerald-500/40 bg-emerald-950/25' : 'border-slate-800 bg-slate-900/80'} space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] pb-1 border-b border-slate-800/80">
+                  <span class="text-slate-400 font-semibold">Subshell &amp; DNS Decoder</span>
+                  <span class="text-cyan-300">200 OK (Async)</span>
+                </div>
+                <div class="text-[10px] flex items-center justify-between gap-2">
+                  <span class="text-slate-400">1. Subshell $(whoami)</span>
+                  <span class="font-bold ${exfilVal ? 'text-cyan-300' : 'text-slate-500 italic'}">
+                    ${exfilVal ? `"${escapeHtml(exfilVal)}"` : 'Not evaluated'}
+                  </span>
+                </div>
+                <div class="text-[10px] flex items-center justify-between gap-2">
+                  <span class="text-slate-400">2. UDP:53 DNS Query</span>
+                  <span class="font-bold break-all text-right ${exfilVal ? 'text-emerald-300' : (oastDomain ? 'text-amber-300' : 'text-slate-500 italic')}">
+                    ${oastDomain ? escapeHtml(oastDomain) : 'Waiting...'}
+                  </span>
+                </div>
+                ${exfilVal ? `
+                  <div class="mt-1 px-2 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold flex items-center justify-between">
+                    <span>🔓 DECODED SECRET</span>
+                    <span>${escapeHtml(exfilVal)}</span>
+                  </div>
+                ` : (oastDomain ? `
+                  <div class="mt-1 px-2 py-1 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px]">
+                    ⚠️ Static lookup only — embed $(whoami) as subdomain prefix
+                  </div>
+                ` : '')}
+              </div>
+            `;
+        }
+
+        return '';
     }
 
     renderAuthMatrix(lab, rawInput, result, isExploitHit) {
@@ -1209,7 +1410,7 @@ export class UIRenderer {
 
         if (evalResult.blocked) {
             st.lastStatus = '403 Forbidden';
-            st.lastOutput = `HTTP/1.1 403 Forbidden\nServer: ${scenario.domain}\n\n${evalResult.reason || 'Blocked by input filter.'}`;
+            st.lastOutput = `HTTP/1.1 403 Forbidden\nServer: ${scenario.domain}\n\n${evalResult.reason || evalResult.output || 'Blocked by input filter.'}`;
         } else {
             const canon = evalResult.canonical;
             const isSolved = canon === scenario.targetFile ||
@@ -1460,7 +1661,7 @@ export class UIRenderer {
     // ==========================================
     // INTERACTIVE COMPANION & NARRATIVE STORY ARC
     // ==========================================
-    renderCompanionStory(lab, mood = 'briefing') {
+    renderCompanionStory(lab, mood = 'briefing', customMessage = null) {
         const host = document.getElementById('companion-mascot-host');
         if (host) {
             host.innerHTML = renderCompanionSvg({ mood, width: 110, height: 120 });
@@ -1491,19 +1692,19 @@ export class UIRenderer {
 
         if (speechBubble && lab.companionDialogue) {
             if (mood === 'solved') {
-                speechBubble.textContent = lab.companionDialogue.solved;
+                speechBubble.textContent = customMessage || lab.companionDialogue.solved;
                 if (statusBadge) {
                     statusBadge.textContent = 'BYTE // TARGET BREACHED!';
                     statusBadge.className = 'text-emerald-400 font-bold';
                 }
             } else if (mood === 'blocked') {
-                speechBubble.textContent = lab.companionDialogue.blocked;
+                speechBubble.textContent = customMessage || lab.companionDialogue.blocked;
                 if (statusBadge) {
                     statusBadge.textContent = 'BYTE // DEFENSE DETECTED';
                     statusBadge.className = 'text-rose-400 font-bold';
                 }
             } else {
-                speechBubble.textContent = lab.companionDialogue.briefing;
+                speechBubble.textContent = customMessage || lab.companionDialogue.briefing;
                 if (statusBadge) {
                     statusBadge.textContent = 'BYTE // TACTICAL GUIDE';
                     statusBadge.className = 'text-cyan-300';
@@ -1561,6 +1762,50 @@ export class UIRenderer {
         const mascotHost = document.getElementById('celebration-mascot-host');
 
         if (!modal) return;
+
+        const meta = this.moduleConfig.moduleMetadata || {};
+        const labs = this.moduleConfig.labs || [];
+        const totalLabs = labs.length || meta.labCount || 0;
+        const slug = meta.slug || 'path-traversal';
+
+        const defaultSummaries = {
+            'command-injection': 'You have systematically mastered every shell breakout—from visible command chaining and blind timing delays to web-root redirection and DNS out-of-band data exfiltration!',
+            'access-control': 'You have systematically uncovered broken authorization checks—from unprotected admin panels and role manipulation to horizontal IDOR and multi-step workflow bypasses!',
+            'path-traversal': 'You have systematically outsmarted every defensive countermeasure—from naive blocklists and non-recursive shredders to double-decoding and null-byte terminators!'
+        };
+        const defaultStatLabels = {
+            'command-injection': 'Vectors Mastered',
+            'access-control': 'Controls Bypassed',
+            'path-traversal': 'Filter Bypassed'
+        };
+        const defaultWsaUrls = {
+            'command-injection': 'https://portswigger.net/web-security/os-command-injection',
+            'access-control': 'https://portswigger.net/web-security/access-control',
+            'path-traversal': 'https://portswigger.net/web-security/file-path-traversal'
+        };
+
+        const badgeEl = document.getElementById('celebration-badge-text');
+        const summaryEl = document.getElementById('celebration-summary-text');
+        const countEl = document.getElementById('celebration-stat-count');
+        const sublabelEl = document.getElementById('celebration-stat-sublabel');
+        const wsaBtn = document.getElementById('celebration-launch-wsa-btn');
+
+        if (badgeEl) {
+            badgeEl.textContent = `ALL ${totalLabs} LABS MASTERED`;
+        }
+        if (summaryEl) {
+            summaryEl.textContent = meta.celebrationSummary || defaultSummaries[slug] || defaultSummaries['path-traversal'];
+        }
+        if (countEl) {
+            countEl.textContent = `${totalLabs} / ${totalLabs}`;
+        }
+        if (sublabelEl) {
+            sublabelEl.textContent = meta.celebrationStatLabel || defaultStatLabels[slug] || 'Vectors Mastered';
+        }
+        if (wsaBtn) {
+            wsaBtn.href = meta.wsaTopicUrl || defaultWsaUrls[slug] || defaultWsaUrls['path-traversal'];
+        }
+
         modal.classList.remove('hidden');
 
         if (mascotHost) {

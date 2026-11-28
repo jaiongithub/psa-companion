@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PSA Companion // Understanding OS Command Injection</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#020617',
+                            panel: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <style>
+        /* Smooth Reading Progress Bar */
+        #reading-progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(to right, #10b981, #06b6d4, #3b82f6);
+            z-index: 100;
+            transition: width 0.1s ease-out;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col cyber-grid selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Reading Progress Bar -->
+    <div id="reading-progress-bar" style="width: 0%;"></div>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            <!-- Brand & Breadcrumb -->
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-2 group" title="Return to Catalog">
+                    <div
+                        class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-4 h-4 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                </a>
+                <div class="flex items-center gap-2 text-xs sm:text-sm">
+                    <a href="index.html" class="font-bold tracking-tight text-slate-300 hover:text-white transition-colors">
+                        PSA Companion
+                    </a>
+                    <span class="text-slate-600">/</span>
+                    <span id="nav-module-title" class="font-semibold text-slate-300 truncate max-w-[150px] sm:max-w-none">
+                        OS Command Injection
+                    </span>
+                    <span class="text-slate-600">/</span>
+                    <span class="text-emerald-400 font-mono font-medium hidden sm:inline">Foundational Learning Guide</span>
+                </div>
+            </div>
+
+            <!-- Header Quick Actions -->
+            <div class="flex items-center gap-3">
+                <a id="header-launch-cockpit-btn" href="module.html?module=command-injection&lab=1"
+                    class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 shadow-md shadow-emerald-500/10 transition-all">
+                    <span>⚡ Enter Lab Cockpit</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN EDITORIAL CONTENT -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
+
+        <!-- HERO SECTION -->
+        <section class="space-y-4 text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold uppercase tracking-wider bg-slate-900 border border-slate-700 text-slate-300">
+                    Web Security Fundamentals
+                </span>
+                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    Beginner Friendly
+                </span>
+                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    5 Interactive Labs
+                </span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                Understanding OS Command Injection
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-400 max-w-3xl leading-relaxed">
+                A beginner-friendly guide to what a computer shell is, how websites run system tools behind the scenes, why text-gluing lets attackers hijack commands, and how developers stop it.
+            </p>
+
+            <!-- Quick Navigation Anchor Ribbon -->
+            <div class="pt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs font-mono">
+                <a href="#section-shell" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-cyan-300 border border-slate-800 transition-colors">
+                    1A. What is a Shell?
+                </a>
+                <a href="#section-normal" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition-colors">
+                    1B. Normal Shell Calls
+                </a>
+                <a href="#section-broken" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-rose-300 border border-slate-800 transition-colors">
+                    1C. What Goes Wrong
+                </a>
+                <a href="#section-simulation" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-sky-300 border border-slate-800 transition-colors">
+                    2. Interactive Sandbox
+                </a>
+                <a href="#section-defense" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-amber-300 border border-slate-800 transition-colors">
+                    3. How Developers Stop It
+                </a>
+                <a href="#section-labs" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-purple-300 border border-slate-800 transition-colors">
+                    4. Practice Labs (5)
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 1: SEQUENTIAL CORE FOUNDATIONS -->
+        <section id="section-fundamentals" class="space-y-10">
+
+            <!-- Segment 1A: What is a Computer Shell / Terminal? -->
+            <div id="section-shell" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-mono text-sm font-bold flex items-center justify-center">
+                        1A
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">What is a Computer Shell / Terminal?</h2>
+                        <p class="text-xs text-slate-400">Zero terminal experience needed — clicking icons vs typing short text orders</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                    <p>
+                        Most people interact with computers by clicking icons, menus, and buttons—opening a folder, checking the clock, or reading a document. That visual screen is called a <strong class="text-white">Graphical User Interface (GUI)</strong>.
+                    </p>
+                    <p>
+                        Underneath those icons, every computer also has a fast, text-based remote control called a <strong class="text-cyan-300">Shell</strong> (often called a <strong class="text-white">Terminal</strong> or <strong class="text-white">Command Line</strong>, such as <code class="text-cyan-300 bg-slate-950 px-1.5 py-0.5 rounded font-mono">/bin/sh</code> or <code class="text-cyan-300 bg-slate-950 px-1.5 py-0.5 rounded font-mono">bash</code> on Linux—similar to Command Prompt on Windows). Instead of clicking with a mouse, you type short action words (when you see <code class="text-emerald-300 font-mono">$</code> at the start of a terminal line, that is just the prompt symbol saying "ready"—you don't type the <code class="text-emerald-300 font-mono">$</code>):
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+                            <code class="text-emerald-400 font-mono font-bold text-sm">ls</code>
+                            <span class="text-xs text-slate-400">→ "List files in this folder"</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+                            <code class="text-emerald-400 font-mono font-bold text-sm">whoami</code>
+                            <span class="text-xs text-slate-400">→ "Which user is logged in"</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+                            <code class="text-emerald-400 font-mono font-bold text-sm">cat notes.txt</code>
+                            <span class="text-xs text-slate-400">→ "Print text inside a file"</span>
+                        </div>
+                    </div>
+                    <p>
+                        Web servers live in data centers without monitors or mice attached, so server programs often run shell commands and small command-line helpers behind the scenes to get work done quickly.
+                    </p>
+                </div>
+
+                <!-- Motion Graphic 1A: GUI Click vs Typed Shell Command -->
+                <div class="space-y-2 pt-2">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                        <span class="font-bold text-slate-200">Animated Diagram: Two Ways to Give the Computer the Same Order</span>
+                        <span class="text-cyan-400 text-[11px]">Shell Basics</span>
+                    </div>
+
+                    <svg viewBox="0 0 800 180" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-inner select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison between GUI click and typed shell command whoami returning peter-lab">
+                        <defs>
+                            <filter id="glowCyan1A" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                            </filter>
+                        </defs>
+
+                        <!-- Left Card: GUI Click -->
+                        <g transform="translate(28, 24)">
+                            <rect width="235" height="132" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                            <rect x="14" y="12" width="84" height="20" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+                            <text x="24" y="26" fill="#38bdf8" font-family="monospace" font-size="10" font-weight="bold">GUI Click</text>
+                            <text x="16" y="52" fill="#94a3b8" font-family="sans-serif" font-size="11">User clicks a visual button</text>
+
+                            <!-- Button inside GUI -->
+                            <rect x="20" y="66" width="150" height="44" rx="8" fill="#082f49" stroke="#06b6d4" stroke-width="1.5"/>
+                            <text x="34" y="93" fill="#e0f2fe" font-family="sans-serif" font-size="12" font-weight="bold">👤 Check User</text>
+
+                            <!-- Animated Click Pulse Ring -->
+                            <circle cx="152" cy="94" r="6" fill="none" stroke="#22d3ee" stroke-width="2">
+                                <animate attributeName="r" values="4;15;4" dur="2.2s" repeatCount="indefinite"/>
+                                <animate attributeName="opacity" values="1;0;1" dur="2.2s" repeatCount="indefinite"/>
+                            </circle>
+                            <!-- Mouse Cursor -->
+                            <path d="M 150 92 L 150 110 L 156 105 L 162 114 L 165 112 L 159 103 L 166 102 Z" fill="#f8fafc" stroke="#020617" stroke-width="1"/>
+                        </g>
+
+                        <!-- Connecting Bridge -->
+                        <path d="M 263 90 L 352 90" stroke="#06b6d4" stroke-width="2" stroke-dasharray="5 5"/>
+                        <text x="275" y="78" fill="#67e8f9" font-family="monospace" font-size="10" font-weight="bold">Same Job</text>
+                        <polygon points="350,85 360,90 350,95" fill="#06b6d4"/>
+
+                        <!-- Traveling Cyan Pulse -->
+                        <circle r="5" fill="#22d3ee" filter="url(#glowCyan1A)">
+                            <animateMotion dur="2.2s" repeatCount="indefinite" path="M 263 90 L 356 90"/>
+                        </circle>
+
+                        <!-- Right Card: Typed Shell Command & OS Result -->
+                        <g transform="translate(362, 24)">
+                            <rect width="410" height="132" rx="10" fill="#0b1329" stroke="#10b981" stroke-width="1.5"/>
+                            <rect x="14" y="12" width="150" height="20" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+                            <text x="23" y="26" fill="#6ee7b7" font-family="monospace" font-size="10" font-weight="bold">Typed Shell Command</text>
+                            <text x="285" y="26" fill="#64748b" font-family="monospace" font-size="10">/bin/sh</text>
+
+                            <!-- Terminal Prompt Box -->
+                            <rect x="14" y="46" width="175" height="68" rx="8" fill="#020617" stroke="#334155" stroke-width="1.2"/>
+                            <text x="26" y="68" fill="#94a3b8" font-family="monospace" font-size="9">Terminal Box</text>
+                            <text x="26" y="94" fill="#34d399" font-family="monospace" font-size="14" font-weight="bold">$ whoami</text>
+
+                            <!-- Arrow to OS Result -->
+                            <path d="M 193 80 L 221 80" stroke="#10b981" stroke-width="2"/>
+                            <polygon points="219,75 228,80 219,85" fill="#10b981"/>
+
+                            <!-- OS Result Box -->
+                            <rect x="230" y="46" width="166" height="68" rx="8" fill="#064e3b" fill-opacity="0.35" stroke="#10b981" stroke-width="1.5"/>
+                            <text x="242" y="68" fill="#a7f3d0" font-family="monospace" font-size="9.5" font-weight="bold">System / OS Result</text>
+                            <text x="242" y="94" fill="#ffffff" font-family="monospace" font-size="14" font-weight="bold">"peter-lab"</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Segment 1B: How Websites Talk to the Shell Normally -->
+            <div id="section-normal" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-sm font-bold flex items-center justify-center">
+                        1B
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">How Websites Talk to the Shell Normally</h2>
+                        <p class="text-xs text-slate-400">Seeing what a normal, harmless warehouse stock lookup looks like</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                    <p>
+                        Imagine an online store where you click <strong class="text-white">"Check Stock"</strong> for a jacket in Warehouse #1. Your browser sends a simple request to the web server:
+                    </p>
+                    <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-400">
+                        POST /product/stock &nbsp;→&nbsp; productId=1&amp;storeId=1
+                    </div>
+                    <p>
+                        Behind the scenes, the store's backend code wants to run a small warehouse utility script called <code class="text-cyan-300 font-mono">stockreport.sh</code>. So it pastes your <code class="text-emerald-300 font-mono">storeId</code> onto the end of a command string:
+                    </p>
+                    <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-slate-300">
+                        cmd = "./stockreport.sh 1 " + storeId
+                    </div>
+                    <p>
+                        When <code class="text-emerald-300 font-mono">storeId</code> is <code class="text-emerald-300 font-mono">1</code>, the shell (<code class="text-cyan-300 font-mono">/bin/sh</code>) receives <code class="text-white font-mono">./stockreport.sh 1 1</code>. It sees <strong class="text-white">one command</strong> (<code class="text-cyan-300 font-mono">./stockreport.sh</code>) and <strong class="text-white">two harmless numbers</strong> (<code class="text-emerald-300 font-mono">1</code> and <code class="text-emerald-300 font-mono">1</code>), checks Warehouse #1, gets <code class="text-emerald-300 font-mono">"54 units in stock"</code>, and displays that number on your screen.
+                    </p>
+                </div>
+
+                <!-- Motion Graphic 1B: Normal Single-Track Execution -->
+                <div class="space-y-2 pt-2">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                        <span class="font-bold text-slate-200">Animated Diagram: Normal Single-Command Flow (Zero Branching)</span>
+                        <span class="text-emerald-400 text-[11px]">Normal Flow</span>
+                    </div>
+
+                    <svg viewBox="0 0 800 190" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-inner select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Normal website shell call passing storeId=1 to ./stockreport.sh 1 1">
+                        <defs>
+                            <filter id="glowGreen1B" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                            </filter>
+                        </defs>
+
+                        <!-- Box 1: Browser -->
+                        <g transform="translate(24, 38)">
+                            <rect width="205" height="114" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                            <text x="16" y="28" fill="#e2e8f0" font-family="sans-serif" font-size="12" font-weight="bold">🌐 User's Browser</text>
+                            <text x="16" y="52" fill="#94a3b8" font-family="monospace" font-size="10">POST /product/stock</text>
+                            <text x="16" y="75" fill="#e2e8f0" font-family="monospace" font-size="11">storeId=</text>
+                            <rect x="74" y="60" width="24" height="22" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+                            <text x="82" y="75" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">1</text>
+                            <rect x="106" y="61" width="46" height="20" rx="4" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="1"/>
+                            <text x="114" y="75" fill="#6ee7b7" font-family="monospace" font-size="9.5" font-weight="bold">DATA</text>
+                            <text x="16" y="100" fill="#64748b" font-family="sans-serif" font-size="10">Normal store selection</text>
+                        </g>
+
+                        <!-- Connector 1 -->
+                        <path d="M 229 95 L 278 95" stroke="#10b981" stroke-width="2" stroke-dasharray="4 4"/>
+                        <polygon points="276,90 285,95 276,100" fill="#10b981"/>
+
+                        <!-- Box 2: Backend Builder -->
+                        <g transform="translate(287, 38)">
+                            <rect width="222" height="114" rx="10" fill="#0f172a" stroke="#06b6d4" stroke-width="1.5"/>
+                            <text x="16" y="28" fill="#38bdf8" font-family="sans-serif" font-size="12" font-weight="bold">⚙️ Backend Builder</text>
+                            <text x="16" y="52" fill="#94a3b8" font-family="monospace" font-size="10">Glues input onto string:</text>
+                            <rect x="14" y="64" width="194" height="32" rx="6" fill="#020617" stroke="#334155" stroke-width="1"/>
+                            <text x="22" y="84" fill="#e2e8f0" font-family="monospace" font-size="10">"./stockreport.sh 1 " + <tspan fill="#34d399" font-weight="bold">"1"</tspan></text>
+                        </g>
+
+                        <!-- Connector 2 -->
+                        <path d="M 509 95 L 558 95" stroke="#10b981" stroke-width="2" stroke-dasharray="4 4"/>
+                        <polygon points="556,90 565,95 556,100" fill="#10b981"/>
+
+                        <!-- Box 3: /bin/sh Interpreter -->
+                        <g transform="translate(567, 26)">
+                            <rect width="210" height="138" rx="10" fill="#064e3b" fill-opacity="0.2" stroke="#10b981" stroke-width="1.8"/>
+                            <text x="16" y="26" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">🖥️ /bin/sh Interpreter</text>
+                            <rect x="14" y="40" width="182" height="34" rx="6" fill="#020617" stroke="#10b981" stroke-width="1"/>
+                            <text x="24" y="61" fill="#f8fafc" font-family="monospace" font-size="10.5">./stockreport.sh 1 1</text>
+
+                            <path d="M 105 74 L 105 90" stroke="#10b981" stroke-width="1.5"/>
+                            <rect x="14" y="92" width="182" height="34" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+                            <text x="24" y="113" fill="#ecfdf5" font-family="monospace" font-size="10.5" font-weight="bold">✅ "54 units in stock"</text>
+                        </g>
+
+                        <!-- Smooth Single-Track Emerald Particle -->
+                        <circle r="5.5" fill="#34d399" filter="url(#glowGreen1B)">
+                            <animateMotion dur="2.6s" repeatCount="indefinite" path="M 229 95 L 565 95"/>
+                        </circle>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Segment 1C: What Goes Wrong: The Over-Obedient Assistant -->
+            <div id="section-broken" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 font-mono text-sm font-bold flex items-center justify-center">
+                        1C
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">What Goes Wrong: The Over-Obedient Assistant</h2>
+                        <p class="text-xs text-slate-400">How punctuation marks called shell operators hijack one order into two</p>
+                    </div>
+                </div>
+
+                <!-- Sticky-Note Analogy Card -->
+                <div class="p-5 rounded-xl bg-slate-950 border border-amber-500/30 space-y-3">
+                    <div class="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-amber-400">
+                        <span>📝 Everyday Analogy: The Sticky-Note Assistant</span>
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Imagine an office manager who leaves sticky-note instructions for a very literal, over-obedient assistant:
+                        <code class="text-emerald-300 bg-slate-900 px-1.5 py-0.5 rounded font-mono">"File invoice #412"</code>.
+                    </p>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Because the assistant obeys punctuation literally, an attacker edits the sticky note to read:
+                        <code class="text-rose-300 bg-slate-900 px-1.5 py-0.5 rounded font-mono">"File invoice #412<span class="text-amber-300 font-bold">;</span> and print the CEO's private folder"</code>.
+                    </p>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        A thoughtful human would pause and say, <em>"Wait, that's a second order—you're only supposed to give me an invoice number!"</em> An over-obedient assistant—and a computer shell like <code class="text-cyan-300 font-mono">/bin/sh</code>—never questions intent. It sees the semicolon (<code class="text-amber-300 font-mono">;</code>) as: <strong class="text-white">"Order #1 is finished; now start Order #2!"</strong>
+                    </p>
+                </div>
+
+                <!-- How Shell Operators Split One Command Into Two -->
+                <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                    <p>
+                        In a shell, certain punctuation symbols are not treated as ordinary text—they are <strong class="text-rose-300">command operators</strong> that separate or chain orders together:
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-base font-bold text-rose-400">;</span>
+                                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20">Semicolon</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                "Run the first command, wait for it to finish, then run the next command."
+                            </p>
+                            <div class="p-2 rounded bg-slate-900 font-mono text-[11px] text-slate-200">
+                                1 <span class="text-rose-400 font-bold">;</span> whoami
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-base font-bold text-rose-400">|</span>
+                                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20">Pipe</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                "Run the first command and send its output into the next command." <span class="text-slate-500">(Since <code class="text-slate-300">whoami</code> ignores piped input and only prints your user, only <code class="text-rose-300">peter-lab</code> returns.)</span>
+                            </p>
+                            <div class="p-2 rounded bg-slate-900 font-mono text-[11px] text-slate-200">
+                                1 <span class="text-rose-400 font-bold">|</span> whoami
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-base font-bold text-amber-400">&amp;&amp; / ||</span>
+                                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">Logical Chainers</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                "Run the next command if the first one succeeds (<code class="text-amber-300">&amp;&amp;</code>) or fails (<code class="text-amber-300">||</code>)."
+                            </p>
+                            <div class="p-2 rounded bg-slate-900 font-mono text-[11px] text-slate-200">
+                                1 <span class="text-amber-400 font-bold">||</span> whoami
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>
+                        Because the website glued user input straight into a shell string, the server executes <code class="text-rose-300 font-mono">whoami</code> with the web server's own permissions and hands the result right back!
+                    </p>
+                </div>
+
+                <!-- Motion Graphic 1C: Branching Fork at the Pipe Operator -->
+                <div class="space-y-2 pt-2">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                        <span class="font-bold text-slate-200">Animated Diagram: How "1 | whoami" Forks One Command Into Two</span>
+                        <span class="text-rose-400 text-[11px]">Command Hijack</span>
+                    </div>
+
+                    <svg viewBox="0 0 800 225" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-inner select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Branching shell execution showing storeId=1 | whoami splitting into Track 1 stockreport.sh and Track 2 whoami returning peter-lab">
+                        <defs>
+                            <filter id="glowCyan1C" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                            </filter>
+                            <filter id="glowRose1C" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                            </filter>
+                        </defs>
+
+                        <!-- Box 1: Attacker Input -->
+                        <g transform="translate(24, 56)">
+                            <rect width="218" height="114" rx="10" fill="#0f172a" stroke="#f43f5e" stroke-width="1.5"/>
+                            <text x="14" y="26" fill="#fda4af" font-family="sans-serif" font-size="11.5" font-weight="bold">⚡ Attacker Input</text>
+                            <text x="14" y="54" fill="#94a3b8" font-family="monospace" font-size="10.5">storeId=</text>
+
+                            <!-- Data pill: 1 -->
+                            <rect x="70" y="39" width="22" height="22" rx="4" fill="#083344" stroke="#06b6d4" stroke-width="1.2"/>
+                            <text x="77" y="54" fill="#22d3ee" font-family="monospace" font-size="11" font-weight="bold">1</text>
+
+                            <!-- Operator + New Command pill: | whoami -->
+                            <rect x="96" y="39" width="84" height="22" rx="4" fill="#4c0519" stroke="#f43f5e" stroke-width="1.2"/>
+                            <text x="104" y="54" fill="#fda4af" font-family="monospace" font-size="11" font-weight="bold">| whoami</text>
+
+                            <!-- Tag labels -->
+                            <text x="14" y="82" fill="#22d3ee" font-family="monospace" font-size="9" font-weight="bold">■ DATA: "1"</text>
+                            <text x="14" y="99" fill="#fb7185" font-family="monospace" font-size="9" font-weight="bold">■ OPERATOR + NEW COMMAND</text>
+                        </g>
+
+                        <!-- Connector to Parser -->
+                        <path d="M 242 113 L 288 113" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+                        <polygon points="286,108 295,113 286,118" fill="#94a3b8"/>
+
+                        <!-- Box 2: /bin/sh Parser & Splitter Gate -->
+                        <g transform="translate(297, 56)">
+                            <rect width="156" height="114" rx="10" fill="#0b1329" stroke="#f59e0b" stroke-width="1.5"/>
+                            <text x="14" y="26" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">⚙️ /bin/sh Parser</text>
+                            <text x="14" y="48" fill="#cbd5e1" font-family="sans-serif" font-size="10">Reads combined text</text>
+                            <text x="14" y="63" fill="#cbd5e1" font-family="sans-serif" font-size="10">and hits "|" gate:</text>
+
+                            <!-- Splitter Gate Node -->
+                            <rect x="38" y="76" width="80" height="26" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1.5"/>
+                            <text x="48" y="93" fill="#fde68a" font-family="monospace" font-size="10.5" font-weight="bold">| SPLITTER</text>
+                        </g>
+
+                        <!-- Fork Path 1 (Upper - Cyan Intended) -->
+                        <path d="M 453 113 C 482 113, 482 56, 514 56" fill="none" stroke="#06b6d4" stroke-width="2" stroke-dasharray="4 4"/>
+                        <polygon points="512,51 521,56 512,61" fill="#06b6d4"/>
+
+                        <!-- Fork Path 2 (Lower - Rose Hijacked) -->
+                        <path d="M 453 113 C 482 113, 482 168, 514 168" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="4 4"/>
+                        <polygon points="512,163 521,168 512,173" fill="#f43f5e"/>
+
+                        <!-- Track 1 Box: Intended Command -->
+                        <g transform="translate(523, 22)">
+                            <rect width="254" height="72" rx="10" fill="#0f172a" stroke="#06b6d4" stroke-width="1.5"/>
+                            <text x="14" y="24" fill="#22d3ee" font-family="monospace" font-size="10.5" font-weight="bold">TRACK 1 (Intended)</text>
+                            <text x="14" y="45" fill="#e2e8f0" font-family="monospace" font-size="11">./stockreport.sh 1 1</text>
+                            <text x="14" y="61" fill="#64748b" font-family="monospace" font-size="9.5">Runs stock script normally</text>
+                        </g>
+
+                        <!-- Track 2 Box: Hijacked Command -->
+                        <g transform="translate(523, 128)">
+                            <rect width="254" height="76" rx="10" fill="#4c0519" fill-opacity="0.45" stroke="#f43f5e" stroke-width="1.8"/>
+                            <text x="14" y="24" fill="#fb7185" font-family="monospace" font-size="10.5" font-weight="bold">TRACK 2 (Hijacked!)</text>
+                            <text x="14" y="45" fill="#ffffff" font-family="monospace" font-size="11.5" font-weight="bold">$ whoami</text>
+                            <rect x="14" y="52" width="226" height="18" rx="4" fill="#881337"/>
+                            <text x="22" y="65" fill="#ffe4e6" font-family="monospace" font-size="9.5" font-weight="bold">HTTP Response: "peter-lab"</text>
+                        </g>
+
+                        <!-- Particle 1: Cyan stays on Track 1 -->
+                        <circle r="5" fill="#22d3ee" filter="url(#glowCyan1C)">
+                            <animateMotion dur="2.8s" repeatCount="indefinite" path="M 242 113 L 453 113 C 482 113, 482 56, 521 56"/>
+                        </circle>
+
+                        <!-- Particle 2: Rose forks at | into Track 2 -->
+                        <circle r="5.5" fill="#f43f5e" filter="url(#glowRose1C)">
+                            <animateMotion dur="2.8s" repeatCount="indefinite" path="M 242 113 L 453 113 C 482 113, 482 168, 521 168"/>
+                        </circle>
+                    </svg>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SECTION 2: INTERACTIVE SHELL SANDBOX -->
+        <section id="section-simulation" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 font-mono text-sm font-bold flex items-center justify-center">
+                        02
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">2. Interactive Shell Sandbox: See Token Splitting Live</h2>
+                        <p class="text-xs text-slate-400">Switch between normal data and shell separators to watch how /bin/sh splits programs (quick terms: <strong class="text-slate-300">stdout</strong> = printed text output, <strong class="text-slate-300">PID</strong> = Process ID tracking number)</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Interactive SVG Laboratory</span>
+                </div>
+            </div>
+
+            <!-- Interactive Motion Graphic Host (Self-explanatory with internal mode buttons) -->
+            <div id="normal-motion-graphic-host" class="rounded-xl bg-slate-950 border border-slate-800 p-4 sm:p-6 min-h-[420px] flex flex-col justify-between">
+                <!-- Mounted dynamically -->
+            </div>
+        </section>
+
+        <!-- SECTION 3: HOW DEVELOPERS STOP IT -->
+        <section id="section-defense" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono text-sm font-bold flex items-center justify-center">
+                    03
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">3. How Developers Stop It: Separate the Order from the Data</h2>
+                    <p class="text-xs text-slate-400">Eliminating the shell interpreter completely using parameterized process arrays</p>
+                </div>
+            </div>
+
+            <!-- Conceptual Safe Pattern -->
+            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                <p>
+                    Why do blocklists fail? Trying to ban <code class="text-rose-300 font-mono">;</code> or <code class="text-rose-300 font-mono">|</code> is like trying to ban every punctuation mark in English—attackers simply reach for another separator (<code class="text-amber-300 font-mono">&amp;</code>, <code class="text-amber-300 font-mono">&amp;&amp;</code>, <code class="text-amber-300 font-mono">||</code>, or newlines).
+                </p>
+                <p>
+                    Instead, the golden defense is simple: <strong class="text-white">Never ask a shell (<code class="text-cyan-300 font-mono">/bin/sh</code>) to read a combined sentence.</strong> Modern programming languages let you launch a program directly by handing the operating system a <strong class="text-emerald-300">strict array (list)</strong>:
+                </p>
+                <ol class="list-decimal list-inside space-y-1.5 text-slate-300 pl-2">
+                    <li><strong class="text-white">Slot 0 = The exact program to run</strong> (<code class="text-cyan-300 font-mono">"./stockreport.sh"</code>).</li>
+                    <li><strong class="text-white">Slots 1, 2... = Raw data items</strong> (<code class="text-emerald-300 font-mono">product_id</code>, <code class="text-emerald-300 font-mono">store_id</code>).</li>
+                </ol>
+                <p>
+                    Because no shell interpreter ever reads the string, even if an attacker types <code class="text-rose-300 font-mono">1 | whoami</code>, the OS passes the literal text <code class="text-slate-200 font-mono">"1 | whoami"</code> as a single warehouse ID—and <code class="text-cyan-300 font-mono">stockreport.sh</code> simply replies <em>"Store not found."</em> Checking that inputs contain only numbers 0–9 (ASCII digits) blocks bad input even earlier.
+                </p>
+            </div>
+
+            <!-- Motion Graphic 3: Direct Process API (shell=False) -->
+            <div class="space-y-2 pt-2">
+                <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                    <span class="font-bold text-slate-200">Animated Diagram: Direct Process API (shell=False) Locks Data Into a Safe Slot</span>
+                    <span class="text-amber-400 text-[11px]">Safe Architecture</span>
+                </div>
+
+                <svg viewBox="0 0 800 220" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-inner select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Direct Process API with shell=False isolating 1 | whoami inside a locked literal string slot">
+                    <defs>
+                        <filter id="glowEmerald3" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="3" result="blur" />
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                    </defs>
+
+                    <!-- Left: Attacker Input -->
+                    <g transform="translate(24, 54)">
+                        <rect width="184" height="112" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+                        <text x="14" y="28" fill="#fbbf24" font-family="sans-serif" font-size="11.5" font-weight="bold">⚡ Attacker Payload</text>
+                        <rect x="14" y="46" width="156" height="32" rx="6" fill="#020617" stroke="#334155" stroke-width="1"/>
+                        <text x="24" y="66" fill="#fda4af" font-family="monospace" font-size="12" font-weight="bold">"1 | whoami"</text>
+                        <text x="14" y="96" fill="#94a3b8" font-family="sans-serif" font-size="10">Contains "|" operator</text>
+                    </g>
+
+                    <!-- Arrow 1 -->
+                    <path d="M 208 110 L 250 110" stroke="#10b981" stroke-width="2" stroke-dasharray="4 4"/>
+                    <polygon points="248,105 257,110 248,115" fill="#10b981"/>
+
+                    <!-- Center Shield: Direct Process API (shell=False) -->
+                    <g transform="translate(259, 20)">
+                        <rect width="272" height="180" rx="12" fill="#064e3b" fill-opacity="0.18" stroke="#10b981" stroke-width="2"/>
+                        <text x="14" y="24" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">🛡️ Direct Process API — shell=False</text>
+
+                        <!-- Slot 0: Program -->
+                        <rect x="14" y="38" width="244" height="32" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+                        <text x="24" y="58" fill="#38bdf8" font-family="monospace" font-size="10" font-weight="bold">[0] Program:</text>
+                        <text x="114" y="58" fill="#f8fafc" font-family="monospace" font-size="10.5">"./stockreport.sh"</text>
+
+                        <!-- Slot 1: Product Arg -->
+                        <rect x="14" y="78" width="244" height="30" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+                        <text x="24" y="97" fill="#94a3b8" font-family="monospace" font-size="10">[1] Product:</text>
+                        <text x="114" y="97" fill="#e2e8f0" font-family="monospace" font-size="10.5">"1"</text>
+
+                        <!-- Slot 2: Protective Emerald Cage around Data -->
+                        <rect x="14" y="116" width="244" height="52" rx="8" fill="#022c22" stroke="#10b981" stroke-width="1.8"/>
+                        <text x="24" y="135" fill="#6ee7b7" font-family="monospace" font-size="10" font-weight="bold">[2] Locked Data:</text>
+                        <text x="132" y="135" fill="#e2e8f0" font-family="monospace" font-size="11">"1 <tspan fill="#64748b">|</tspan> whoami"</text>
+                        <text x="24" y="156" fill="#34d399" font-family="monospace" font-size="9" font-weight="bold">LITERAL STRING, NOT AN OPERATOR</text>
+                    </g>
+
+                    <!-- Arrow 2 -->
+                    <path d="M 531 110 L 573 110" stroke="#10b981" stroke-width="2" stroke-dasharray="4 4"/>
+                    <polygon points="571,105 580,110 571,115" fill="#10b981"/>
+
+                    <!-- Right: OS Kernel -->
+                    <g transform="translate(582, 42)">
+                        <rect width="194" height="136" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+                        <text x="14" y="28" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">🖥️ OS Kernel (No Shell)</text>
+                        <text x="14" y="52" fill="#cbd5e1" font-family="sans-serif" font-size="10.5">Runs ONLY stockreport.sh</text>
+                        <text x="14" y="70" fill="#64748b" font-family="monospace" font-size="9.5">"|" stays inert plain text</text>
+                        <rect x="14" y="84" width="166" height="36" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+                        <text x="22" y="106" fill="#a7f3d0" font-family="monospace" font-size="10" font-weight="bold">✅ "Store not found"</text>
+                    </g>
+
+                    <!-- Traveling Safe Particle -->
+                    <circle r="5" fill="#10b981" filter="url(#glowEmerald3)">
+                        <animateMotion dur="2.8s" repeatCount="indefinite" path="M 208 110 L 580 110"/>
+                    </circle>
+                </svg>
+            </div>
+
+            <!-- Code Comparison Pair 1: Python -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                <!-- Vulnerable Python -->
+                <div class="rounded-xl bg-slate-950 border border-rose-500/30 overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="px-4 py-2.5 bg-rose-950/30 border-b border-rose-500/30 flex items-center justify-between text-xs font-mono">
+                            <span class="text-rose-400 font-bold">❌ Vulnerable (Shell String Gluing)</span>
+                            <span class="text-slate-400">Python</span>
+                        </div>
+                        <div class="p-4 font-mono text-xs text-slate-300 leading-relaxed overflow-x-auto">
+                            <pre><code><span class="text-purple-400">import</span> subprocess
+
+<span class="text-purple-400">def</span> <span class="text-blue-400">check_stock_vulnerable</span>(product_id, store_id):
+    <span class="text-slate-500"># FLAW: User input is glued into one raw shell sentence</span>
+    cmd = <span class="text-emerald-300">f"./stockreport.sh </span>{product_id} {store_id}<span class="text-emerald-300">"</span>
+
+    <span class="text-slate-500"># DANGER: shell=True spawns /bin/sh, which executes ; or |</span>
+    <span class="text-purple-400">return</span> subprocess.check_output(cmd, shell=<span class="text-rose-400">True</span>, text=<span class="text-cyan-300">True</span>)</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secure Python -->
+                <div class="rounded-xl bg-slate-950 border border-emerald-500/30 overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="px-4 py-2.5 bg-emerald-950/30 border-b border-emerald-500/30 flex items-center justify-between text-xs font-mono">
+                            <span class="text-emerald-400 font-bold">✅ Secure (Strict Validation + Array API)</span>
+                            <span class="text-slate-400">Python</span>
+                        </div>
+                        <div class="p-4 font-mono text-xs text-slate-300 leading-relaxed overflow-x-auto">
+                            <pre><code><span class="text-purple-400">import</span> re, subprocess
+
+<span class="text-purple-400">def</span> <span class="text-blue-400">check_stock_secure</span>(product_id, store_id):
+    <span class="text-slate-500"># STEP 1: Enforce strict ASCII digits (avoid .isdigit(), which allows '²')</span>
+    <span class="text-purple-400">if not</span> re.fullmatch(<span class="text-emerald-300">r"[0-9]+"</span>, <span class="text-cyan-300">str</span>(store_id)):
+        <span class="text-purple-400">raise</span> ValueError(<span class="text-rose-300">"Invalid store ID"</span>)
+
+    <span class="text-slate-500"># STEP 2: Pass an array with shell=False so no shell ever parses operators</span>
+    <span class="text-slate-500"># Tip: for text arguments to command-line tools, add "--" before user text so values like "-help" can't inject flags</span>
+    res = subprocess.run(
+        [<span class="text-emerald-300">"./stockreport.sh"</span>, <span class="text-cyan-300">str</span>(product_id), <span class="text-cyan-300">str</span>(store_id)],
+        shell=<span class="text-emerald-400">False</span>, check=<span class="text-cyan-300">True</span>, capture_output=<span class="text-cyan-300">True</span>, text=<span class="text-cyan-300">True</span>
+    )
+    <span class="text-purple-400">return</span> res.stdout</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Comparison Pair 2: Node.js -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Vulnerable Node.js -->
+                <div class="rounded-xl bg-slate-950 border border-rose-500/30 overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="px-4 py-2.5 bg-rose-950/30 border-b border-rose-500/30 flex items-center justify-between text-xs font-mono">
+                            <span class="text-rose-400 font-bold">❌ Vulnerable (exec Invokes a Shell)</span>
+                            <span class="text-slate-400">Node.js</span>
+                        </div>
+                        <div class="p-4 font-mono text-xs text-slate-300 leading-relaxed overflow-x-auto">
+                            <pre><code><span class="text-purple-400">const</span> { exec } = require(<span class="text-emerald-300">"child_process"</span>);
+
+<span class="text-purple-400">function</span> <span class="text-blue-400">checkStockVulnerable</span>(productId, storeId, cb) {
+  <span class="text-slate-500">// DANGER: exec() always starts /bin/sh and parses user input for | or ;</span>
+  exec(<span class="text-emerald-300">`./stockreport.sh ${productId} ${storeId}`</span>, cb);
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secure Node.js -->
+                <div class="rounded-xl bg-slate-950 border border-emerald-500/30 overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="px-4 py-2.5 bg-emerald-950/30 border-b border-emerald-500/30 flex items-center justify-between text-xs font-mono">
+                            <span class="text-emerald-400 font-bold">✅ Secure (execFile + Strict Regex)</span>
+                            <span class="text-slate-400">Node.js</span>
+                        </div>
+                        <div class="p-4 font-mono text-xs text-slate-300 leading-relaxed overflow-x-auto">
+                            <pre><code><span class="text-purple-400">const</span> { execFile } = require(<span class="text-emerald-300">"child_process"</span>);
+
+<span class="text-purple-400">function</span> <span class="text-blue-400">checkStockSecure</span>(productId, storeId, cb) {
+  <span class="text-slate-500">// STEP 1: Allowlist only ASCII digits before touching any OS API</span>
+  <span class="text-purple-400">if</span> (!<span class="text-amber-300">/^[0-9]+$/</span>.test(String(storeId))) <span class="text-purple-400">return</span> cb(<span class="text-purple-400">new</span> Error(<span class="text-rose-300">"Invalid store ID"</span>));
+
+  <span class="text-slate-500">// STEP 2: execFile() with shell: false passes each item as literal data</span>
+  <span class="text-slate-500">// Tip: add "--" before text arguments so "-" values cannot trigger unwanted tool options</span>
+  execFile(<span class="text-emerald-300">"./stockreport.sh"</span>, [String(productId), String(storeId)], { shell: <span class="text-emerald-400">false</span> }, cb);
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: PRACTICE LABS ROADMAP -->
+        <section id="section-labs" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 border border-purple-500/30 font-mono text-sm font-bold flex items-center justify-center">
+                        04
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">4. Practice Labs Roadmap: 5 Progressive Challenges</h2>
+                        <p class="text-xs text-slate-400">Put your foundations into practice inside the interactive single-screen Lab Cockpit</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Labs Grid -->
+            <div id="roadmap-labs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Dynamically populated from command-injection/module.config.js -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-8 text-center text-xs text-slate-500 font-mono mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>PSA Companion &bull; Foundational Learning Studio</div>
+            <a id="footer-cockpit-link" href="module.html?module=command-injection&lab=1" class="text-emerald-400 hover:text-emerald-300 transition-colors">
+                Launch Single-Screen Lab Cockpit →
+            </a>
+        </div>
+    </footer>
+
+    <!-- DYNAMIC LOADER SCRIPT -->
+    <script type="module">
+        import { labs } from './src/modules/command-injection/module.config.js';
+        import { CommandInjectionMotionGraphic } from './assets/motion-graphics/command-injection-boundary.js';
+
+        // Mount Interactive Shell Sandbox
+        const motionGraphic = new CommandInjectionMotionGraphic('normal-motion-graphic-host');
+        motionGraphic.render();
+
+        // Non-spoiler roadmap fallbacks (use only roadmapBadge and roadmapSummary)
+        const ROADMAP_FALLBACKS = {
+            'lab-1': {
+                badge: 'VISIBLE OUTPUT',
+                summary: 'Break out of a warehouse stock lookup and see command results directly in the page response.'
+            },
+            'lab-2': {
+                badge: 'SILENT / TIMING',
+                summary: 'When the server hides all command output, learn how to prove your command still ran.'
+            },
+            'lab-3': {
+                badge: 'FILE CAPTURE',
+                summary: 'When output is hidden, learn how to capture command results somewhere you can read them.'
+            },
+            'lab-4': {
+                badge: 'NETWORK SIGNAL',
+                summary: 'When nothing comes back on the screen or in local files, make the server reach out to you.'
+            },
+            'lab-5': {
+                badge: 'DATA RECOVERY',
+                summary: 'Turn a silent external signal into a stealthy channel that carries secret data back.'
+            }
+        };
+
+        // Render Lab Roadmap Cards using ONLY non-spoiler roadmapBadge & roadmapSummary
+        const matrixContainer = document.getElementById('roadmap-labs-grid');
+        if (matrixContainer && Array.isArray(labs) && labs.length !== 0) {
+            matrixContainer.innerHTML = labs.map((lab, idx) => {
+                const labCockpitUrl = `module.html?module=command-injection&lab=${idx + 1}`;
+                const fallback = ROADMAP_FALLBACKS[lab.id] || {};
+                const badgeText = lab.roadmapBadge || fallback.badge || 'CHALLENGE';
+                const summaryText = lab.roadmapSummary || fallback.summary || '';
+                const levelColor = lab.level === 'APPRENTICE'
+                    ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30'
+                    : 'bg-purple-500/10 text-purple-400 border-purple-500/30';
+
+                return `
+                    <div class="p-5 rounded-xl bg-slate-950 border border-slate-800/90 hover:border-slate-700 flex flex-col justify-between transition-all group">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${levelColor}">
+                                    ${lab.level}
+                                </span>
+                                <span class="text-xs font-mono text-slate-500">LAB ${lab.number}</span>
+                            </div>
+                            <h3 class="text-sm font-bold text-slate-100 group-hover:text-emerald-400 transition-colors mb-2">
+                                ${lab.title}
+                            </h3>
+                            <div class="mb-3">
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300/90">
+                                    ${badgeText}
+                                </span>
+                            </div>
+                            ${summaryText ? `<p class="text-xs text-slate-400 leading-relaxed mb-4">${summaryText}</p>` : ''}
+                        </div>
+
+                        <a href="${labCockpitUrl}"
+                            class="w-full py-2 px-3 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-emerald-500 text-slate-300 hover:text-slate-950 border border-slate-800 hover:border-emerald-500 transition-all">
+                            <span>Open in Cockpit →</span>
+                        </a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Reading Progress Bar Tracker
+        window.addEventListener('scroll', () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            if (docHeight <= 0) return;
+            const progress = (window.scrollY / docHeight) * 100;
+            const bar = document.getElementById('reading-progress-bar');
+            if (bar) bar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+        });
+    </script>
+</body>
+
+</html>

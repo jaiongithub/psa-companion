@@ -490,6 +490,7 @@
         container.innerHTML = modules.map(mod => {
             const isAvailable = mod.status === 'available';
             const meta = mod.metadata;
+            const learnHref = `${mod.learnPage || 'learn.html'}?module=${meta.slug}`;
             const progress = isAvailable ? getSavedProgress(meta.slug, meta.labCount) : { ready: 0, pct: 0 };
 
             const borderStyle = isAvailable
@@ -526,7 +527,7 @@
 
           <div class="flex items-center gap-2">
             ${isAvailable ? `
-              <a href="learn.html?module=${meta.slug}"
+              <a href="${learnHref}"
                 class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs font-mono flex items-center justify-center gap-1.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 shadow-md shadow-emerald-500/10 transition-all">
                 <span>📖 Learn Concepts →</span>
               </a>

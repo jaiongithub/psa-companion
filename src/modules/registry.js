@@ -13,10 +13,14 @@ import { arenaScenarios as accessControlArena } from './access-control/arena.con
 
 export const MODULE_REGISTRY = {
     'path-traversal': {
-        metadata: pathTraversalMeta,
+        metadata: {
+            wsaTopicUrl: 'https://portswigger.net/web-security/file-path-traversal',
+            ...pathTraversalMeta
+        },
         fundamentals: pathTraversalFundamentals,
         labs: pathTraversalLabs,
         arena: pathTraversalArena,
+        learnPage: 'learn.html',
         motionGraphicType: 'confinement-boundary',
         status: 'available'
     },
@@ -25,14 +29,19 @@ export const MODULE_REGISTRY = {
         fundamentals: commandInjectionFundamentals,
         labs: commandInjectionLabs,
         arena: commandInjectionArena,
+        learnPage: 'learn-command-injection.html',
         motionGraphicType: 'command-injection-boundary',
         status: 'available'
     },
     'access-control': {
-        metadata: accessControlMeta,
+        metadata: {
+            wsaTopicUrl: 'https://portswigger.net/web-security/access-control',
+            ...accessControlMeta
+        },
         fundamentals: accessControlFundamentals,
         labs: accessControlLabs,
         arena: accessControlArena,
+        learnPage: 'learn.html',
         motionGraphicType: 'access-control-boundary',
         status: 'available'
     },
