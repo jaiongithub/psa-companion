@@ -6,7 +6,7 @@ import { escapeHtml } from './quiz-engine.js';
 import { DEFAULT_VFS_TREE_NODES } from '../engines/posix-vfs-engine.js';
 import { ConfinementBoundaryMotionGraphic } from '../../assets/motion-graphics/confinement-boundary.js';
 import { CommandInjectionMotionGraphic } from '../../assets/motion-graphics/command-injection-boundary.js';
-import { AccessControlMotionGraphic } from '../../assets/motion-graphics/access-control-boundary.js';
+import { AccessControlMotionGraphic } from '../../assets/motion-graphics/access-control-boundary.js?v=20261128d';
 import { renderCompanionSvg, launchCelebrationConfetti, stopCelebrationConfetti } from '../../assets/motion-graphics/cyber-companion.js';
 
 export class UIRenderer {
@@ -152,16 +152,28 @@ export class UIRenderer {
     }
 
     renderPipelineLabels() {
-        const isCI = this.moduleConfig.moduleMetadata.slug === 'command-injection';
+        const slug = this.moduleConfig.moduleMetadata.slug;
         const l1 = document.getElementById('pipe-label-1');
         const l2 = document.getElementById('pipe-label-2');
         const l3 = document.getElementById('pipe-label-3');
         const l4 = document.getElementById('pipe-label-4');
 
-        if (l1) l1.textContent = isCI ? '01. HTTP Parameter' : '01. HTTP Query';
-        if (l2) l2.textContent = isCI ? '02. Shell Sanitizer' : '02. Filter / Decode';
-        if (l3) l3.textContent = isCI ? '03. Shell Command Join' : '03. Path Join';
-        if (l4) l4.textContent = isCI ? '04. OS Execution (/bin/sh)' : '04. OS Syscall open()';
+        if (slug === 'command-injection') {
+            if (l1) l1.textContent = '01. HTTP Parameter';
+            if (l2) l2.textContent = '02. Shell Sanitizer';
+            if (l3) l3.textContent = '03. Shell Command Join';
+            if (l4) l4.textContent = '04. OS Execution (/bin/sh)';
+        } else if (slug === 'access-control') {
+            if (l1) l1.textContent = '01. HTTP Request';
+            if (l2) l2.textContent = '02. Gate / Auth Check';
+            if (l3) l3.textContent = '03. Session & Target';
+            if (l4) l4.textContent = '04. Server Action';
+        } else {
+            if (l1) l1.textContent = '01. HTTP Query';
+            if (l2) l2.textContent = '02. Filter / Decode';
+            if (l3) l3.textContent = '03. Path Join';
+            if (l4) l4.textContent = '04. OS Syscall open()';
+        }
     }
 
     selectLab(index, updateHistory = true) {
@@ -618,9 +630,12 @@ export class UIRenderer {
         if (isExploitHit && !prog.sandboxSolved) {
             prog.sandboxSolved = true;
             this.stateManager.save();
-            const successMsg = this.moduleConfig.moduleMetadata.slug === 'command-injection'
+            const slug = this.moduleConfig.moduleMetadata.slug;
+            const successMsg = slug === 'command-injection'
                 ? 'Target executed! Identified active OS identity. Answer the quiz to unlock the official lab!'
-                : 'Successfully read /etc/passwd. Answer the quiz to unlock the official lab!';
+                : slug === 'access-control'
+                    ? 'Access control bypassed! Answer the 2 quiz questions to unlock the official lab.'
+                    : 'Successfully read /etc/passwd. Answer the quiz to unlock the official lab!';
             this.showToast('Target Executed!', successMsg, 'emerald');
             this.renderSidebar();
             this.updateReadinessUI();
@@ -666,8 +681,14 @@ export class UIRenderer {
                 verdictBadge.textContent = 'BLOCKED BY FILTER';
                 verdictBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300';
             } else if (isExploitHit) {
-                verdictBadge.textContent = 'EXPLOIT SUCCESSFUL';
+                verdictBadge.textContent = result.verdictLabel || 'EXPLOIT SUCCESSFUL';
                 verdictBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300';
+            } else if (result.verdictLabel) {
+                verdictBadge.textContent = result.verdictLabel;
+                const isNotFound = /404|NOT FOUND/i.test(result.verdictLabel);
+                verdictBadge.className = isNotFound
+                    ? 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700'
+                    : 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
             } else {
                 verdictBadge.textContent = 'NORMAL REQUEST';
                 verdictBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300';
@@ -709,14 +730,22 @@ export class UIRenderer {
                 statusBadge.className = 'px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-rose-500/20 text-rose-300';
             }
             if (previewEl) {
-                previewEl.textContent = `HTTP/1.1 403 Forbidden\nContent-Type: text/plain; charset=utf-8\nX-Content-Type-Options: nosniff\n\n${result.blockReason || 'Request blocked by input filter.'}`;
+                previewEl.textContent = result.output || `HTTP/1.1 ${result.statusCode || '403 Forbidden'}\nContent-Type: text/plain; charset=utf-8\nX-Content-Type-Options: nosniff\n\n${result.blockReason || 'Request blocked by input filter.'}`;
             }
         } else if (result.output) {
-            // Direct stdout, latency logs, or collaborator records
+            // Direct stdout, latency logs, collaborator records, or simulated HTTP responses
             if (statusBadge) {
+                const code = result.statusCode || '200 OK';
+                const is200 = code.startsWith('200');
                 if (isExploitHit) {
-                    statusBadge.textContent = '200 OK (FLAG HIT)';
+                    statusBadge.textContent = is200 ? '200 OK (FLAG HIT)' : `${code} (LEAK HIT)`;
                     statusBadge.className = 'px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-emerald-500/30 text-emerald-300 border border-emerald-500/40';
+                } else if (!is200) {
+                    statusBadge.textContent = code;
+                    const isAmber = code.startsWith('302') || code.startsWith('400');
+                    statusBadge.className = isAmber
+                        ? 'px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                        : 'px-2 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700';
                 } else {
                     statusBadge.textContent = '200 OK';
                     statusBadge.className = 'px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-500/20 text-emerald-300';

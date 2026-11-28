@@ -1,51 +1,98 @@
 /**
  * Access Control Vulnerabilities Module Configuration
  * Domain: Access Control / Broken Authorization
- * Contains 13 sequentially numbered PortSwigger Academy labs with illustrative backend authorization models and quiz pools.
+ * Contains all 13 official PortSwigger Web Security Academy labs in a 3-Act Chronicle
+ * with Defender-vs-Attacker storytelling, Byte companion dialogues, 7-mode telemetry,
+ * deterministic simulation models, and Stage-1-aligned conceptual quiz pools.
  */
 
 export const moduleMetadata = {
     slug: 'access-control',
     name: 'Access Control Vulnerabilities',
-    tagline: 'Vertical privilege escalation, horizontal IDOR, multi-step workflow bypasses & routing overrides',
+    tagline: 'Vertical privilege escalation, horizontal IDOR, multi-step workflow bypasses & header trust flaws',
     category: 'Server-Side Vulnerabilities',
     difficulty: 'PRACTITIONER',
     labCount: 13,
+    wsaTopicUrl: 'https://portswigger.net/web-security/access-control',
+    celebrationStatLabel: 'Access Controls Mastered',
+    celebrationSummary:
+        'You have systematically breached every flawed authorization check—from unprotected admin panels and client-trusted roles to horizontal IDORs, leaky redirects, and multi-step workflow bypasses!',
+    motionGraphicType: 'access-control-boundary',
     commonMission: {
         title: 'Common Mission Objective',
         badge: 'ALL 13 LABS',
-        description: 'Bypass flawed access controls to perform unauthorized administrative operations (delete user carlos) or exfiltrate private peer credentials:',
-        targetPath: 'delete?username=carlos',
-        targetLabel: 'PRIVILEGE ESCALATION'
+        description: 'Outsmart flawed server authorization checks to perform unauthorized admin actions (delete carlos or elevate wiener) or exfiltrate private peer secrets:',
+        targetPath: 'admin / carlos',
+        targetLabel: 'AUTHORIZATION BYPASS'
     }
 };
 
 export const fundamentals = {
     title: 'Fundamentals & Authorization Models',
-    subtitle: 'Authentication vs Authorization, Vertical & Horizontal Escalation, and IDOR',
+    subtitle: 'Who you are vs. what your keycard opens, and why servers must verify everything',
     pillars: [
         {
             number: '01',
-            title: 'What is Broken Access Control?',
+            title: 'Authentication vs. Authorization',
             color: 'text-sky-400',
-            description: 'Authentication verifies <em>who</em> a user is (e.g. logging in with credentials), while Authorization determines <em>what</em> they are permitted to do. Broken access control occurs when an application fails to enforce these boundaries server-side, allowing users to view, modify, or delete resources outside their intended privileges.'
+            description: '<strong>Authentication</strong> proves <em>who you are</em> (checking your ID at the hotel front desk). <strong>Authorization</strong> decides <em>which doors your keycard opens</em> (checking your permission on every request).'
         },
         {
             number: '02',
-            title: 'The Hotel Keycard Analogy',
+            title: 'Climbing Higher vs. Peeking Next Door',
             color: 'text-emerald-400',
-            description: 'Imagine checking into a hotel and receiving a keycard for Room 204. If your keycard unexpectedly opens the Penthouse Presidential Suite, that is <strong>Vertical Privilege Escalation</strong> (ordinary user to admin). If your keycard opens Room 205 and Room 206 next door, that is <strong>Horizontal Escalation / IDOR</strong> (accessing a peer\'s private data).'
+            description: 'Opening the Manager\'s Suite with a regular guest card is <strong>Vertical Escalation</strong>. Opening Room 205 next door with Room 204\'s keycard is <strong>Horizontal Escalation (IDOR)</strong>.'
         },
         {
             number: '03',
-            title: 'The Golden Rule of Authorization',
+            title: 'Trust Only the Server Vault',
             color: 'text-amber-400',
-            description: 'Never trust user-supplied parameters to make authorization decisions. Whenever an application relies on client-controlled values (such as <code class="text-slate-200">role=admin</code> cookies, hidden inputs, predictable ID numbers, HTTP methods, or the <code class="text-slate-200">Referer</code> header), attackers can modify these values to completely circumvent security.'
+            description: 'A secure server ignores permission claims arriving from the browser wire and verifies roles and ownership from its own <strong>Server Session</strong> and <strong>Database Ownership Filter</strong> on every step.'
         }
     ]
 };
 
+/**
+ * Formats an access-control HTTP simulation result deterministically.
+ * Every winning branch sets `canonicalPath: null` and `isTarget: true` (no /etc/passwd placeholders).
+ */
+function buildAuthResult({
+    steps,
+    filterSummary,
+    joinedPath,
+    output,
+    activeLines,
+    isTarget = false,
+    blocked = false,
+    blockReason = null,
+    statusCode = '200 OK',
+    verdictLabel = null,
+    companionMood = null,
+    companionMessage = null,
+    extra = {}
+}) {
+    return {
+        steps,
+        filterSummary,
+        joinedPath,
+        canonicalPath: null,
+        isTarget,
+        output,
+        activeLines,
+        blocked,
+        blockReason,
+        statusCode,
+        verdictLabel,
+        companionMood,
+        companionMessage,
+        ...extra
+    };
+}
+
 export const labs = [
+    // =========================================================================
+    // ACT 1 · Chapters 1–6: Breaking the Admin Panel
+    // =========================================================================
     {
         id: 'lab-1',
         number: '01',
@@ -55,13 +102,28 @@ export const labs = [
         httpMethod: 'GET',
         endpointPrefix: '',
         filterBadge: 'UNPROTECTED PATH',
+        telemetryMode: 'hidden-route',
         backendFile: 'admin_controller.py',
+        roadmapBadge: 'HIDDEN ENDPOINT',
+        roadmapSummary: 'Discover an unlinked administrative panel and trigger privileged user management with zero role checks.',
+        storyChapter: 'Act 1 · Chapter 1: The Unlocked Back Door',
+        storyTitle: 'Security by Hiding: The Public Admin Route',
+        objective: 'Find the hidden admin panel path disclosed in /robots.txt and delete user "carlos" via /administrator-panel/delete?username=carlos.',
+        storyBridge: 'Welcome to Act 1! Your first target is CyberShop. The developers built an admin dashboard to delete accounts, but instead of adding a login check, they simply removed the link from the homepage—and accidentally wrote the secret path down in a public crawler file.',
+        defenderReaction: 'Dev Log: "Nobody can click a button that isn\'t on the navbar! Plus we told Google not to index it, so we\'re totally safe."',
+        companionDialogue: {
+            briefing: 'Let\'s check /robots.txt first! Websites often list paths there that they don\'t want search engines showing—which accidentally hands attackers a map.',
+            solved: 'Door wide open! Without a server-side admin check, anyone who knows /administrator-panel can delete Carlos. Lock in your readiness with the 2 quiz questions!',
+            blocked: 'No luck on that path—that just loaded the public storefront or a 404. Check /robots.txt first to spot the real admin URL!'
+        },
+        vulnerabilitySummary: 'The server exposes sensitive admin routes (/administrator-panel and /administrator-panel/delete) without checking whether the visitor is logged in or holds an admin role, relying solely on hiding the link and listing it in /robots.txt.',
+        labAnalogy: 'Leaving the bank vault unlocked with no guard, and taping a "Staff Only — Do Not Enter" note next to the public directory sign.',
         bullets: [
-            'The application hosts sensitive administrative functionality on an unlinked path: <code>/administrator-panel</code>.',
-            'The path is inadvertently disclosed to search engine crawlers in the publicly accessible <code>/robots.txt</code> file.',
-            'No server-side authentication or role check is performed when accessing the panel or executing <code>/administrator-panel/delete?username=carlos</code>.'
+            'Sensitive administrative actions live at <code>/administrator-panel</code> with no link shown in the normal navigation menu.',
+            'The publicly readable <code>/robots.txt</code> file reveals <code>Disallow: /administrator-panel</code> to anyone who requests it.',
+            'Because the backend handler performs zero session or role verification, any unauthenticated visitor can call <code>/administrator-panel/delete?username=carlos</code>.'
         ],
-        hint: 'Inspect /robots.txt to discover the hidden administrative endpoint, then invoke the user deletion parameter for carlos.',
+        hint: 'Request /robots.txt to uncover the hidden admin path, then visit /administrator-panel/delete?username=carlos.',
         probes: [
             { label: '/robots.txt', value: '/robots.txt' },
             { label: '/administrator-panel', value: '/administrator-panel' },
@@ -70,133 +132,170 @@ export const labs = [
         codeLines: [
             { num: 1, code: '@app.route("/administrator-panel/delete")', active: true },
             { num: 2, code: 'def delete_user():', active: true },
-            { num: 3, code: '    # Flaw: No @require_admin decorator or session role check!', active: false, comment: true },
+            { num: 3, code: '    # FLAW: No session login check or admin role check before deleting!', active: false, comment: true },
             { num: 4, code: '    target_user = request.args.get("username")', active: true },
             { num: 5, code: '    db.delete_user(target_user)', active: true },
-            { num: 6, code: '    return jsonify({"status": f"User {target_user} deleted successfully"})', active: true }
+            { num: 6, code: '    return jsonify({"status": f"User {target_user} deleted"})', active: true }
         ],
         simulate: (rawInput) => {
-            const isRobots = /robots\.txt/.test(rawInput);
-            const isPanel = /\/administrator-panel\/?$/.test(rawInput);
-            const isDeleteCarlos = /administrator-panel\/delete.*username=carlos/.test(rawInput);
+            const input = String(rawInput || '').trim();
+            const normalized = input.startsWith('/') || input === '' ? input : `/${input}`;
 
-            if (isDeleteCarlos) {
-                return {
+            if (/^\/administrator-panel\/delete(?:\?|$)/i.test(normalized)) {
+                const q = normalized.includes('?') ? normalized.slice(normalized.indexOf('?') + 1) : '';
+                const username = new URLSearchParams(q).get('username');
+
+                if (username && username.toLowerCase() === 'carlos') {
+                    return buildAuthResult({
+                        steps: [
+                            { label: '1. Request URI', value: normalized, highlight: true },
+                            { label: '2. Route Match', value: '/administrator-panel/delete', highlight: true },
+                            { label: '3. Role Verification', value: 'NONE (Direct Execution)', status: 'bypassed' },
+                            { label: '4. Action Output', value: 'User carlos deleted from database', isTarget: true }
+                        ],
+                        filterSummary: 'UNAUTHENTICATED DELETE',
+                        joinedPath: normalized,
+                        isTarget: true,
+                        output: 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "status": "success",\n  "action": "user_deleted",\n  "target": "carlos",\n  "message": "User carlos deleted successfully. Lab Solved!"\n}',
+                        activeLines: [1, 2, 4, 5, 6],
+                        companionMood: 'solved'
+                    });
+                }
+
+                return buildAuthResult({
                     steps: [
-                        { label: '1. Request URI', value: rawInput, highlight: true },
+                        { label: '1. Request URI', value: normalized, highlight: true },
                         { label: '2. Route Match', value: '/administrator-panel/delete', highlight: true },
-                        { label: '3. Role Verification', value: 'NONE (Direct Execution)', status: 'bypassed' },
-                        { label: '4. Action Output', value: 'User carlos purged from database', isTarget: true }
+                        { label: '3. Target Parameter', value: username ? `username=${username} (not carlos)` : 'Missing username parameter', status: 'neutral' },
+                        { label: '4. Mission Status', value: 'Target must be username=carlos' }
                     ],
-                    filterSummary: 'UNAUTHENTICATED DELETE',
-                    joinedPath: rawInput,
-                    canonicalPath: '/etc/passwd',
-                    isTarget: true,
-                    output: 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "status": "success",\n  "action": "user_deleted",\n  "target": "carlos",\n  "message": "User carlos deleted successfully. Lab Solved!"\n}',
-                    activeLines: [1, 2, 4, 5, 6],
-                    blocked: false
-                };
+                    filterSummary: 'WRONG TARGET',
+                    joinedPath: normalized,
+                    statusCode: '400 Bad Request',
+                    verdictLabel: 'WRONG TARGET',
+                    output: `HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\n  "status": "incomplete",\n  "message": "Provide ?username=carlos to complete the mission objective."\n}`,
+                    activeLines: [1, 2, 4],
+                    companionMood: 'blocked',
+                    companionMessage: 'You hit /administrator-panel/delete, but the mission target is specifically username=carlos! Send /administrator-panel/delete?username=carlos.'
+                });
             }
 
-            if (isPanel) {
-                return {
+            if (/^\/administrator-panel\/?$/i.test(normalized)) {
+                return buildAuthResult({
                     steps: [
-                        { label: '1. Request URI', value: rawInput, highlight: true },
+                        { label: '1. Request URI', value: normalized, highlight: true },
                         { label: '2. Route Match', value: '/administrator-panel', highlight: true },
-                        { label: '3. Authorization Gate', value: 'Missing @require_admin', status: 'bypassed' },
-                        { label: '4. View Rendered', value: 'Admin Panel (Delete Carlos action exposed)' }
+                        { label: '3. Authorization Gate', value: 'Missing session & admin role check', status: 'bypassed' },
+                        { label: '4. View Rendered', value: 'Admin Panel (Delete Carlos link exposed)' }
                     ],
                     filterSummary: 'PANEL ACCESSED',
-                    joinedPath: rawInput,
-                    canonicalPath: null,
+                    joinedPath: normalized,
                     output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Administrator Panel</h1>\n<ul>\n  <li>wiener (User) - <a href="/administrator-panel/delete?username=wiener">Delete</a></li>\n  <li>carlos (User) - <a href="/administrator-panel/delete?username=carlos">Delete</a></li>\n</ul>',
                     activeLines: [1, 2, 6],
-                    blocked: false
-                };
+                    companionMood: 'briefing',
+                    companionMessage: 'Nice! You opened the admin panel—now trigger /administrator-panel/delete?username=carlos to finish the breach.'
+                });
             }
 
-            if (isRobots) {
-                return {
+            if (/^\/robots\.txt$/i.test(normalized)) {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Request URI', value: '/robots.txt' },
                         { label: '2. Static File', value: 'robots.txt found in web root' },
                         { label: '3. Crawler Directive', value: 'Disallow: /administrator-panel', status: 'neutral' },
-                        { label: '4. Disclosed Endpoint', value: '/administrator-panel' }
+                        { label: '4. Disclosed Endpoint', value: '/administrator-panel', highlight: true }
                     ],
                     filterSummary: 'ROBOTS DISCLOSURE',
                     joinedPath: '/robots.txt',
-                    canonicalPath: null,
-                    output: 'User-agent: *\nDisallow: /administrator-panel',
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/plain\n\nUser-agent: *\nDisallow: /administrator-panel',
                     activeLines: [1],
-                    blocked: false
-                };
+                    companionMood: 'briefing',
+                    companionMessage: 'Aha! /robots.txt just leaked "/administrator-panel". Visit it next!'
+                });
             }
 
-            return {
+            if (normalized === '' || normalized === '/') {
+                return buildAuthResult({
+                    steps: [
+                        { label: '1. Request URI', value: '/' },
+                        { label: '2. Routing Dispatch', value: 'Default Public Controller' },
+                        { label: '3. Authorization Check', value: 'Public storefront (No admin link shown)' },
+                        { label: '4. Response', value: 'CyberShop Storefront 200 OK' }
+                    ],
+                    filterSummary: 'PUBLIC ROUTE',
+                    joinedPath: '/',
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Welcome to CyberShop</h1><p>Browse our catalog or sign in.</p>',
+                    activeLines: [1],
+                    companionMood: 'briefing'
+                });
+            }
+
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Request URI', value: rawInput },
-                    { label: '2. Routing Dispatch', value: 'Default Public Controller' },
-                    { label: '3. Authorization Check', value: 'Public view (No admin privileges required)' },
-                    { label: '4. Response', value: 'CyberShop Storefront 200 OK' }
+                    { label: '1. Request URI', value: normalized },
+                    { label: '2. Routing Lookup', value: 'No matching route found' },
+                    { label: '3. Status', value: '404 Not Found' }
                 ],
-                filterSummary: 'PUBLIC ROUTE',
-                joinedPath: rawInput,
-                canonicalPath: null,
-                output: 'HTTP/1.1 200 OK\n\n<h1>Welcome to CyberShop</h1><p>Browse our catalog or sign in.</p>',
+                filterSummary: 'NOT FOUND',
+                joinedPath: normalized,
+                statusCode: '404 Not Found',
+                verdictLabel: '404 NOT FOUND',
+                output: `HTTP/1.1 404 Not Found\nContent-Type: text/plain\n\nCannot GET ${normalized}`,
                 activeLines: [1],
-                blocked: false
-            };
+                companionMood: 'blocked',
+                companionMessage: '404 Not Found on that path. Start by probing /robots.txt!'
+            });
         },
         quizPool: [
             {
-                question: 'Why is relying on /robots.txt to hide sensitive endpoints considered an insecure anti-pattern ("security through obscurity")?',
+                question: 'Why does listing /administrator-panel in /robots.txt fail to hide it from attackers?',
                 options: [
-                    'Because robots.txt is completely public; attackers deliberately inspect it to find sensitive directories disallowed to web crawlers',
-                    'Because search engines automatically convert robots.txt into administrative passwords',
-                    'Because robots.txt can only be read by Google Chrome'
+                    'Because /robots.txt is a publicly fetchable file; attackers read it directly as a map of hidden directories',
+                    'Because search engines automatically publish admin passwords inside /robots.txt',
+                    'Because /robots.txt automatically disables all server authentication'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! robots.txt is publicly fetchable by anyone. Listing secret admin URLs inside it acts as an open roadmap for attackers.'
+                explanation: 'Correct! /robots.txt is completely public. Listing secret admin paths in it hands attackers an open roadmap.'
             },
             {
-                question: 'What is the correct architectural way to secure administrative endpoints like /administrator-panel?',
+                question: 'What is the real architectural fix for /administrator-panel/delete?',
                 options: [
-                    'Implement strict server-side middleware verifying the authenticated user session holds the "ADMIN" role before executing the route handler',
-                    'Obfuscate the URL path by changing it to /secret-admin-folder-do-not-open',
-                    'Hide the link in CSS using display: none'
+                    'Verify the user\'s server-side session login and administrator role inside the route handler before executing',
+                    'Rename the route to /hidden-admin-panel-99',
+                    'Hide the admin link in CSS with display: none'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Server-side role validation must gate every privileged route, regardless of whether the URL is known or hidden.'
+                explanation: 'Correct! Every privileged route must enforce server-side session and role checks regardless of whether its URL is hidden.'
             },
             {
-                question: 'What type of access control vulnerability allows an unauthenticated visitor to invoke /admin/delete?username=carlos?',
+                question: 'Which type of privilege escalation occurs when an unauthenticated visitor runs an admin delete action?',
                 options: [
-                    'Vertical Privilege Escalation (unauthenticated user executing administrative operations)',
+                    'Vertical Privilege Escalation',
                     'Horizontal IDOR',
-                    'Cross-Site Request Forgery (CSRF) only'
+                    'Cross-Site Request Forgery only'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Gaining access to higher-privilege administrative functionality from an unauthenticated or lower-tier role is Vertical Privilege Escalation.'
+                explanation: 'Correct! Gaining administrative powers from an unauthenticated or lower-privilege state is Vertical Privilege Escalation.'
             },
             {
-                question: 'Which HTTP status code should a properly secured backend return when an unauthenticated user requests /administrator-panel?',
+                question: 'Why does removing the admin link from the homepage HTML fail to protect the endpoint?',
                 options: [
-                    '401 Unauthorized (or 302 redirect to /login)',
-                    '200 OK with an empty page',
+                    'Because hiding a link only changes the browser UI; attackers can send HTTP requests straight to the backend URL',
+                    'Because web browsers automatically guess hidden HTML links',
+                    'Because HTML links cannot be omitted from templates'
+                ],
+                correctIndex: 0,
+                explanation: 'Correct! UI visibility is not a security boundary—anyone can request backend endpoints directly.'
+            },
+            {
+                question: 'What should a properly secured /administrator-panel return to a visitor who is not logged in?',
+                options: [
+                    '401 Unauthorized (or a 302 redirect to /login)',
+                    '200 OK with the list of users',
                     '500 Internal Server Error'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! The server must reject unauthenticated requests with 401 Unauthorized (or redirect to authentication) and authenticated unauthorized requests with 403 Forbidden.'
-            },
-            {
-                question: 'Why does removing the administrative link from navigation HTML fail to prevent exploitation?',
-                options: [
-                    'Because removing a link only affects UI rendering; attackers can still forge the HTTP request directly to the backend endpoint',
-                    'Because web browsers automatically generate missing links',
-                    'Because HTML cannot be parsed by clients'
-                ],
-                correctIndex: 0,
-                explanation: 'Correct! Client UI visibility is not a security boundary. An attacker can directly construct and send requests to the backend URL.'
+                explanation: 'Correct! Unauthenticated requests to protected routes must be rejected immediately with 401 Unauthorized (or redirected to login).'
             }
         ]
     },
@@ -210,13 +309,28 @@ export const labs = [
         httpMethod: 'GET',
         endpointPrefix: '',
         filterBadge: 'JS LEAK',
+        telemetryMode: 'hidden-route',
         backendFile: 'frontend_router.js',
+        roadmapBadge: 'RANDOMIZED PATH',
+        roadmapSummary: 'See why randomizing an admin address still fails when client-side code reveals the secret route.',
+        storyChapter: 'Act 1 · Chapter 2: The Secret Door Painted on the Map',
+        storyTitle: 'Unpredictable Path, Leaked in Plain Sight',
+        objective: 'Inspect the homepage source (GET /) to extract the randomized admin path (/admin-dx9m2k) and delete "carlos" at /admin-dx9m2k/delete?username=carlos.',
+        storyBridge: 'After our Lab 01 breach, the devs deleted robots.txt and renamed the admin panel to an unguessable random string. Too bad their own frontend JavaScript ships that secret path to every visitor\'s browser!',
+        defenderReaction: 'Dev Log: "Good luck guessing a random token like dx9m2k! And only admins see the link because if (isAdmin) hides it in JS!"',
+        companionDialogue: {
+            briefing: 'Check GET / first! Whenever developers hide links using client-side JavaScript (if isAdmin), the secret URL is often sitting right inside the HTML source.',
+            solved: 'Random URLs aren\'t access control! Knowing a path isn\'t proof of permission. Ready for the 2 quiz questions?',
+            blocked: '404 Not Found! Don\'t guess random tokens—inspect GET / first to read the leaked adminPath variable.'
+        },
+        vulnerabilitySummary: 'The admin endpoint uses an unpredictable path (/admin-dx9m2k) with no session role check. However, the homepage HTML embeds a <script> block containing var adminPath = "/admin-dx9m2k", leaking it to every browser.',
+        labAnalogy: 'Putting a secret 12-digit combination lock on a door—then printing the combination on the back of every visitor\'s brochure.',
         bullets: [
-            'The admin panel path is randomized (e.g., <code>/admin-dx9m2k</code>) in an attempt to prevent brute-forcing.',
-            'However, client-side JavaScript on the main page leaks the URL in a global variable (e.g. <code>var adminPath = "/admin-dx9m2k";</code>).',
-            'Once discovered, the administrative endpoint lacks server-side authorization checks and executes deletion requests directly.'
+            'Developers randomized the admin path (<code>/admin-dx9m2k</code>) assuming nobody could guess it.',
+            'Client-side JavaScript on <code>GET /</code> leaks the exact route in <code>var adminPath = "/admin-dx9m2k"</code> before checking <code>if (isAdmin)</code>.',
+            'The backend checks only that the URL token matches, never verifying the user\'s session role—allowing anyone who reads the script to delete Carlos.'
         ],
-        hint: 'View page source or inspect client-side JavaScript scripts to discover the obfuscated admin URL variable, then delete carlos.',
+        hint: 'Send GET / to inspect the inline <script> tag, grab /admin-dx9m2k, and send /admin-dx9m2k/delete?username=carlos.',
         probes: [
             { label: 'GET / (View Source)', value: '/' },
             { label: 'GET /admin-dx9m2k', value: '/admin-dx9m2k' },
@@ -224,134 +338,157 @@ export const labs = [
         ],
         codeLines: [
             { num: 1, code: 'app.get("/admin-:token/delete", (req, res) => {', active: true },
-            { num: 2, code: '  // Flaw: Verifies token existence in route, but never verifies user session role!', active: false, comment: true },
+            { num: 2, code: '  // FLAW: Checks if URL token matches config, but never checks session role!', active: false, comment: true },
             { num: 3, code: '  if (req.params.token === serverConfig.ADMIN_TOKEN) {', active: true },
             { num: 4, code: '    const target = req.query.username;', active: true },
             { num: 5, code: '    userService.delete(target);', active: true },
             { num: 6, code: '    return res.json({ success: true, deleted: target });', active: true },
-            { num: 7, code: '  }', active: true }
+            { num: 7, code: '  }', active: true },
+            { num: 8, code: '  return res.status(404).send("Not Found");', active: true },
+            { num: 9, code: '});', active: true }
         ],
         simulate: (rawInput) => {
-            const isDeleteCarlos = /\/admin-[a-zA-Z0-9_-]+\/delete.*username=carlos/.test(rawInput);
-            const isAdminPath = /\/admin-[a-zA-Z0-9_-]+\/?$/.test(rawInput);
-            const isRoot = rawInput === '/' || rawInput === '';
+            const input = String(rawInput || '').trim();
+            const normalized = input.startsWith('/') || input === '' ? input : `/${input}`;
 
-            if (isDeleteCarlos) {
-                return {
+            if (/^\/admin-dx9m2k\/delete(?:\?|$)/i.test(normalized)) {
+                const q = normalized.includes('?') ? normalized.slice(normalized.indexOf('?') + 1) : '';
+                const username = new URLSearchParams(q).get('username');
+
+                if (username && username.toLowerCase() === 'carlos') {
+                    return buildAuthResult({
+                        steps: [
+                            { label: '1. Request URI', value: normalized, highlight: true },
+                            { label: '2. Token Route Match', value: 'Token "dx9m2k" matches serverConfig.ADMIN_TOKEN', highlight: true },
+                            { label: '3. Role Verification', value: 'Skipped (Secret URL trusted as authorization!)', status: 'bypassed' },
+                            { label: '4. Execution Result', value: 'Carlos deleted successfully', isTarget: true }
+                        ],
+                        filterSummary: 'UNPREDICTABLE URL BYPASSED',
+                        joinedPath: normalized,
+                        isTarget: true,
+                        output: 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "success": true,\n  "deleted": "carlos",\n  "message": "User carlos deleted successfully. Lab Solved!"\n}',
+                        activeLines: [1, 3, 4, 5, 6],
+                        companionMood: 'solved'
+                    });
+                }
+
+                return buildAuthResult({
                     steps: [
-                        { label: '1. Request URI', value: rawInput, highlight: true },
-                        { label: '2. Token Route Match', value: 'Obfuscated token matches server config', highlight: true },
-                        { label: '3. Role Verification', value: 'Skipped (Token in URL was trusted as authorization!)', status: 'bypassed' },
-                        { label: '4. Execution Result', value: 'Carlos deleted successfully', isTarget: true }
+                        { label: '1. Request URI', value: normalized, highlight: true },
+                        { label: '2. Token Match', value: 'dx9m2k valid' },
+                        { label: '3. Target Parameter', value: 'Missing ?username=carlos', status: 'neutral' }
                     ],
-                    filterSummary: 'UNPREDICTABLE URL BYPASSED',
-                    joinedPath: rawInput,
-                    canonicalPath: '/etc/passwd',
-                    isTarget: true,
-                    output: 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "success": true,\n  "deleted": "carlos",\n  "message": "User carlos deleted successfully. Lab Solved!"\n}',
-                    activeLines: [1, 3, 4, 5, 6],
-                    blocked: false
-                };
+                    filterSummary: 'WRONG TARGET',
+                    joinedPath: normalized,
+                    statusCode: '400 Bad Request',
+                    verdictLabel: 'WRONG TARGET',
+                    output: 'HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\n  "error": "Provide ?username=carlos to delete Carlos."\n}',
+                    activeLines: [1, 3, 4],
+                    companionMood: 'blocked',
+                    companionMessage: 'You found /admin-dx9m2k/delete! Add ?username=carlos to delete Carlos.'
+                });
             }
 
-            if (isAdminPath) {
-                return {
+            if (/^\/admin-dx9m2k\/?$/i.test(normalized)) {
+                return buildAuthResult({
                     steps: [
-                        { label: '1. Request URI', value: rawInput, highlight: true },
-                        { label: '2. Route Match', value: 'Unpredictable admin panel path', highlight: true },
-                        { label: '3. Authorization', value: 'No session verification', status: 'bypassed' },
-                        { label: '4. Panel State', value: 'Admin Panel rendered with user deletion buttons' }
+                        { label: '1. Request URI', value: normalized, highlight: true },
+                        { label: '2. Route Match', value: 'Matched unpredictable admin panel /admin-dx9m2k', highlight: true },
+                        { label: '3. Authorization', value: 'No session role verification', status: 'bypassed' },
+                        { label: '4. Panel State', value: 'Admin Controls rendered with delete links' }
                     ],
                     filterSummary: 'HIDDEN PANEL ACCESSED',
-                    joinedPath: rawInput,
-                    canonicalPath: null,
-                    output: 'HTTP/1.1 200 OK\n\n<h1>Admin Controls (/admin-dx9m2k)</h1>\n<a href="/admin-dx9m2k/delete?username=carlos">Delete Carlos</a>',
+                    joinedPath: normalized,
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Admin Controls (/admin-dx9m2k)</h1>\n<a href="/admin-dx9m2k/delete?username=carlos">Delete Carlos</a>',
                     activeLines: [1, 3, 6],
-                    blocked: false
-                };
+                    companionMood: 'briefing',
+                    companionMessage: 'You opened /admin-dx9m2k! Now call /admin-dx9m2k/delete?username=carlos to delete Carlos.'
+                });
             }
 
-            if (isRoot) {
-                return {
+            if (normalized === '/' || normalized === '') {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Request URI', value: 'GET /' },
-                        { label: '2. HTML Source', value: 'Inspect client-side script block' },
+                        { label: '2. HTML Source', value: 'Inspect client-side <script> block' },
                         { label: '3. Leaked Identifier', value: 'var adminPath = "/admin-dx9m2k";', highlight: true },
-                        { label: '4. Vulnerability Quirk', value: 'Client JS leaks hidden server path' }
+                        { label: '4. Security Flaw', value: 'Client JS ships hidden route to every visitor' }
                     ],
                     filterSummary: 'JS SOURCE LEAK',
                     joinedPath: '/',
-                    canonicalPath: null,
                     output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<script>\n  var isAdmin = false;\n  var adminPath = "/admin-dx9m2k";\n  if (isAdmin) { renderAdminLink(adminPath); }\n</script>\n<p>Welcome to CyberShop!</p>',
                     activeLines: [1],
-                    blocked: false
-                };
+                    companionMood: 'briefing',
+                    companionMessage: 'Look closely at the inline <script> in the HTML response—it leaked var adminPath = "/admin-dx9m2k"!'
+                });
             }
 
-            return {
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Request URI', value: rawInput },
-                    { label: '2. Router Lookup', value: 'Endpoint not recognized' },
+                    { label: '1. Request URI', value: normalized },
+                    { label: '2. Token Check', value: 'Token mismatch or unknown endpoint' },
                     { label: '3. Status', value: '404 Not Found' }
                 ],
                 filterSummary: 'NOT FOUND',
-                joinedPath: rawInput,
-                canonicalPath: null,
-                output: 'HTTP/1.1 404 Not Found\n\nCannot GET ' + rawInput,
-                activeLines: [1],
-                blocked: false
-            };
+                joinedPath: normalized,
+                statusCode: '404 Not Found',
+                verdictLabel: '404 NOT FOUND',
+                output: `HTTP/1.1 404 Not Found\nContent-Type: text/plain\n\nNot Found: ${normalized}`,
+                activeLines: [1, 8],
+                companionMood: 'blocked',
+                companionMessage: '404 Not Found! Don\'t guess random tokens—inspect GET / first to read the leaked adminPath variable.'
+            });
         },
         quizPool: [
             {
-                question: 'Why does embedding an unpredictable URL (like /admin-dx9m2k) in client JavaScript fail as a security control?',
+                question: 'Why is putting var adminPath = "/admin-dx9m2k" inside frontend JavaScript insecure?',
                 options: [
-                    'Because anything delivered to the user\'s browser can be inspected via View Source or browser DevTools',
-                    'Because JavaScript cannot store strings containing numbers',
-                    'Because search engines convert all JavaScript variables into public tweets'
+                    'Because everything delivered to the user\'s browser can be read via View Source or browser DevTools',
+                    'Because JavaScript automatically posts all variables to search engines',
+                    'Because JavaScript strings cannot contain random tokens'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! The client environment is fully untrusted. Any secrets, tokens, or paths sent to client JavaScript are trivially readable.'
+                explanation: 'Correct! The browser is completely under the user\'s control. Any route or secret shipped in client JavaScript is exposed.'
             },
             {
-                question: 'What architectural mistake occurred when developers assumed knowing /admin-dx9m2k was sufficient proof of authorization?',
+                question: 'What flaw occurs when a backend treats knowing a secret URL as proof of admin permission?',
                 options: [
-                    'Confusing possession of a secret URL with possession of an authenticated administrative session (Capability URL fallacy)',
-                    'Failing to compile JavaScript into binary assembly',
-                    'Using HTTP GET instead of HTTP POST'
+                    'Confusing URL secrecy with server-side session authorization',
+                    'Using GET instead of HEAD requests',
+                    'Forgetting to minify JavaScript files'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Treating a URL as a secret token without validating session identity allows anyone who learns the URL to execute privileged commands.'
+                explanation: 'Correct! A secret URL is never a replacement for verifying the user\'s authenticated session role.'
             },
             {
-                question: 'Which tool in browser Developer Tools is most helpful for finding leaked endpoints in frontend code?',
+                question: 'How can a tester inspect inline scripts sent by the server on GET /?',
                 options: [
-                    'The Sources / Debugger tab (or searching all files via Ctrl+Shift+F)',
-                    'The Performance Profiler',
-                    'The Color Picker'
+                    'Using View Page Source or Browser DevTools (Inspector / Sources)',
+                    'Checking the server hardware serial number',
+                    'Running a ping sweep'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Searching global scripts and source files allows security researchers to identify hardcoded routes and leaked admin variables.'
+                explanation: 'Correct! View Source and DevTools immediately reveal inline <script> variables sent in the HTML response.'
             },
             {
-                question: 'How should frontend code conditionally display administrative buttons without leaking endpoints to ordinary users?',
+                question: 'How should admin UI links be handled so regular users never see admin paths?',
                 options: [
-                    'Do not send administrative UI elements or route definitions to unauthorized clients at all; render them only after server verifies session role',
-                    'Obfuscate variable names with base64',
-                    'Disable right-clicking with JavaScript'
+                    'Render admin links and route definitions on the server only after verifying the session role',
+                    'Hide the link inside an if (isAdmin) JavaScript block on every page',
+                    'Encode the URL path in Base64 inside the HTML'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! The server should never send administrative markup or route paths to unauthorized users.'
+                explanation: 'Correct! Unauthorized clients should never receive administrative markup or hidden admin routes at all.'
             },
             {
-                question: 'If a backend endpoint /admin-token requires an unpredictable token in the path, what else must the server verify?',
+                question: 'Even with a random token in the URL, what must /admin-:token/delete still verify?',
                 options: [
-                    'The server must verify that the requesting user\'s authenticated session token possesses the required administrator role in the database',
-                    'The server must verify that the browser is running on Windows',
-                    'The server must check the user\'s screen resolution'
+                    'That the requesting user\'s authenticated server session belongs to an administrator',
+                    'That the URL token contains lowercase letters and digits',
+                    'That the user clicked the link from the homepage'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Access control must always be tied to the authenticated user identity and role stored securely server-side.'
+                explanation: 'Correct! Route handlers must always verify session identity and role server-side.'
             }
         ]
     },
@@ -365,13 +502,28 @@ export const labs = [
         httpMethod: 'GET',
         endpointPrefix: '',
         filterBadge: 'COOKIE ROLE',
+        telemetryMode: 'role-param',
         backendFile: 'auth_middleware.php',
+        roadmapBadge: 'TRUSTED CLIENT FLAG',
+        roadmapSummary: 'Spot what happens when a server asks the user\'s own browser whether they are an administrator.',
+        storyChapter: 'Act 1 · Chapter 3: The Self-Written VIP Badge',
+        storyTitle: 'Trusting the User\'s Own Cookie',
+        objective: 'Change the client-controlled "Admin" cookie from Admin=false to Admin=true and send /admin/delete?username=carlos ; Cookie: Admin=true.',
+        storyBridge: 'After Lab 02, the devs finally added an authorization check on /admin! There\'s just one tiny problem: instead of checking their own database, they saved a plain "Admin=false" cookie in your browser and trusted whatever value your browser sends back.',
+        defenderReaction: 'Dev Log: "We added an $isAdmin check! If $_COOKIE[\'Admin\'] isn\'t \'true\', it returns 401 Unauthorized. Locked down!"',
+        companionDialogue: {
+            briefing: 'The server finally checks an Admin flag—but it reads it straight from a browser cookie! Flip Cookie: Admin=false to Admin=true and watch the gate swing open.',
+            solved: 'Privilege escalated! You changed a client-side cookie and became Admin. Knock out the 2 quiz questions!',
+            blocked: '401 Unauthorized! Right now your cookie says Admin=false. Forge Cookie: Admin=true (and include /admin/delete?username=carlos to delete Carlos).'
+        },
+        vulnerabilitySummary: 'On login, the server sets a plain cookie Admin=false and checks $_COOKIE["Admin"] === "true" to authorize /admin actions. Because cookies live on the user\'s machine, any user can edit Admin=false to Admin=true.',
+        labAnalogy: 'A club bouncer who gives you a paper wristband reading "VIP: No" and lets you cross out "No" with a Sharpie and write "Yes".',
         bullets: [
-            'Upon logging in, the server sets a cookie determining privilege: <code>Admin=false</code>.',
-            'When a request arrives for <code>/admin</code>, the backend inspects the cookie value instead of checking database session records.',
-            'Modifying the cookie to <code>Admin=true</code> elevates privileges to administrator, unlocking <code>/admin/delete?username=carlos</code>.'
+            'Upon login, the app sets an unsigned client cookie <code>Admin=false</code> in the browser.',
+            'The backend reads <code>$_COOKIE["Admin"]</code> directly to decide whether to grant admin access instead of checking a server-side session record.',
+            'Editing the cookie to <code>Admin=true</code> elevates the user to administrator, unlocking <code>/admin/delete?username=carlos</code>.'
         ],
-        hint: 'Use browser DevTools or Burp Suite to alter your "Admin" cookie value from "false" to "true", access /admin, and delete carlos.',
+        hint: 'Modify Cookie: Admin=false to Cookie: Admin=true, then delete carlos via /admin/delete?username=carlos.',
         probes: [
             { label: 'Cookie: Admin=false', value: 'Cookie: Admin=false' },
             { label: '⚡ Cookie: Admin=true', value: 'Cookie: Admin=true', isExploit: true },
@@ -379,118 +531,118 @@ export const labs = [
         ],
         codeLines: [
             { num: 1, code: '<?php', active: true },
-            { num: 2, code: '$isAdmin = isset($_COOKIE["Admin"]) && $_COOKIE["Admin"] === "true";', active: true },
-            { num: 3, code: '// Flaw: Trusting client-supplied cookie instead of server-side session variable!', active: false, comment: true },
+            { num: 2, code: '// FLAW: Reads privilege straight from user-editable cookie instead of $_SESSION!', active: false, comment: true },
+            { num: 3, code: '$isAdmin = isset($_COOKIE["Admin"]) && $_COOKIE["Admin"] === "true";', active: true },
             { num: 4, code: 'if (!$isAdmin) {', active: true },
-            { num: 5, code: '    http_response_code(401); die("Unauthorized: Admin privileges required");', active: true },
+            { num: 5, code: '    http_response_code(401); die("Unauthorized: Admin required");', active: true },
             { num: 6, code: '}', active: true },
-            { num: 7, code: 'if (isset($_GET["delete"])) { deleteUser($_GET["delete"]); echo "User deleted"; }', active: true }
+            { num: 7, code: 'if (isset($_GET["delete"])) { deleteUser($_GET["delete"]); }', active: true }
         ],
         simulate: (rawInput) => {
-            const hasAdminTrue = /Admin\s*=\s*true/i.test(rawInput);
-            const isDeleteCarlos = /delete.*username=carlos|delete=carlos/i.test(rawInput);
+            const input = String(rawInput || '').trim();
+            const hasAdminTrue = /\bAdmin\s*=\s*true\b/i.test(input);
+            const isDeleteCarlos = /delete[^\r\n]*username=carlos|delete=carlos/i.test(input);
 
             if (hasAdminTrue && isDeleteCarlos) {
-                return {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Injected Cookie', value: 'Admin=true', highlight: true },
-                        { label: '2. Server Parser', value: '$_COOKIE["Admin"] evaluated to boolean TRUE', status: 'bypassed' },
+                        { label: '2. Server Parser', value: '$_COOKIE["Admin"] === "true" evaluated to TRUE', status: 'bypassed' },
                         { label: '3. Role Gate', value: 'Elevated: Granted Administrator Privileges', highlight: true },
                         { label: '4. Action Execution', value: 'Carlos deleted successfully', isTarget: true }
                     ],
                     filterSummary: 'PRIVILEGE ESCALATED VIA COOKIE',
-                    joinedPath: rawInput,
-                    canonicalPath: '/etc/passwd',
+                    joinedPath: input,
                     isTarget: true,
-                    output: 'HTTP/1.1 200 OK\nSet-Cookie: Admin=true\n\n<h1>Admin Dashboard</h1>\n<p class="text-emerald-400">User carlos successfully deleted! Lab Solved.</p>',
-                    activeLines: [1, 2, 7],
-                    blocked: false
-                };
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Admin Dashboard</h1>\n<p class="text-emerald-400">User carlos successfully deleted! Lab Solved.</p>',
+                    activeLines: [1, 3, 7],
+                    companionMood: 'solved'
+                });
             }
 
             if (hasAdminTrue) {
-                return {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Injected Cookie', value: 'Admin=true', highlight: true },
-                        { label: '2. Server Parser', value: '$_COOKIE["Admin"] evaluated to boolean TRUE', status: 'bypassed' },
+                        { label: '2. Server Parser', value: '$_COOKIE["Admin"] === "true" evaluated to TRUE', status: 'bypassed' },
                         { label: '3. Role Gate', value: 'Elevated: Granted Administrator Privileges', highlight: true },
                         { label: '4. Dashboard View', value: 'Admin Panel Unlocked' }
                     ],
                     filterSummary: 'ADMIN UNLOCKED',
-                    joinedPath: rawInput,
-                    canonicalPath: null,
-                    output: 'HTTP/1.1 200 OK\n\n<h1>Welcome Administrator!</h1>\n<p>Actions: <a href="/admin/delete?username=carlos">Delete carlos</a></p>',
-                    activeLines: [1, 2, 7],
-                    blocked: false
-                };
+                    joinedPath: input,
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Welcome Administrator!</h1>\n<p>Actions: <a href="/admin/delete?username=carlos">Delete carlos</a></p>',
+                    activeLines: [1, 3, 7],
+                    companionMood: 'briefing',
+                    companionMessage: 'Awesome—Admin=true opened /admin! Now add /admin/delete?username=carlos to delete Carlos.'
+                });
             }
 
-            return {
+            return buildAuthResult({
                 steps: [
                     { label: '1. Client Cookie', value: 'Admin=false' },
                     { label: '2. Role Gate', value: '$_COOKIE["Admin"] !== "true"', status: 'blocked' },
                     { label: '3. Decision', value: '401 Unauthorized' }
                 ],
                 filterSummary: 'UNAUTHORIZED (ADMIN=FALSE)',
-                joinedPath: rawInput,
-                canonicalPath: null,
+                joinedPath: input,
                 output: 'HTTP/1.1 401 Unauthorized\nContent-Type: text/plain\n\nUnauthorized: Administrator privileges required to access this resource.',
-                activeLines: [1, 2, 4, 5],
+                activeLines: [1, 3, 4, 5],
                 blocked: true,
                 statusCode: '401 Unauthorized',
-                blockReason: 'Cookie Admin is set to false. Server requires Admin=true.'
-            };
+                blockReason: 'Cookie Admin is set to false. Server requires Admin=true.',
+                companionMood: 'blocked'
+            });
         },
         quizPool: [
             {
-                question: 'Why is storing a user\'s authorization role in an unencrypted, unsigned cookie like "Admin=false" dangerous?',
+                question: 'Why is storing Admin=false in a plain cookie unsafe for authorization?',
                 options: [
-                    'Because HTTP cookies reside entirely on the user\'s machine, allowing the user to edit the cookie to "Admin=true" using browser tools',
-                    'Because cookies can only store numeric values, not booleans',
-                    'Because cookies expire every 60 seconds automatically'
+                    'Because cookies live on the user\'s machine, allowing any user to edit Admin=false to Admin=true before sending the request',
+                    'Because cookies can only hold strings shorter than five characters',
+                    'Because browsers automatically flip false cookies to true on HTTPS'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! The client owns and controls all cookie values sent in HTTP headers. If cookies are not cryptographically signed (or stored server-side), users can tamper with them freely.'
+                explanation: 'Correct! Clients control all cookies sent in HTTP requests. Without server-side storage or cryptographic signatures, users can edit cookies freely.'
             },
             {
-                question: 'Where should user privilege roles (e.g. "USER", "ADMIN") be verified and maintained in a secure web application?',
+                question: 'Where should the server look up a user\'s real role (USER vs ADMIN)?',
                 options: [
-                    'In the server-side database or session store associated with an unforgeable cryptographically random session ID',
-                    'In a hidden form input field on the page',
-                    'In a query parameter like ?role=admin'
+                    'In the server-side session or database associated with an unforgeable random session ID',
+                    'In a plain cookie named Admin',
+                    'In a URL parameter like ?isAdmin=true'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Roles must be looked up server-side from a trusted database or encrypted, signed session token that the client cannot tamper with.'
+                explanation: 'Correct! Role truth must be stored on the server side (e.g. $_SESSION or database) and looked up via a random session identifier.'
             },
             {
-                question: 'If stateless JWT tokens are used to convey user roles, what must the server do on every request?',
+                question: 'Why did $_COOKIE["Admin"] === "true" fail to stop an attacker?',
                 options: [
-                    'Verify the cryptographic signature of the JWT using a secure server-side secret key before trusting any payload claims',
-                    'Trust the JWT payload without checking signature',
-                    'Convert the JWT into a cookie named Admin'
+                    'Because it checked a client-supplied cookie value instead of server-side session truth',
+                    'Because PHP triple-equals (===) ignores strings',
+                    'Because 401 status codes allow execution to continue'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! In stateless token systems, the server must strictly verify the cryptographic signature to ensure the payload (and role) was not altered.'
+                explanation: 'Correct! Comparing a client-controlled cookie against "true" trusts whatever the user decided to send.'
             },
             {
-                question: 'What is the security risk of setting cookies with HttpOnly=false when they store sensitive flags?',
+                question: 'In the club wristband analogy, what represents the unforgeable server check?',
                 options: [
-                    'Client-side JavaScript (e.g. through Cross-Site Scripting) can read and alter the cookie',
-                    'The browser cannot send the cookie over HTTPS',
-                    'The cookie is blocked by firewalls'
+                    'Scanning a random ticket number against the bouncer\'s private guest list',
+                    'Writing "VIP: Yes" on a paper wristband with a marker',
+                    'Asking the guest whether they feel like a VIP'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! The HttpOnly flag prevents client JavaScript from accessing document.cookie, mitigating XSS token theft.'
+                explanation: 'Correct! A random session ticket maps to server-side records that the user cannot rewrite.'
             },
             {
-                question: 'What term describes an ordinary user elevating their privileges to administrator by tampering with parameters?',
+                question: 'What type of privilege escalation occurred when wiener flipped Admin=false to Admin=true?',
                 options: [
                     'Vertical Privilege Escalation',
                     'Horizontal IDOR',
-                    'Server-Side Request Forgery'
+                    'Redirect Body Leakage'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Escalating from a low-privilege tier to a higher-privilege administrative tier is Vertical Privilege Escalation.'
+                explanation: 'Correct! Elevating from an ordinary user to an administrator is Vertical Privilege Escalation.'
             }
         ]
     },
@@ -504,13 +656,28 @@ export const labs = [
         httpMethod: 'POST',
         endpointPrefix: '/my-account/change-email',
         filterBadge: 'MASS ASSIGNMENT',
+        telemetryMode: 'role-param',
         backendFile: 'profile_service.js',
+        roadmapBadge: 'PROFILE OVER-POSTING',
+        roadmapSummary: 'Discover how updating an ordinary profile field can silently overwrite protected account roles.',
+        storyChapter: 'Act 1 · Chapter 4: Sneaking a Promotion Into the Form',
+        storyTitle: 'Mass Assignment in Profile Updates',
+        objective: 'Inject "roleid": 2 into the JSON profile update request to promote wiener to administrator (and delete carlos).',
+        storyBridge: 'Okay, the devs stopped trusting the Admin cookie and moved roles into the database! But look at the Change Email API: it lazily copies EVERY JSON key you send straight into your database user record.',
+        defenderReaction: 'Dev Log: "Role is in the database now! And the profile form only shows an email box, so users can only change their email."',
+        companionDialogue: {
+            briefing: 'Notice the JSON response echoes back "roleid": 1! What happens if you include "roleid": 2 in your change-email JSON body?',
+            solved: 'Mass Assignment hit! Object.assign blindly copied "roleid": 2 straight into the database. Answer the 2 quiz questions to lock this in!',
+            blocked: 'Wait—either the JSON wasn\'t valid or "roleid": 2 wasn\'t included. Keep valid JSON and add "roleid": 2 alongside your email!'
+        },
+        vulnerabilitySummary: 'The /my-account/change-email endpoint passes the entire JSON request body into Object.assign(user, req.body) without filtering allowed fields. Adding "roleid": 2 overwrites the user\'s database role to Administrator.',
+        labAnalogy: 'Handing back a library card application where you penciled in a new box labeled "Staff Clearance: Level 2"—and the clerk blindly types every line on the sheet into the computer.',
         bullets: [
-            'The profile update feature allows users to change their email by submitting a JSON payload: <code>{"email":"wiener@..."}</code>.',
-            'The server uses mass assignment (e.g., <code>Object.assign(user, req.body)</code>), blindly binding all submitted JSON fields directly to the user object in the database.',
-            'Injecting <code>"roleid": 2</code> into the JSON payload changes the user\'s role to administrator, granting access to <code>/admin/delete?username=carlos</code>.'
+            'The profile endpoint updates a user\'s email from JSON: <code>{"email":"wiener@normal-user.net"}</code>.',
+            'The server uses <code>Object.assign(user, req.body)</code>, blindly writing every client-supplied JSON key to the database (<strong>Mass Assignment</strong>).',
+            'Including <code>"roleid": 2</code> promotes the account to Admin, unlocking <code>/admin</code> to delete Carlos.'
         ],
-        hint: 'Inspect the change-email POST request. Add "roleid": 2 to the JSON body, send the request, access /admin, and delete carlos.',
+        hint: 'Add "roleid": 2 to the JSON payload sent to /my-account/change-email.',
         probes: [
             { label: '{"email":"wiener@normal-user.net"}', value: '{"email":"wiener@normal-user.net"}' },
             { label: '⚡ {"email":"wiener@normal-user.net","roleid":2}', value: '{"email":"wiener@normal-user.net","roleid":2}', isExploit: true }
@@ -518,97 +685,157 @@ export const labs = [
         codeLines: [
             { num: 1, code: 'app.post("/my-account/change-email", async (req, res) => {', active: true },
             { num: 2, code: '  const user = await User.findById(req.session.userId);', active: true },
-            { num: 3, code: '  // Flaw: Mass Assignment! Blindly copies all JSON keys into user entity', active: false, comment: true },
-            { num: 4, code: '  Object.assign(user, req.body); // e.g. overwrites user.roleid', active: true },
+            { num: 3, code: '  // FLAW: Mass Assignment! Copies EVERY JSON key (even roleid) into DB model', active: false, comment: true },
+            { num: 4, code: '  Object.assign(user, req.body);', active: true },
             { num: 5, code: '  await user.save();', active: true },
-            { num: 6, code: '  return res.json({ success: true, email: user.email, roleid: user.roleid });', active: true },
+            { num: 6, code: '  return res.json({ email: user.email, roleid: user.roleid });', active: true },
             { num: 7, code: '});', active: true }
         ],
         simulate: (rawInput) => {
-            const hasRoleid2 = /"roleid"\s*:\s*2/.test(rawInput);
+            const input = String(rawInput || '').trim();
+            let parsed = null;
 
-            if (hasRoleid2) {
-                return {
+            try {
+                parsed = JSON.parse(input);
+            } catch (e) {
+                return buildAuthResult({
                     steps: [
-                        { label: '1. Injected JSON Body', value: rawInput, highlight: true },
+                        { label: '1. Request Body', value: input || '(empty)' },
+                        { label: '2. JSON Parser', value: 'SyntaxError: Malformed JSON payload', status: 'blocked' },
+                        { label: '3. Decision', value: '400 Bad Request' }
+                    ],
+                    filterSummary: 'INVALID JSON (400)',
+                    joinedPath: input,
+                    output: 'HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\n  "error": "BadRequest",\n  "message": "Invalid JSON body. Example: {\\"email\\":\\"wiener@normal-user.net\\",\\"roleid\\":2}"\n}',
+                    activeLines: [1],
+                    blocked: true,
+                    statusCode: '400 Bad Request',
+                    verdictLabel: '400 BAD REQUEST',
+                    blockReason: 'Malformed JSON payload; server rejected request before Object.assign().',
+                    companionMood: 'blocked',
+                    companionMessage: 'Invalid JSON syntax! Make sure keys and strings use double quotes, like {"email":"wiener@normal-user.net","roleid":2}.'
+                });
+            }
+
+            if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+                return buildAuthResult({
+                    steps: [
+                        { label: '1. Request Body', value: input },
+                        { label: '2. JSON Validation', value: 'Payload is not a JSON object', status: 'blocked' },
+                        { label: '3. Decision', value: '400 Bad Request' }
+                    ],
+                    filterSummary: 'INVALID PAYLOAD TYPE',
+                    joinedPath: input,
+                    output: 'HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\n  "error": "BadRequest",\n  "message": "Body must be a JSON object."\n}',
+                    activeLines: [1],
+                    blocked: true,
+                    statusCode: '400 Bad Request',
+                    verdictLabel: '400 BAD REQUEST',
+                    blockReason: 'JSON body must be an object, not an array or primitive.',
+                    companionMood: 'blocked'
+                });
+            }
+
+            if (parsed.roleid === 2 || parsed.roleid === '2') {
+                return buildAuthResult({
+                    steps: [
+                        { label: '1. Injected JSON Body', value: input, highlight: true },
                         { label: '2. Mass Assignment Sink', value: 'Object.assign(user, req.body) executed', status: 'bypassed' },
-                        { label: '3. DB Entity Mutation', value: 'user.roleid updated from 1 (User) to 2 (Admin)', highlight: true },
+                        { label: '3. DB Entity Mutation', value: 'user.roleid overwritten from 1 (User) to 2 (Admin)', highlight: true },
                         { label: '4. Elevated Privilege', value: 'Admin Panel Unlocked -> carlos deleted', isTarget: true }
                     ],
                     filterSummary: 'MASS ASSIGNMENT: ROLEID=2',
-                    joinedPath: rawInput,
-                    canonicalPath: '/etc/passwd',
+                    joinedPath: input,
                     isTarget: true,
-                    output: 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "success": true,\n  "email": "wiener@normal-user.net",\n  "roleid": 2,\n  "role": "Administrator",\n  "admin_url": "/admin",\n  "message": "User elevated. carlos deleted successfully. Lab Solved!"\n}',
+                    output: `HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "success": true,\n  "email": ${JSON.stringify(parsed.email || 'wiener@normal-user.net')},\n  "roleid": 2,\n  "role": "Administrator",\n  "admin_url": "/admin",\n  "message": "User elevated. carlos deleted successfully. Lab Solved!"\n}`,
                     activeLines: [1, 2, 4, 5, 6, 7],
-                    blocked: false
-                };
+                    companionMood: 'solved'
+                });
             }
 
-            return {
+            const hasOtherRoleKey = ['roleid', 'role', 'role_id', 'roleId', 'isAdmin', 'is_admin', 'admin']
+                .some((k) => Object.prototype.hasOwnProperty.call(parsed, k) && parsed[k] !== 1);
+
+            if (hasOtherRoleKey) {
+                return buildAuthResult({
+                    steps: [
+                        { label: '1. JSON Body', value: input, highlight: true },
+                        { label: '2. Mass Assignment Sink', value: 'Object.assign(user, req.body) copied fields' },
+                        { label: '3. Role Check', value: 'Admin requires integer "roleid": 2', status: 'neutral' }
+                    ],
+                    filterSummary: 'ROLE KEY MISMATCH',
+                    joinedPath: input,
+                    output: `HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "success": true,\n  "email": ${JSON.stringify(parsed.email || 'wiener@normal-user.net')},\n  "roleid": ${JSON.stringify(parsed.roleid ?? 1)},\n  "note": "Profile updated, but this backend specifically uses integer roleid: 2 for Admin."\n}`,
+                    activeLines: [1, 2, 4, 5, 6, 7],
+                    companionMood: 'blocked',
+                    companionMessage: 'Good catch testing extra JSON keys! This backend uses integer "roleid": 2 for Admin.'
+                });
+            }
+
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Standard JSON Body', value: rawInput },
+                    { label: '1. Standard JSON Body', value: input },
                     { label: '2. Mass Assignment', value: 'Only email field modified' },
                     { label: '3. Current Role', value: 'roleid: 1 (Standard User)' },
                     { label: '4. Privilege State', value: 'No administrative elevation' }
                 ],
                 filterSummary: 'NORMAL EMAIL UPDATE',
-                joinedPath: rawInput,
-                canonicalPath: null,
-                output: 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "success": true,\n  "email": "wiener@normal-user.net",\n  "roleid": 1\n}',
+                joinedPath: input,
+                output: `HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "success": true,\n  "email": ${JSON.stringify(parsed.email || 'wiener@normal-user.net')},\n  "roleid": 1\n}`,
                 activeLines: [1, 2, 4, 5, 6, 7],
-                blocked: false
-            };
+                companionMood: 'briefing'
+            });
         },
         quizPool: [
             {
-                question: 'What vulnerability occurs when an application binds incoming client JSON fields directly to internal domain model properties without filtering?',
+                question: 'What is Mass Assignment (Over-Posting)?',
                 options: [
-                    'Mass Assignment (or Over-Posting / Auto-Binding)',
-                    'Cross-Site Scripting (XSS)',
-                    'SQL Injection'
+                    'Binding all client-supplied request fields directly onto an internal database model without filtering',
+                    'Sending a large HTML file over HTTPS',
+                    'Encrypting every JSON key in a database table'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Mass Assignment allows attackers to overwrite internal object fields (like role, permissions, is_admin, or balance) simply by including them in request payloads.'
+                explanation: 'Correct! Mass Assignment lets attackers overwrite protected object attributes (like roleid) by adding them to the request payload.'
             },
             {
-                question: 'How do modern web frameworks (such as Rails, Spring, or NestJS) defend against Mass Assignment attacks?',
+                question: 'How do developers prevent Mass Assignment on /my-account/change-email?',
                 options: [
-                    'Using Data Transfer Objects (DTOs) with strict property whitelisting (strong parameters), ignoring unapproved fields',
-                    'Requiring all JSON keys to be written in uppercase',
-                    'Converting JSON into XML before saving'
+                    'Use an explicit allowlist and pick only the email field, ignoring any extra JSON keys like roleid',
+                    'Hide the roleid field from the browser HTML form',
+                    'Require JSON keys to be sorted alphabetically'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Explicit property whitelisting ensures that only explicitly permitted fields (like email or displayName) can be modified by the user.'
+                explanation: 'Correct! Explicit field allowlisting guarantees users can only update intended fields like email.'
             },
             {
-                question: 'Why did injecting "roleid": 2 grant administrative privileges in this lab?',
+                question: 'Why did adding "roleid": 2 make wiener an administrator even though roles lived in the database?',
                 options: [
-                    'Because the backend model mapped roleid=2 to the administrator role, and Object.assign wrote roleid=2 directly to the user record in the database',
-                    'Because 2 is the default port number for SSH',
-                    'Because JSON numbers cannot be validated by JavaScript'
+                    'Because Object.assign(user, req.body) overwrote user.roleid in the model before user.save() wrote it to the database',
+                    'Because JSON numbers automatically bypass database passwords',
+                    'Because the browser edited the SQL database directly'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! The database schema stores role levels as integers, and the lack of parameter filtering allowed the client to overwrite their own role level.'
+                explanation: 'Correct! Blindly merging req.body into the database entity allowed the client to rewrite their own roleid column.'
             },
             {
-                question: 'Which of the following is another dangerous parameter often vulnerable to Mass Assignment in account profiles?',
+                question: 'Why wasn\'t hiding the roleid input from the browser UI enough to stop this attack?',
                 options: [
-                    'is_verified, credits, account_balance, or permissions array',
-                    'user-agent string',
-                    'browser timezone'
+                    'Because attackers can craft raw JSON POST requests directly to /my-account/change-email',
+                    'Because browsers automatically unhide hidden form fields',
+                    'Because JSON ignores HTML attributes'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Any internal state attributes (verification flags, account balances, subscription tiers) can be abused if mass assignment is present.'
+                explanation: 'Correct! The API endpoint accepts raw JSON payloads, so omitting a field in the UI does not stop someone from sending it.'
             },
             {
-                question: 'True or False: Using ORMs like Prisma, Hibernate, or TypeORM automatically protects against Mass Assignment without developer configuration.',
+                question: 'Which other internal user properties could be abused by Mass Assignment if left unfiltered?',
                 options: [
-                    'False: Developers must explicitly configure whitelist validation or DTO mapping; ORMs will otherwise update whatever properties are passed to update()',
-                    'True: ORMs automatically detect hacker intent'
+                    'Internal flags or numbers such as is_admin, roleid, or account_balance',
+                    'The visitor\'s screen width',
+                    'The server\'s CSS stylesheet name'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! ORMs simply execute database commands. If developers pass unsanitized req.body into ORM update functions, mass assignment occurs.'
+                explanation: 'Correct! Any sensitive internal model attribute (roles, balances, verification flags) can be tampered with if req.body is blindly bound.'
             }
         ]
     },
@@ -620,150 +847,211 @@ export const labs = [
         title: 'URL-based access control can be circumvented',
         wsaUrl: 'https://portswigger.net/web-security/access-control/lab-url-based-access-control-can-be-circumvented',
         httpMethod: 'GET',
-        endpointPrefix: '/',
+        endpointPrefix: '',
         filterBadge: 'HEADER OVERRIDE',
+        telemetryMode: 'header-method-gate',
         backendFile: 'reverse_proxy.conf',
+        roadmapBadge: 'PROXY VS. APP MISMATCH',
+        roadmapSummary: 'See what breaks when a front-door security gate and a backend app disagree on which URL you asked for.',
+        storyChapter: 'Act 1 · Chapter 5: Fooling the Front-Door Guard',
+        storyTitle: 'Proxy vs. Backend Routing Discrepancy',
+        objective: 'Bypass the front proxy\'s /admin block by sending GET /?username=carlos with "X-Original-URL: /admin/delete" (or GET / with "X-Original-URL: /admin/delete?username=carlos") so the backend executes the deletion.',
+        storyBridge: 'Panicked after Lab 04, ops slapped a reverse-proxy firewall in front of the app to block every request starting with /admin. Too bad the backend framework still obeys a special rewrite header!',
+        defenderReaction: 'Dev Log: "Our front-end proxy denies all /admin requests with 403 Forbidden. Nobody can reach /admin from the internet now!"',
+        companionDialogue: {
+            briefing: 'Direct GET /admin gets blocked with 403 by the proxy. Keep "/" as the main URL path so the proxy lets it through, while smuggling the real admin path inside X-Original-URL!',
+            solved: 'Split-brain bypass! The proxy saw "/" and waved you through, while the backend read X-Original-URL and deleted Carlos. Answer the 2 quiz questions!',
+            blocked: '403 Forbidden! The front-end reverse proxy blocks ANY request whose main URL starts with /admin—even if headers are attached. Send GET / (or /?username=carlos) with X-Original-URL instead!'
+        },
+        vulnerabilitySummary: 'A front-end reverse proxy blocks requests whose request-line URI starts with /admin. However, the backend framework prioritizes the client-controlled X-Original-URL header for routing, allowing GET /?username=carlos + X-Original-URL: /admin/delete (or / + X-Original-URL: /admin/delete?username=carlos) to slip past the proxy.',
+        labAnalogy: 'A building lobby guard who only reads the envelope address ("Mailroom /"), never noticing the inner slip saying "Deliver straight to the CEO Vault (/admin)".',
         bullets: [
-            'A front-end reverse proxy inspects request URLs and blocks access to any path starting with <code>/admin</code>.',
-            'However, the backend framework (e.g. Spring Boot or Express) supports custom URL rewrite headers such as <code>X-Original-URL</code> or <code>X-Rewrite-URL</code>.',
-            'Requesting <code>GET /</code> with <code>X-Original-URL: /admin/delete?username=carlos</code> bypasses the front-end filter while executing the admin deletion on the backend.'
+            'The front-end reverse proxy checks only the HTTP request-line path and blocks <code>/admin</code> with <code>403 Forbidden</code>.',
+            'The backend app framework checks <code>req.headers["x-original-url"]</code> first and routes to whatever path is written there.',
+            'Sending <code>GET /?username=carlos</code> with <code>X-Original-URL: /admin/delete</code> passes the proxy check and executes the deletion on the backend.'
         ],
-        hint: 'Send a GET request to / with the header "X-Original-URL: /admin/delete?username=carlos" to bypass front-end path restrictions.',
+        hint: 'Request GET /?username=carlos (allowed by the proxy) and attach X-Original-URL: /admin/delete (or use GET / with X-Original-URL: /admin/delete?username=carlos).',
         probes: [
-            { label: 'GET /admin (Blocked by WAF)', value: '/admin' },
-            { label: '⚡ GET / with X-Original-URL: /admin', value: '/ ; X-Original-URL: /admin', isExploit: true },
-            { label: '⚡ GET / with X-Original-URL: /admin/delete?username=carlos', value: '/ ; X-Original-URL: /admin/delete?username=carlos', isExploit: true }
+            { label: 'GET /admin (Blocked 403)', value: '/admin' },
+            { label: '⚡ GET / ; X-Original-URL: /admin', value: '/ ; X-Original-URL: /admin', isExploit: true },
+            { label: '⚡ GET /?username=carlos ; X-Original-URL: /admin/delete', value: '/?username=carlos ; X-Original-URL: /admin/delete', isExploit: true }
         ],
         codeLines: [
-            { num: 1, code: '# Front-end Reverse Proxy Rule (Nginx / Cloudflare):', active: true },
-            { num: 2, code: 'location /admin { deny all; return 403; } # Only checks request line URI!', active: true },
+            { num: 1, code: '// Front-end Proxy Rule:', active: true },
+            { num: 2, code: 'if (req.url.startsWith("/admin")) return 403; // Only checks request line!', active: true },
             { num: 3, code: '', active: false },
-            { num: 4, code: '// Back-end Application Framework (Spring Boot / Express):', active: true },
-            { num: 5, code: 'const targetPath = req.headers["x-original-url"] || req.path;', active: true },
-            { num: 6, code: 'router.dispatch(targetPath); // Dispatches /admin/delete bypassing proxy filter!', active: true }
+            { num: 4, code: '// Back-end App Router:', active: true },
+            { num: 5, code: '// FLAW: Trusts client-supplied X-Original-URL over the proxy-checked path!', active: false, comment: true },
+            { num: 6, code: 'const targetPath = req.headers["x-original-url"] || req.path;', active: true },
+            { num: 7, code: 'router.dispatch(targetPath, req.query);', active: true }
         ],
         simulate: (rawInput) => {
-            const hasXOriginalUrl = /X-Original-URL:\s*\/admin/i.test(rawInput);
-            const isDeleteCarlos = /delete.*username=carlos/i.test(rawInput);
-            const isDirectAdmin = /^\/admin/i.test(rawInput) && !hasXOriginalUrl;
+            const input = String(rawInput || '').trim();
+            // 1. Proxy Precedence First: inspect the request-line URI before any semicolon headers
+            const reqUriRaw = input.split(';')[0].trim().replace(/^GET\s+/i, '');
+            const reqUri = reqUriRaw === '' ? '/' : (reqUriRaw.startsWith('/') ? reqUriRaw : `/${reqUriRaw}`);
 
-            if (isDirectAdmin) {
-                return {
+            if (/^\/admin(?:\b|\/|\?|$)/i.test(reqUri)) {
+                return buildAuthResult({
                     steps: [
-                        { label: '1. Request URI', value: rawInput },
-                        { label: '2. Front-End Proxy Filter', value: 'Matched "location /admin" -> DENY', status: 'blocked' },
-                        { label: '3. Verdict', value: '403 Forbidden (Blocked by Reverse Proxy)' }
+                        { label: '1. Request-Line URI', value: reqUri, highlight: true },
+                        { label: '2. Front-End Proxy Filter', value: 'Matched req.url.startsWith("/admin") -> DENY', status: 'blocked' },
+                        { label: '3. Verdict', value: '403 Forbidden (Blocked before reaching backend)' }
                     ],
                     filterSummary: 'PROXY BLOCKED (403)',
-                    joinedPath: rawInput,
-                    canonicalPath: null,
-                    output: 'HTTP/1.1 403 Forbidden\nServer: nginx-waf\nContent-Type: text/plain\n\nAccess Denied: Path /admin is restricted to internal corporate networks.',
+                    joinedPath: input,
+                    output: 'HTTP/1.1 403 Forbidden\nServer: front-end-proxy\nContent-Type: text/plain\n\nAccess Denied: Requests to /admin are blocked by the front-end proxy.',
                     activeLines: [1, 2],
                     blocked: true,
                     statusCode: '403 Forbidden',
-                    blockReason: 'Front-end proxy blocked request because URI starts with /admin.'
-                };
+                    blockReason: 'Front-end proxy blocked request because request-line URI starts with /admin.',
+                    companionMood: 'blocked'
+                });
             }
 
-            if (hasXOriginalUrl && isDeleteCarlos) {
-                return {
+            // 2. Request passed front-end proxy; inspect X-Original-URL header on backend
+            const headerMatch = input.match(/X-Original-URL\s*:\s*([^\r\n;]+)/i);
+            const headerRaw = headerMatch ? headerMatch[1].trim() : '';
+
+            if (headerRaw) {
+                const [headerPathOnly, headerQuery = ''] = headerRaw.split('?');
+                const reqQuery = reqUri.includes('?') ? reqUri.slice(reqUri.indexOf('?') + 1) : '';
+                const combinedQuery = [reqQuery, headerQuery].filter(Boolean).join('&');
+                const params = new URLSearchParams(combinedQuery);
+                const targetUser = (params.get('username') || '').toLowerCase();
+
+                if (/^\/admin\/delete\/?$/i.test(headerPathOnly) && targetUser === 'carlos') {
+                    return buildAuthResult({
+                        steps: [
+                            { label: '1. Front-End URI Check', value: `URI "${reqUri}" -> ALLOWED by proxy`, highlight: true },
+                            { label: '2. Header Inspection', value: `X-Original-URL: ${headerRaw}`, highlight: true },
+                            { label: '3. Back-End Rewrite', value: 'Framework router dispatches /admin/delete with username=carlos', status: 'bypassed' },
+                            { label: '4. Administrative Action', value: 'Carlos deleted successfully', isTarget: true }
+                        ],
+                        filterSummary: 'HEADER REWRITE BYPASS',
+                        joinedPath: input,
+                        isTarget: true,
+                        output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Admin Action Executed</h1>\n<p class="text-emerald-400">Target user carlos deleted successfully via X-Original-URL! Lab Solved!</p>',
+                        activeLines: [4, 6, 7],
+                        companionMood: 'solved'
+                    });
+                }
+
+                if (/^\/admin\/delete\/?$/i.test(headerPathOnly)) {
+                    return buildAuthResult({
+                        steps: [
+                            { label: '1. Front-End URI Check', value: `URI "${reqUri}" -> ALLOWED by proxy` },
+                            { label: '2. Header Inspection', value: `X-Original-URL: ${headerRaw}`, highlight: true },
+                            { label: '3. Missing Parameter', value: 'Expected username=carlos in query string', status: 'neutral' }
+                        ],
+                        filterSummary: 'MISSING TARGET USER',
+                        joinedPath: input,
+                        statusCode: '400 Bad Request',
+                        verdictLabel: 'WRONG TARGET',
+                        output: 'HTTP/1.1 400 Bad Request\nContent-Type: text/plain\n\nMissing or wrong target parameter. Include username=carlos.',
+                        activeLines: [4, 6, 7],
+                        companionMood: 'blocked',
+                        companionMessage: 'Your X-Original-URL hit /admin/delete, but you still need username=carlos! Try: /?username=carlos ; X-Original-URL: /admin/delete'
+                    });
+                }
+
+                if (/^\/admin\/?$/i.test(headerPathOnly)) {
+                    return buildAuthResult({
+                        steps: [
+                            { label: '1. Front-End URI Check', value: `URI "${reqUri}" -> ALLOWED by proxy`, highlight: true },
+                            { label: '2. Header Inspection', value: `X-Original-URL: ${headerRaw}`, highlight: true },
+                            { label: '3. Back-End Rewrite', value: 'Framework router dispatches /admin', status: 'bypassed' },
+                            { label: '4. Panel State', value: 'Admin Panel Unlocked' }
+                        ],
+                        filterSummary: 'ADMIN ACCESSED VIA HEADER',
+                        joinedPath: input,
+                        output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Admin Panel</h1>\n<a href="/admin/delete?username=carlos">Delete Carlos</a>',
+                        activeLines: [4, 6, 7],
+                        companionMood: 'briefing',
+                        companionMessage: 'Proxy bypassed! You loaded /admin via X-Original-URL. Now target /admin/delete with username=carlos!'
+                    });
+                }
+
+                return buildAuthResult({
                     steps: [
-                        { label: '1. Front-End URI Check', value: 'URI is "/" -> ALLOWED by proxy', highlight: true },
-                        { label: '2. Header Inspection', value: 'X-Original-URL: /admin/delete?username=carlos', highlight: true },
-                        { label: '3. Back-End Rewrite', value: 'Framework router dispatches /admin/delete', status: 'bypassed' },
-                        { label: '4. Administrative Action', value: 'Carlos deleted successfully', isTarget: true }
+                        { label: '1. Front-End URI Check', value: `URI "${reqUri}" -> ALLOWED by proxy` },
+                        { label: '2. Back-End Rewrite', value: `X-Original-URL: ${headerRaw}` },
+                        { label: '3. Status', value: '404 Not Found' }
                     ],
-                    filterSummary: 'HEADER REWRITE BYPASS',
-                    joinedPath: rawInput,
-                    canonicalPath: '/etc/passwd',
-                    isTarget: true,
-                    output: 'HTTP/1.1 200 OK\n\n<h1>Admin Action Executed</h1>\n<p>Target user carlos deleted successfully. Lab Solved!</p>',
-                    activeLines: [4, 5, 6],
-                    blocked: false
-                };
+                    filterSummary: 'NOT FOUND',
+                    joinedPath: input,
+                    statusCode: '404 Not Found',
+                    verdictLabel: '404 NOT FOUND',
+                    output: `HTTP/1.1 404 Not Found\nContent-Type: text/plain\n\nRoute not found: ${headerRaw}`,
+                    activeLines: [6, 7],
+                    companionMood: 'blocked',
+                    companionMessage: 'That X-Original-URL path returned 404 Not Found. Point X-Original-URL to /admin/delete (with username=carlos)!'
+                });
             }
 
-            if (hasXOriginalUrl) {
-                return {
-                    steps: [
-                        { label: '1. Front-End URI Check', value: 'URI is "/" -> ALLOWED by proxy', highlight: true },
-                        { label: '2. Header Inspection', value: 'X-Original-URL: /admin', highlight: true },
-                        { label: '3. Back-End Rewrite', value: 'Framework router dispatches /admin', status: 'bypassed' },
-                        { label: '4. Panel State', value: 'Admin Panel Unlocked' }
-                    ],
-                    filterSummary: 'ADMIN ACCESSED VIA HEADER',
-                    joinedPath: rawInput,
-                    canonicalPath: null,
-                    output: 'HTTP/1.1 200 OK\n\n<h1>Admin Panel</h1>\n<a href="/admin/delete?username=carlos">Delete Carlos</a>',
-                    activeLines: [4, 5, 6],
-                    blocked: false
-                };
-            }
-
-            return {
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Request URI', value: 'GET /' },
-                    { label: '2. Proxy Gate', value: 'Pass-through allowed' },
+                    { label: '1. Request URI', value: reqUri },
+                    { label: '2. Proxy Gate', value: 'Pass-through allowed (does not start with /admin)' },
                     { label: '3. Standard Route', value: 'Public Storefront' }
                 ],
                 filterSummary: 'NORMAL REQUEST',
-                joinedPath: '/',
-                canonicalPath: null,
-                output: 'HTTP/1.1 200 OK\n\n<h1>Welcome to CyberShop</h1>',
-                activeLines: [1, 4],
-                blocked: false
-            };
+                joinedPath: reqUri,
+                output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Welcome to CyberShop</h1>',
+                activeLines: [1, 6],
+                companionMood: 'briefing'
+            });
         },
         quizPool: [
             {
-                question: 'Why do front-end access control filters fail when the back-end supports headers like X-Original-URL or X-Rewrite-URL?',
+                question: 'Why did sending GET /?username=carlos with X-Original-URL: /admin/delete bypass the front-end proxy block?',
                 options: [
-                    'Because the front-end only validates the path in the HTTP request line (e.g. "/"), but the back-end dispatches the path in the header',
-                    'Because X-Original-URL automatically encrypts HTTP packets with AES',
-                    'Because reverse proxies cannot read HTTP headers'
+                    'Because the proxy checked only the request-line URI ("/") while the backend routed using the client-supplied X-Original-URL header',
+                    'Because X-Original-URL encrypts the HTTP request so the proxy cannot see it',
+                    'Because proxies automatically allow any request that contains a query parameter'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Discrepancies between how the front-end reverse proxy parses requests versus how the backend framework routes them creates an access control bypass.'
+                explanation: 'Correct! The front-end proxy and backend router disagreed on which URL represented the real destination.'
             },
             {
-                question: 'What is the architectural remedy for X-Original-URL routing discrepancies between reverse proxies and application servers?',
+                question: 'Why did sending GET /admin with X-Original-URL: /admin/delete?username=carlos still fail with 403 Forbidden?',
                 options: [
-                    'Ensure the front-end strips or blocks untrusted client override headers (X-Original-URL, X-Rewrite-URL) before forwarding to back-ends, and enforce auth inside the app itself',
-                    'Disable HTTP headers completely',
-                    'Change all URLs to random numbers'
+                    'Because the front-end proxy inspects the request-line URI (/admin) first and blocks it before the request reaches the backend',
+                    'Because X-Original-URL cannot carry query parameters',
+                    'Because /admin requires POST instead of GET'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Proxies must sanitize or strip client-supplied override headers, and applications should enforce role authorization internally.'
+                explanation: 'Correct! Any request-line path starting with /admin is immediately rejected by the front-end proxy.'
             },
             {
-                question: 'Which of the following headers is another commonly abused URL override header in Java/PHP frameworks?',
+                question: 'In the lobby guard analogy, what does the outer envelope address represent vs. the inner slip?',
                 options: [
-                    'X-Rewrite-URL or X-Forwarded-Prefix',
-                    'Content-Length',
-                    'User-Agent'
+                    'The envelope address is the request-line URI ("/") checked by the proxy; the inner slip is the X-Original-URL header read by the backend',
+                    'The envelope is the database and the inner slip is the HTML page',
+                    'Both represent the user\'s password'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Both X-Original-URL and X-Rewrite-URL are legacy framework headers frequently abused to bypass proxy URL path filters.'
+                explanation: 'Correct! The lobby guard only checked the harmless outer address ("/") and passed along the hidden internal routing slip.'
             },
             {
-                question: 'Why is enforcing access control solely at the reverse proxy or API gateway layer risky?',
+                question: 'How should developers fix X-Original-URL routing discrepancies?',
                 options: [
-                    'Because proxy-layer rules often rely on URL regexes that can be bypassed by path normalization, encoding tricks, or routing headers',
-                    'Because reverse proxies only work on Linux servers',
-                    'Because gateways cannot process SSL certificates'
+                    'Strip or ignore untrusted client X-Original-URL headers at the proxy and enforce session role authorization inside the backend app itself',
+                    'Rename X-Original-URL to X-Secret-Path',
+                    'Block all GET requests to "/" at the proxy'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Gateway filters lack full application context. Defense-in-depth requires that the application itself enforces authorization on business objects.'
+                explanation: 'Correct! Untrusted override headers must be stripped/disabled, and the backend must enforce role checks itself.'
             },
             {
-                question: 'What HTTP status code is returned by a front-end WAF when it blocks an unauthorized URL path?',
+                question: 'Why is enforcing access control solely at a front-end reverse proxy risky?',
                 options: [
-                    '403 Forbidden',
-                    '200 OK',
-                    '304 Not Modified'
+                    'Because proxy rules only inspect surface URL strings and can be bypassed if the backend resolves routes differently',
+                    'Because reverse proxies cannot return 403 Forbidden',
+                    'Because proxies delete all session cookies'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! HTTP 403 Forbidden indicates the server understood the request but refuses to authorize access.'
+                explanation: 'Correct! Security checks should live inside the application handler alongside the business logic, not solely in an external URL rule.'
             }
         ]
     },
@@ -774,137 +1062,223 @@ export const labs = [
         level: 'PRACTITIONER',
         title: 'Method-based access control can be circumvented',
         wsaUrl: 'https://portswigger.net/web-security/access-control/lab-method-based-access-control-can-be-circumvented',
-        httpMethod: 'POST',
-        endpointPrefix: '/admin-roles',
+        httpMethod: 'HTTP',
+        endpointPrefix: '',
         filterBadge: 'METHOD BYPASS',
+        telemetryMode: 'header-method-gate',
         backendFile: 'role_manager.java',
+        roadmapBadge: 'HTTP VERB CHECK',
+        roadmapSummary: 'Test what happens when an access rule locks down one HTTP request method but forgets about other verbs.',
+        storyChapter: 'Act 1 · Chapter 6: Changing the Knock on the Door',
+        storyTitle: 'Method-Specific Filter Bypass (POST → GET)',
+        objective: 'Bypass the POST-only security rule on /admin-roles by switching the HTTP method from POST to GET (GET /admin-roles?username=wiener&action=upgrade) to promote wiener to Admin.',
+        storyBridge: 'To close Act 1, the devs ripped out the proxy rule and wrote a Java security filter directly on POST /admin-roles. Problem is, they only locked the "POST" verb—while their servlet quietly handles BOTH POST and GET in the same method!',
+        defenderReaction: 'Dev Log: "We locked down HttpMethod.POST on /admin-roles to ROLE_ADMIN! Normal form submissions use POST, so regular users are blocked with 401!"',
+        companionDialogue: {
+            briefing: 'POST /admin-roles gets blocked with 401 Unauthorized. Notice you can test POSTX to confirm an unlisted verb skips the filter—and then switch cleanly to GET /admin-roles?username=wiener&action=upgrade to promote Wiener!',
+            solved: 'Act 1 Complete! The security filter only guarded POST, so switching to GET slipped right past and promoted Wiener via doGet(). Clear the 2 quiz questions to start Act 2!',
+            blocked: '401 Unauthorized! The security filter blocks POST requests unless you have ROLE_ADMIN. Try changing the method to GET (e.g. GET /admin-roles?username=wiener&action=upgrade)!'
+        },
+        vulnerabilitySummary: 'The security filter enforces ADMIN privileges only on HttpMethod.POST for /admin-roles, while unmatched methods fall through to permitAll(). Meanwhile, the backend servlet implements both doPost() and doGet() (forwarding both to handleRoleChange), letting GET /admin-roles?username=wiener&action=upgrade bypass authorization.',
+        labAnalogy: 'A guard instructed: "Only check IDs if someone knocks with the front knocker (POST)." Someone uses the side bell (GET) and the butler opens the same door anyway.',
         bullets: [
-            'The administrative feature to upgrade user roles is located at <code>/admin-roles</code>.',
-            'The security filter strictly enforces role checks on <code>POST</code> requests, but forgets to inspect other HTTP verbs (e.g., <code>GET</code>).',
-            'Submitting a <code>GET /admin-roles?username=wiener&action=upgrade</code> bypasses the method check while the underlying servlet still processes the action.'
+            'The role-upgrade endpoint <code>/admin-roles</code> is guarded by a rule matching only <code>HttpMethod.POST</code>.',
+            'Unmatched HTTP methods fall through to <code>.anyRequest().permitAll()</code>, while the servlet routes both <code>doPost()</code> and <code>doGet()</code> to the same handler.',
+            'Testing an unusual method like <code>POSTX</code> bypasses the filter (missing parameter error), proving the gap, and switching to <code>GET /admin-roles?username=wiener&amp;action=upgrade</code> elevates Wiener to Admin.'
         ],
-        hint: 'Change the HTTP request method from POST to GET (or use method overriding) with parameters username=wiener&action=upgrade.',
+        hint: 'Change POST /admin-roles to GET /admin-roles?username=wiener&action=upgrade.',
         probes: [
-            { label: 'POST /admin-roles [wiener/upgrade] (Blocked)', value: 'POST /admin-roles?username=wiener&action=upgrade' },
+            { label: 'POST /admin-roles?username=wiener&action=upgrade (401)', value: 'POST /admin-roles?username=wiener&action=upgrade' },
+            { label: 'POSTX /admin-roles (Probe)', value: 'POSTX /admin-roles' },
             { label: '⚡ GET /admin-roles?username=wiener&action=upgrade', value: 'GET /admin-roles?username=wiener&action=upgrade', isExploit: true }
         ],
         codeLines: [
-            { num: 1, code: '// Security Filter Configuration (Spring Security / Java Servlet):', active: true },
+            { num: 1, code: '// Security Filter Configuration:', active: true },
             { num: 2, code: 'http.authorizeRequests()', active: true },
             { num: 3, code: '    .antMatchers(HttpMethod.POST, "/admin-roles").hasRole("ADMIN")', active: true },
-            { num: 4, code: '    // Flaw: Only restricts POST! GET requests fall through to permitAll()', active: false, comment: true },
+            { num: 4, code: '    // FLAW: Only guards POST! GET and other verbs fall through to permitAll()', active: false, comment: true },
             { num: 5, code: '    .anyRequest().permitAll();', active: true },
             { num: 6, code: '', active: false },
-            { num: 7, code: 'protected void doGetOrPost(HttpServletRequest req) { promoteUser(req); }', active: true }
+            { num: 7, code: '// Servlet handles BOTH doPost and doGet identically!', active: false, comment: true },
+            { num: 8, code: 'protected void doGet(HttpServletRequest req, HttpServletResponse res) { handleRoleChange(req); }', active: true },
+            { num: 9, code: 'protected void doPost(HttpServletRequest req, HttpServletResponse res) { handleRoleChange(req); }', active: true }
         ],
         simulate: (rawInput) => {
-            const isPost = /^POST\b/i.test(rawInput);
-            const isGetUpgrade = /^GET\b.*username=wiener.*action=upgrade/i.test(rawInput);
+            const input = String(rawInput || '').trim();
+            const methodMatch = input.match(/^([A-Za-z]+)\s+(.+)$/);
+            const method = methodMatch ? methodMatch[1].toUpperCase() : 'POST';
+            const uri = methodMatch ? methodMatch[2].trim() : input;
 
-            if (isPost) {
-                return {
+            if (method === 'POST') {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Request Method', value: 'POST', highlight: true },
                         { label: '2. AntMatcher Filter', value: 'antMatchers(HttpMethod.POST, "/admin-roles")', status: 'blocked' },
-                        { label: '3. Role Verification', value: 'Failed: User session lacks ADMIN role' },
+                        { label: '3. Role Verification', value: 'Failed: User session lacks ROLE_ADMIN' },
                         { label: '4. Decision', value: '401 Unauthorized' }
                     ],
                     filterSummary: 'POST BLOCKED BY SECURITY FILTER',
-                    joinedPath: rawInput,
-                    canonicalPath: null,
-                    output: 'HTTP/1.1 401 Unauthorized\nContent-Type: text/plain\n\nUnauthorized: Only users with role ADMIN can perform POST /admin-roles.',
+                    joinedPath: input || 'POST /admin-roles',
+                    output: 'HTTP/1.1 401 Unauthorized\nContent-Type: text/plain\n\nUnauthorized: Only users with ROLE_ADMIN can perform POST /admin-roles.',
                     activeLines: [1, 2, 3],
                     blocked: true,
                     statusCode: '401 Unauthorized',
-                    blockReason: 'Spring Security rule requires ADMIN role for POST /admin-roles.'
-                };
+                    blockReason: 'Security rule requires ROLE_ADMIN for POST /admin-roles.',
+                    companionMood: 'blocked'
+                });
             }
 
-            if (isGetUpgrade) {
-                return {
+            if (method === 'POSTX') {
+                return buildAuthResult({
+                    steps: [
+                        { label: '1. Request Method', value: 'POSTX (Diagnostic Verb)', highlight: true },
+                        { label: '2. AntMatcher Filter', value: 'Skipped! Rule only matched HttpMethod.POST', status: 'bypassed' },
+                        { label: '3. Fallback Rule', value: '.anyRequest().permitAll() forwarded to servlet', highlight: true },
+                        { label: '4. Servlet Response', value: '400 Bad Request: Missing parameter "username"' }
+                    ],
+                    filterSummary: 'FILTER SKIPPED (PROBE)',
+                    joinedPath: input,
+                    statusCode: '400 Bad Request',
+                    verdictLabel: 'FILTER SKIPPED (PROBE)',
+                    output: 'HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\n  "error": "Missing parameter \'username\'"\n}',
+                    activeLines: [1, 2, 5],
+                    companionMood: 'briefing',
+                    companionMessage: 'Diagnostic hit! POSTX bypassed the POST-only auth filter and reached the servlet error ("Missing parameter"). Now switch the verb cleanly to GET /admin-roles?username=wiener&action=upgrade!'
+                });
+            }
+
+            const hasAdminRolesPath = /^\/?admin-roles(?:\?|$)/i.test(uri);
+            if (!hasAdminRolesPath) {
+                return buildAuthResult({
+                    steps: [
+                        { label: '1. Request', value: input },
+                        { label: '2. Router Lookup', value: 'Unknown path' },
+                        { label: '3. Status', value: '404 Not Found' }
+                    ],
+                    filterSummary: 'NOT FOUND',
+                    joinedPath: input,
+                    statusCode: '404 Not Found',
+                    verdictLabel: '404 NOT FOUND',
+                    output: `HTTP/1.1 404 Not Found\nContent-Type: text/plain\n\nCannot ${method} ${uri}`,
+                    activeLines: [1],
+                    companionMood: 'blocked',
+                    companionMessage: '404 Not Found! Target /admin-roles using GET /admin-roles?username=wiener&action=upgrade.'
+                });
+            }
+
+            const q = uri.includes('?') ? uri.slice(uri.indexOf('?') + 1) : '';
+            const params = new URLSearchParams(q);
+            const username = (params.get('username') || '').toLowerCase();
+            const action = (params.get('action') || '').toLowerCase();
+
+            if (method === 'GET' && username === 'wiener' && action === 'upgrade') {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Request Method', value: 'GET', highlight: true },
-                        { label: '2. AntMatcher Filter', value: 'Bypassed! Rule only targets POST requests', status: 'bypassed' },
-                        { label: '3. Fallback Route', value: '.anyRequest().permitAll() passed request to servlet', highlight: true },
+                        { label: '2. AntMatcher Filter', value: 'Bypassed! Rule only guards HttpMethod.POST', status: 'bypassed' },
+                        { label: '3. Fallback Route', value: '.anyRequest().permitAll() passed request to doGet()', highlight: true },
                         { label: '4. Action Execution', value: 'Wiener promoted to Administrator! Lab Solved.', isTarget: true }
                     ],
                     filterSummary: 'METHOD BYPASS (GET UPGRADE)',
-                    joinedPath: rawInput,
-                    canonicalPath: '/etc/passwd',
+                    joinedPath: input,
                     isTarget: true,
-                    output: 'HTTP/1.1 200 OK\n\n<h1>Role Updated</h1>\n<p>User wiener has been granted ADMINISTRATOR privileges. Lab Solved!</p>',
-                    activeLines: [1, 2, 5, 7],
-                    blocked: false
-                };
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Role Updated</h1>\n<p class="text-emerald-400">User wiener has been promoted to ADMINISTRATOR via doGet()! Lab Solved!</p>',
+                    activeLines: [1, 2, 5, 8],
+                    companionMood: 'solved'
+                });
             }
 
-            return {
+            if (method !== 'GET') {
+                return buildAuthResult({
+                    steps: [
+                        { label: '1. Request Method', value: method, highlight: true },
+                        { label: '2. AntMatcher Filter', value: 'Skipped! Rule only guards POST', status: 'bypassed' },
+                        { label: '3. Guidance', value: 'Switch verb to GET /admin-roles?username=wiener&action=upgrade' }
+                    ],
+                    filterSummary: 'FILTER SKIPPED (PROBE)',
+                    joinedPath: input,
+                    statusCode: '400 Bad Request',
+                    verdictLabel: 'FILTER SKIPPED (PROBE)',
+                    output: `HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\n  "error": "Method ${method} bypassed auth filter, but servlet expects GET with username=wiener&action=upgrade"\n}`,
+                    activeLines: [1, 2, 5],
+                    companionMood: 'briefing',
+                    companionMessage: `Method ${method} skipped the POST-only filter! Now switch to GET /admin-roles?username=wiener&action=upgrade to promote Wiener.`
+                });
+            }
+
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Request Method', value: 'GET /admin-roles' },
-                    { label: '2. Filter Gate', value: 'PermitAll (No action query parameters supplied)' }
+                    { label: '1. Request Method', value: 'GET /admin-roles', highlight: true },
+                    { label: '2. AntMatcher Filter', value: 'Bypassed (permitAll)', status: 'bypassed' },
+                    { label: '3. Servlet Validation', value: 'Missing username=wiener&action=upgrade', status: 'neutral' }
                 ],
-                filterSummary: 'NO UPGRADE PARAMS',
-                joinedPath: rawInput,
-                canonicalPath: null,
-                output: 'HTTP/1.1 200 OK\n\n<h1>Role Management</h1>\n<p>Provide username and action parameters.</p>',
-                activeLines: [1, 5, 7],
-                blocked: false
-            };
+                filterSummary: 'MISSING PARAMS',
+                joinedPath: input,
+                statusCode: '400 Bad Request',
+                verdictLabel: 'MISSING PARAMS',
+                output: 'HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\n  "error": "Missing parameter \'username\' or \'action=upgrade\'"\n}',
+                activeLines: [1, 2, 5, 8],
+                companionMood: 'blocked',
+                companionMessage: 'GET bypassed the filter! Add ?username=wiener&action=upgrade to promote Wiener.'
+            });
         },
         quizPool: [
             {
-                question: 'Why did changing the HTTP verb from POST to GET bypass the security control?',
+                question: 'Why did changing POST to GET on /admin-roles bypass the security check?',
                 options: [
-                    'Because the security rule explicitly checked HttpMethod.POST, leaving other verbs to fall through to a default permitAll() policy',
-                    'Because GET requests cannot carry query parameters',
-                    'Because browsers automatically authenticate GET requests'
+                    'The filter matched HttpMethod.POST only, letting GET fall through to permitAll() while doGet() ran the same role logic',
+                    'GET requests automatically grant ROLE_ADMIN in Java',
+                    'Query parameters cannot be checked by security filters'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! When authorization rules bind tightly to specific HTTP methods, alternative verbs that the backend handler still accepts will bypass the restriction.'
+                explanation: 'Correct! Binding an authorization rule solely to HttpMethod.POST left GET unprotected and handled identically by doGet().'
             },
             {
-                question: 'How should authorization rules be declared in frameworks like Spring Security to prevent verb tampering?',
+                question: 'How should URL authorization rules be written so HTTP verb switching cannot bypass them?',
                 options: [
-                    'Omit the HTTP method specification to protect the URL pattern across ALL verbs (e.g. antMatchers("/admin-roles").hasRole("ADMIN"))',
-                    'Only use POST for all web pages',
-                    'Block all GET requests site-wide'
+                    'Omit the specific HTTP method so the rule protects /admin-roles across ALL methods, and deny unmatched requests by default',
+                    'Only protect POST and allow everything else with permitAll()',
+                    'Require the URL to end with ?method=post'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Unless specifically intended otherwise, URL path authorization should guard all HTTP verbs by default.'
+                explanation: 'Correct! Protecting the route across all HTTP methods and denying by default prevents verb-switching bypasses.'
             },
             {
-                question: 'What is "HTTP Method Tampering"?',
+                question: 'What did probing with an unrecognized method like POSTX reveal in this lab?',
                 options: [
-                    'Submitting requests using different HTTP methods (GET, POST, PUT, DELETE, HEAD) or headers (X-HTTP-Method-Override) to evade method-specific filters',
-                    'Modifying network cables with a soldering iron',
-                    'Changing the browser font'
+                    'That requests other than POST skip the authorization filter and reach the backend handler',
+                    'That the server only runs Python',
+                    'That POSTX upgrades users automatically'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Method tampering tests whether switching verbs or using method override headers circumvents security filters.'
+                explanation: 'Correct! Getting a servlet-level "Missing parameter" error instead of 401 proved non-POST methods bypassed the auth filter.'
             },
             {
-                question: 'What is the danger of a backend servlet handling both GET and POST requests in the same doGetOrPost() method?',
+                question: 'Why is .anyRequest().permitAll() dangerous as a fallback rule?',
                 options: [
-                    'State-changing actions become executable via GET requests, exposing the site to CSRF and method-based access control bypasses',
-                    'It slows down server CPU speeds',
-                    'It prevents users from bookmarking pages'
+                    'Any route or HTTP method forgotten by earlier rules becomes open without an admin check',
+                    'It blocks legitimate administrators from logging in',
+                    'It deletes database tables on startup'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! State-changing actions should strictly require POST/PUT/DELETE with anti-CSRF tokens, never idempotent GET requests.'
+                explanation: 'Correct! A fail-open permitAll() fallback lets any unlisted method or path bypass security.'
             },
             {
-                question: 'What header is sometimes used by REST clients to simulate PUT or DELETE over POST?',
+                question: 'Why is handling state-changing actions inside doGet() (alongside doPost()) dangerous?',
                 options: [
-                    'X-HTTP-Method-Override',
-                    'X-Original-URL',
-                    'Authorization'
+                    'It allows state changes over GET, exposing the endpoint to method-based access bypasses',
+                    'It prevents browsers from rendering HTML',
+                    'It slows down Java compilation'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! X-HTTP-Method-Override instructs supporting frameworks to treat a POST request as the method named in the header.'
+                explanation: 'Correct! State-changing admin actions must never execute inside doGet().'
             }
         ]
     },
 
+    // =========================================================================
+    // ACT 2 · Chapters 7–11: Breaching Peer Data & IDORs
+    // =========================================================================
     {
         id: 'lab-7',
         number: '07',
@@ -914,127 +1288,143 @@ export const labs = [
         httpMethod: 'GET',
         endpointPrefix: '/my-account?id=',
         filterBadge: 'HORIZONTAL IDOR',
+        telemetryMode: 'horizontal-ownership',
         backendFile: 'account_view.py',
+        roadmapBadge: 'PEER ACCOUNT IDOR',
+        roadmapSummary: 'Cross sideways into another regular user\'s private profile when the server forgets to check ownership.',
+        storyChapter: 'Act 2 · Chapter 7: Room 204 Opens Room 205',
+        storyTitle: 'Horizontal IDOR via Predictable Username',
+        objective: 'Change the "id" query parameter from wiener to carlos (/my-account?id=carlos) to steal Carlos\'s private API key.',
+        storyBridge: 'Welcome to Act 2! After locking down the Admin Panel, the devs relaxed—forgetting that regular users shouldn\'t see EACH OTHER\'S private pages either. On /my-account, the URL asks ?id=wiener to load your API key.',
+        defenderReaction: 'Dev Log: "Regular users can\'t reach /admin anymore! And /my-account just shows their own profile when they click My Account."',
+        companionDialogue: {
+            briefing: 'You\'re logged in as wiener, and your link says ?id=wiener. What happens if you type "carlos" into that id box instead?',
+            solved: 'Horizontal IDOR! Same privilege level, different person\'s private API key. Answer the 2 quiz questions!',
+            blocked: 'User not found—or you\'re only viewing your own profile (wiener). Try changing id=wiener to id=carlos!'
+        },
+        vulnerabilitySummary: 'The /my-account endpoint fetches whichever username appears in ?id= without verifying that it matches the logged-in user\'s session. Changing ?id=wiener to ?id=carlos leaks Carlos\'s private API key.',
+        labAnalogy: 'Asking a hotel clerk for "the mail for Room 205" while holding Room 204\'s keycard—and the clerk hands it over without checking your name.',
         bullets: [
-            'The user profile page displays account details and an API key: <code>/my-account?id=wiener</code>.',
-            'The backend reads the <code>id</code> query parameter directly from the URL to load the user profile, completely ignoring the logged-in session identity.',
-            'Changing <code>id=wiener</code> to <code>id=carlos</code> discloses Carlos\'s private profile and his API key (Horizontal IDOR).'
+            'The profile page loads account details and an API key (a private password-like code used by apps) using <code>/my-account?id=wiener</code>.',
+            'The backend reads <code>request.args.get("id")</code> directly instead of checking who owns the logged-in session.',
+            'Swapping <code>id=wiener</code> to <code>id=carlos</code> triggers a Horizontal IDOR, exposing Carlos\'s API key.'
         ],
-        hint: 'Navigate to your account page (/my-account?id=wiener). Change the id parameter in the URL to carlos to reveal Carlos\'s API key.',
+        hint: 'Change the id parameter from wiener to carlos to inspect Carlos\'s account page and API key.',
         probes: [
-            { label: 'id=wiener (Self)', value: 'wiener' },
-            { label: '⚡ id=carlos (Target)', value: 'carlos', isExploit: true }
+            { label: 'id=wiener (Own Profile)', value: 'wiener' },
+            { label: '⚡ id=carlos (Peer Target)', value: 'carlos', isExploit: true }
         ],
         codeLines: [
             { num: 1, code: '@app.route("/my-account")', active: true },
             { num: 2, code: 'def user_account():', active: true },
-            { num: 3, code: '    # Flaw: Reads user ID from GET param instead of session["user_id"]!', active: false, comment: true },
-            { num: 4, code: '    target_username = request.args.get("id")', active: true },
-            { num: 5, code: '    user_profile = db.get_user(target_username)', active: true },
-            { num: 6, code: '    return render_template("account.html", profile=user_profile)', active: true }
+            { num: 3, code: '    # FLAW: Reads ?id= from URL instead of session["username"] (no ownership check!)', active: false, comment: true },
+            { num: 4, code: '    target_user = request.args.get("id")', active: true },
+            { num: 5, code: '    profile = db.get_user(target_user)', active: true },
+            { num: 6, code: '    return render_template("account.html", profile=profile)', active: true }
         ],
         simulate: (rawInput) => {
-            const isCarlos = /carlos/i.test(rawInput);
-            const isWiener = /wiener/i.test(rawInput);
+            const input = String(rawInput || '').trim();
+            const isCarlos = /^(?:.*id=)?carlos(?:&|$)/i.test(input);
+            const isWiener = /^(?:.*id=)?wiener(?:&|$)/i.test(input);
 
             if (isCarlos) {
-                return {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Injected Param', value: 'id=carlos', highlight: true },
-                        { label: '2. Ownership Check', value: 'NONE: session["user"] (wiener) != id (carlos) ignored!', status: 'bypassed' },
+                        { label: '2. Ownership Check', value: 'NONE: session["username"] (wiener) !== id (carlos) ignored!', status: 'bypassed' },
                         { label: '3. DB Lookup', value: 'db.get_user("carlos") fetched', highlight: true },
                         { label: '4. Exfiltrated API Key', value: 'f4b9319e-a892-4112-9c32-8419dbf29104', isTarget: true }
                     ],
                     filterSummary: 'IDOR: CARLOS API KEY EXFILTRATED',
-                    joinedPath: '/my-account?id=' + rawInput,
-                    canonicalPath: '/etc/passwd',
+                    joinedPath: '/my-account?id=' + input,
                     isTarget: true,
                     output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<div class="account-card">\n  <h2>User Profile: carlos</h2>\n  <p>Email: carlos@normal-user.net</p>\n  <p><strong>Your API Key:</strong> <code class="text-emerald-400 font-bold">f4b9319e-a892-4112-9c32-8419dbf29104</code></p>\n</div>',
                     activeLines: [1, 2, 4, 5, 6],
-                    blocked: false
-                };
+                    companionMood: 'solved'
+                });
             }
 
             if (isWiener) {
-                return {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Injected Param', value: 'id=wiener' },
-                        { label: '2. Ownership Check', value: 'Session matches parameter' },
+                        { label: '2. Ownership Check', value: 'Skipped (happened to request own username)' },
                         { label: '3. DB Lookup', value: 'db.get_user("wiener")' },
                         { label: '4. View Rendered', value: 'Wiener Profile' }
                     ],
-                    filterSummary: 'AUTHORIZED OWN PROFILE',
-                    joinedPath: '/my-account?id=' + rawInput,
-                    canonicalPath: null,
-                    output: 'HTTP/1.1 200 OK\n\n<div class="account-card">\n  <h2>User Profile: wiener</h2>\n  <p>Email: wiener@normal-user.net</p>\n  <p>Your API Key: <code>a1b2c3d4-wiener-key-5678</code></p>\n</div>',
+                    filterSummary: 'OWN PROFILE',
+                    joinedPath: '/my-account?id=' + input,
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<div class="account-card">\n  <h2>User Profile: wiener</h2>\n  <p>Email: wiener@normal-user.net</p>\n  <p>Your API Key: <code>a1b2c3d4-wiener-key-5678</code></p>\n</div>',
                     activeLines: [1, 2, 4, 5, 6],
-                    blocked: false
-                };
+                    companionMood: 'briefing'
+                });
             }
 
-            return {
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Injected Param', value: rawInput },
-                    { label: '2. DB Lookup', value: 'User does not exist' }
+                    { label: '1. Injected Param', value: input || '(empty)' },
+                    { label: '2. DB Lookup', value: 'User does not exist' },
+                    { label: '3. Status', value: '404 Not Found' }
                 ],
                 filterSummary: 'USER NOT FOUND',
-                joinedPath: '/my-account?id=' + rawInput,
-                canonicalPath: null,
-                output: 'HTTP/1.1 404 Not Found\n\nUser not found: ' + rawInput,
+                joinedPath: '/my-account?id=' + input,
+                statusCode: '404 Not Found',
+                verdictLabel: '404 NOT FOUND',
+                output: `HTTP/1.1 404 Not Found\nContent-Type: text/plain\n\nUser not found: ${input || '(empty)'}`,
                 activeLines: [1, 2, 4, 5],
-                blocked: false
-            };
+                companionMood: 'blocked'
+            });
         },
         quizPool: [
             {
-                question: 'What is Insecure Direct Object Reference (IDOR)?',
+                question: 'What is Horizontal Privilege Escalation (IDOR)?',
                 options: [
-                    'A flaw where an application exposes references to database objects (like record IDs) and relies on user input to access them without validating authorization',
-                    'A compiler warning about unused variables',
-                    'A hardware error on magnetic disk drives'
+                    'A regular user accessing private resources belonging to another user at the same privilege level',
+                    'An ordinary user becoming a system administrator',
+                    'A browser caching CSS files'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! IDOR occurs when an application accepts direct identifiers (like id=104) without verifying that the requesting user owns that object.'
+                explanation: 'Correct! Horizontal Privilege Escalation (IDOR) lets a user access a peer\'s private data at the same privilege tier.'
             },
             {
-                question: 'What type of access control breach occurs when user A reads user B\'s profile by changing an ID parameter?',
+                question: 'Why was /my-account?id=carlos vulnerable?',
                 options: [
-                    'Horizontal Privilege Escalation (or Lateral Escalation)',
-                    'Vertical Privilege Escalation',
-                    'Cross-Site Scripting'
+                    'The server used the URL id parameter without checking if it matched the logged-in session user',
+                    'The API key was too short',
+                    'GET requests cannot carry usernames'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Accessing resources belonging to a peer at the same privilege tier is Horizontal Privilege Escalation.'
+                explanation: 'Correct! Trusting ?id= from the URL without comparing it to session["username"] allowed anyone to read Carlos\'s account.'
             },
             {
-                question: 'How should the backend securely retrieve a user\'s profile page without exposing an IDOR parameter?',
+                question: 'What is the cleanest way to prevent IDOR on a personal /my-account page?',
                 options: [
-                    'Do not accept an "id" parameter from the request; fetch the user profile using the authenticated user ID stored securely in the server-side session',
-                    'Base64-encode the username parameter',
-                    'Hide the address bar using JavaScript'
+                    'Ignore any ?id= parameter and load the profile solely from session["username"]',
+                    'Hide the ?id= parameter in a hidden input',
+                    'Return the API key in bold text'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! The server already knows who is making the request from their authenticated session. Trusting client parameters is unnecessary and dangerous.'
+                explanation: 'Correct! The server already knows who is logged in from the session, so no ?id= parameter is needed.'
             },
             {
-                question: 'If accessing an object by ID is required (e.g. /invoices?id=502), what check must the server perform?',
+                question: 'When an endpoint must accept an object ID (like an invoice), what check is required?',
                 options: [
-                    'Verify that invoice.owner_id === session.current_user_id (or that user has explicit shared access) before returning data',
-                    'Check that the invoice ID is an even number',
-                    'Verify that the user is running Firefox'
+                    'Verify that object.owner === session.user before returning it',
+                    'Verify that the ID is a positive number',
+                    'Verify that the browser sent a User-Agent header'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Object-level access control requires verifying ownership or authorization permissions for every requested object.'
+                explanation: 'Correct! Object-level authorization requires verifying ownership against the logged-in session.'
             },
             {
-                question: 'Why are predictable sequential IDs (1, 2, 3...) particularly dangerous in IDOR vulnerabilities?',
+                question: 'Why do predictable identifiers like usernames or 1, 2, 3 make IDORs easy to exploit?',
                 options: [
-                    'Attackers can easily enumerate and scrape every user or document record in the system using automated scripts',
-                    'Sequential IDs crash relational databases',
-                    'Sequential IDs violate HTTP/1.1 specifications'
+                    'Attackers can trivially guess or loop through other users\' identifiers',
+                    'Predictable identifiers cause SQL syntax errors',
+                    'Predictable identifiers automatically disable HTTPS'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Sequential identifiers make it trivial for attackers to iterate and exfiltrate all tenant records across the entire database.'
+                explanation: 'Correct! Predictable IDs make it effortless to target or enumerate other accounts.'
             }
         ]
     },
@@ -1048,34 +1438,50 @@ export const labs = [
         httpMethod: 'GET',
         endpointPrefix: '/my-account?id=',
         filterBadge: 'GUID DISCOVERY',
+        telemetryMode: 'horizontal-ownership',
         backendFile: 'blog_service.py',
+        roadmapBadge: 'UNGUESSABLE IDS',
+        roadmapSummary: 'See why replacing simple usernames with long random IDs still fails if those IDs leak elsewhere.',
+        storyChapter: 'Act 2 · Chapter 8: The Long Random Locker Number',
+        storyTitle: 'Random GUIDs Leaked in Public Blog Posts',
+        objective: 'Find Carlos\'s hidden user GUID inside the public /blogs page, then load /my-account?id=8f29e194-a312-4211-9a73-98214bb31f90 to extract his API key.',
+        storyBridge: 'Busted in Lab 07! The devs replaced "id=carlos" with long, unguessable 36-character GUIDs. Great—except the public blog page prints every author\'s GUID right inside their profile link!',
+        defenderReaction: 'Dev Log: "Nobody can guess a 128-bit GUID like 8f29e194-...! Now /my-account?id= is impossible to exploit!"',
+        companionDialogue: {
+            briefing: 'You can\'t guess Carlos\'s GUID by hand—but check /blogs?author=carlos first! Apps often leak user IDs in public posts or author links.',
+            solved: 'Randomness isn\'t access control! Even a 128-bit GUID fails if it\'s leaked publicly and never checked against your session. Answer the 2 quiz questions!',
+            blocked: 'No account matches that ID! Check /blogs?author=carlos first to copy Carlos\'s real GUID.'
+        },
+        vulnerabilitySummary: 'Account lookups now use random GUIDs instead of usernames, but /my-account?id={guid} still lacks an ownership check. Meanwhile, public blog posts expose Carlos\'s author GUID in the HTML link.',
+        labAnalogy: 'Switching locker numbers from "5" to "84920173"—then writing "Carlos\'s Locker: 84920173" on the lobby bulletin board.',
         bullets: [
-            'User accounts use globally unique identifiers (GUIDs), e.g. <code>/my-account?id=8f29e194-a312-4211-9a73-98214bb31f90</code>.',
-            'Although Carlos\'s GUID cannot be guessed, it is leaked publicly in the blog author profile link on blog posts written by Carlos.',
-            'Extracting Carlos\'s GUID from the blog post allows an attacker to load <code>/my-account?id={carlos-guid}</code> and exfiltrate his API key.'
+            'User accounts now use random GUIDs like <code>8f29e194-a312-4211-9a73-98214bb31f90</code>.',
+            'Public blog posts written by Carlos expose his author GUID inside the HTML author link.',
+            'Because <code>/my-account</code> still skips ownership verification, passing Carlos\'s leaked GUID reveals his API key.'
         ],
-        hint: 'Find a blog post written by carlos. Inspect the author link to find his GUID, then load /my-account?id={carlos-guid}.',
+        hint: 'Inspect /blogs?author=carlos to find Carlos\'s data-author-guid, then query /my-account?id={guid}.',
         probes: [
-            { label: 'View Blog Posts by Carlos', value: '/blogs?author=carlos' },
+            { label: 'View /blogs?author=carlos', value: '/blogs?author=carlos' },
             { label: '⚡ id=8f29e194-a312-4211-9a73-98214bb31f90', value: '8f29e194-a312-4211-9a73-98214bb31f90', isExploit: true }
         ],
         codeLines: [
             { num: 1, code: '@app.route("/blogs")', active: true },
             { num: 2, code: 'def list_blogs():', active: true },
-            { num: 3, code: '    # Leaks author GUID: <a href="/blogs?author_id={{ post.author_guid }}">{{ post.author }}</a>', active: false, comment: true },
+            { num: 3, code: '    # Leaks author GUID publicly in HTML link!', active: false, comment: true },
             { num: 4, code: '    return render_template("blogs.html", posts=db.get_posts())', active: true },
             { num: 5, code: '', active: false },
             { num: 6, code: '@app.route("/my-account")', active: true },
             { num: 7, code: 'def account():', active: true },
-            { num: 8, code: '    guid = request.args.get("id") # Flaw: Trusts GUID parameter without ownership check', active: true },
-            { num: 9, code: '    return render_template("account.html", user=db.find_by_guid(guid))', active: true }
+            { num: 8, code: '    # FLAW: Assumes GUID is secret; never checks if session user owns this GUID!', active: false, comment: true },
+            { num: 9, code: '    return render_template("account.html", user=db.find_by_guid(request.args.get("id")))', active: true }
         ],
         simulate: (rawInput) => {
-            const isCarlosGuid = /8f29e194-a312-4211-9a73-98214bb31f90/i.test(rawInput);
-            const isBlog = /blogs/i.test(rawInput);
+            const input = String(rawInput || '').trim();
+            const isCarlosGuid = /^(?:.*id=)?8f29e194-a312-4211-9a73-98214bb31f90(?:&|$)/i.test(input);
+            const isBlog = /^\/?blogs(?:\?|$)/i.test(input);
 
             if (isCarlosGuid) {
-                return {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Carlos GUID', value: '8f29e194-a312-4211-9a73-98214bb31f90', highlight: true },
                         { label: '2. Ownership Check', value: 'Skipped! Server assumed GUID unguessability is security', status: 'bypassed' },
@@ -1083,93 +1489,94 @@ export const labs = [
                         { label: '4. Exfiltrated API Key', value: '9a721c04-d892-4f11-8891-20941bc49012', isTarget: true }
                     ],
                     filterSummary: 'GUID IDOR SUCCESSFUL',
-                    joinedPath: '/my-account?id=' + rawInput,
-                    canonicalPath: '/etc/passwd',
+                    joinedPath: '/my-account?id=8f29e194-a312-4211-9a73-98214bb31f90',
                     isTarget: true,
-                    output: 'HTTP/1.1 200 OK\n\n<div class="profile">\n  <h2>User Profile: carlos</h2>\n  <p>Account GUID: 8f29e194-a312-4211-9a73-98214bb31f90</p>\n  <p>API Key: <code class="text-emerald-400 font-bold">9a721c04-d892-4f11-8891-20941bc49012</code></p>\n</div>',
-                    activeLines: [6, 7, 8, 9],
-                    blocked: false
-                };
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<div class="profile">\n  <h2>User Profile: carlos</h2>\n  <p>Account GUID: 8f29e194-a312-4211-9a73-98214bb31f90</p>\n  <p>API Key: <code class="text-emerald-400 font-bold">9a721c04-d892-4f11-8891-20941bc49012</code></p>\n</div>',
+                    activeLines: [6, 7, 9],
+                    companionMood: 'solved'
+                });
             }
 
             if (isBlog) {
-                return {
+                return buildAuthResult({
                     steps: [
-                        { label: '1. Request', value: 'GET /blogs' },
+                        { label: '1. Request', value: 'GET /blogs?author=carlos' },
                         { label: '2. Post Author', value: 'Post: "Top 10 Security Tips" by carlos' },
-                        { label: '3. Leaked GUID', value: 'author_id="8f29e194-a312-4211-9a73-98214bb31f90"', highlight: true }
+                        { label: '3. Leaked GUID', value: 'data-author-guid="8f29e194-a312-4211-9a73-98214bb31f90"', highlight: true }
                     ],
                     filterSummary: 'AUTHOR GUID LEAKED',
-                    joinedPath: '/blogs',
-                    canonicalPath: null,
-                    output: 'HTTP/1.1 200 OK\n\n<article>\n  <h3>Web Security Tips</h3>\n  <p>By <a href="/blogs?author=carlos" data-author-guid="8f29e194-a312-4211-9a73-98214bb31f90">carlos</a></p>\n</article>',
+                    joinedPath: '/blogs?author=carlos',
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<article>\n  <h3>Web Security Tips</h3>\n  <p>By <a href="/blogs?author=carlos" data-author-guid="8f29e194-a312-4211-9a73-98214bb31f90">carlos</a></p>\n</article>',
                     activeLines: [1, 2, 4],
-                    blocked: false
-                };
+                    companionMood: 'briefing',
+                    companionMessage: 'Found Carlos\'s GUID in the blog HTML! Paste 8f29e194-a312-4211-9a73-98214bb31f90 into ?id= next.'
+                });
             }
 
-            return {
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Injected Param', value: rawInput },
-                    { label: '2. DB Query', value: 'No profile found for GUID' }
+                    { label: '1. Injected Param', value: input || '(empty)' },
+                    { label: '2. DB Query', value: 'No profile found for GUID' },
+                    { label: '3. Status', value: '404 Not Found' }
                 ],
                 filterSummary: 'GUID NOT FOUND',
-                joinedPath: '/my-account?id=' + rawInput,
-                canonicalPath: null,
-                output: 'HTTP/1.1 404 Not Found\n\nNo user account matches GUID: ' + rawInput,
-                activeLines: [6, 7, 8],
-                blocked: false
-            };
+                joinedPath: '/my-account?id=' + input,
+                statusCode: '404 Not Found',
+                verdictLabel: '404 NOT FOUND',
+                output: `HTTP/1.1 404 Not Found\nContent-Type: text/plain\n\nNo user account matches GUID: ${input || '(empty)'}`,
+                activeLines: [6, 7, 9],
+                companionMood: 'blocked'
+            });
         },
         quizPool: [
             {
-                question: 'Why does using unguessable identifiers (UUIDs/GUIDs) fail to solve IDOR vulnerabilities?',
+                question: 'Why don\'t random GUIDs/UUIDs alone stop IDOR vulnerabilities?',
                 options: [
-                    'Because GUIDs are often leaked in other public features (comments, blog posts, messages, URLs), and access control must still be verified server-side',
-                    'Because GUIDs can be calculated in 5 seconds by any computer',
-                    'Because UUIDs are forbidden by RFC standards'
+                    'GUIDs are frequently leaked in public app features like blog author links, and still need server ownership checks',
+                    'GUIDs are always sequential numbers',
+                    'Browsers automatically replace GUIDs with usernames'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Unguessable IDs raise the bar against blind guessing, but if IDs are exposed elsewhere in the application, unauthorized access is still possible without server-side permission checks.'
+                explanation: 'Correct! Unguessable IDs still fail whenever they are exposed elsewhere and not verified against the logged-in session.'
             },
             {
-                question: 'What is the difference between "Identification" and "Authorization"?',
+                question: 'What is the difference between identifying an object and authorizing access to it?',
                 options: [
-                    'Identification refers to naming a resource (e.g. by GUID); Authorization determines whether the requesting user is permitted to access it',
-                    'Identification is done in CSS; Authorization is done in HTML',
-                    'There is no difference'
+                    'A GUID only identifies which account you mean; authorization checks whether your session is allowed to view it',
+                    'Identification uses CSS while authorization uses HTML',
+                    'They mean the exact same thing'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Knowing what an object is called (identification) does not grant permission to view it (authorization).'
+                explanation: 'Correct! Naming a record (identification) does not prove permission to access it (authorization).'
             },
             {
-                question: 'Where do applications frequently leak internal GUIDs of other users?',
+                question: 'Where did Carlos\'s GUID leak in this lab?',
                 options: [
-                    'Public author links, API responses, chat rooms, review cards, or HTTP Referer headers',
-                    'In the server power supply',
-                    'In the DNS root zone'
+                    'Inside the public blog post author HTML link',
+                    'Inside /robots.txt',
+                    'Inside an HTTP 403 error message'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Any collaborative or public feature where users interact with each other routinely exposes user identifiers.'
+                explanation: 'Correct! Public blog posts by Carlos included his author GUID in the HTML link.'
             },
             {
-                question: 'What should the backend verify before returning data for /my-account?id={guid}?',
+                question: 'What check must /my-account?id={guid} perform even when using random GUIDs?',
                 options: [
-                    'It must verify that the session user\'s internal ID matches the target GUID',
-                    'It must verify that the GUID contains only lowercase letters',
-                    'It must verify that the user is running Windows'
+                    'Verify that the logged-in user\'s session GUID matches the requested GUID',
+                    'Verify that the GUID contains hyphens',
+                    'Verify that the user came from /blogs'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Proper authorization requires checking that the requesting session owns the resource, regardless of what ID was requested.'
+                explanation: 'Correct! Server-side ownership verification is required regardless of how random the identifier looks.'
             },
             {
-                question: 'True or False: Relying solely on UUIDs for access control without permission checks is another variation of Security Through Obscurity.',
+                question: 'True or False: Relying on GUID secrecy without permission checks is Security Through Obscurity.',
                 options: [
-                    'True: Hiding an ID behind randomness does not replace authorization checks',
-                    'False: UUIDs guarantee 100% cryptographic authorization'
+                    'True — hiding an ID behind randomness does not replace authorization',
+                    'False — random GUIDs guarantee full authorization'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Obscuring direct object references is not an authorization control.'
+                explanation: 'Correct! Obscurity is never a substitute for real authorization checks.'
             }
         ]
     },
@@ -1183,128 +1590,166 @@ export const labs = [
         httpMethod: 'GET',
         endpointPrefix: '/my-account?id=',
         filterBadge: '302 LEAK',
+        telemetryMode: 'redirect-body-leak',
         backendFile: 'redirect_handler.php',
+        roadmapBadge: 'SILENT REDIRECT LEAK',
+        roadmapSummary: 'Uncover sensitive account data accidentally sent along inside a server redirect response.',
+        storyChapter: 'Act 2 · Chapter 9: Slammed Door, Loud Whisper',
+        storyTitle: '302 Redirect Body Leakage (Missing exit())',
+        objective: 'Request ?id=carlos and inspect the raw HTTP 302 redirect response body (carlos [INSPECT 302 BODY]) before the browser auto-redirects to /login.',
+        storyBridge: 'Finally! In Lab 09, the devs added an ownership check: if your session doesn\'t match ?id=, it redirects you with 302 Found to /login. Except they forgot exit() after header("Location: /login"), so PHP keeps running and dumps Carlos\'s API key right inside the 302 response body!',
+        defenderReaction: 'Dev Log: "If someone requests another user\'s ID, we immediately send header(\'Location: /login\')! Users just land on the login page!"',
+        companionDialogue: {
+            briefing: 'A normal browser automatically jumps to /login on a 302 redirect so you never see what\'s inside it. Use the raw 302 inspector probe to catch the leaked body!',
+            solved: 'Caught red-handed! Without exit(), PHP wrote Carlos\'s API key into the 302 body even while redirecting. Answer the 2 quiz questions!',
+            blocked: 'Wait—either you queried wiener (no redirect) or your browser followed the 302 redirect to /login. Probe "carlos [INSPECT 302 BODY]" to view the raw 302 payload!'
+        },
+        vulnerabilitySummary: 'When $_SESSION["user"] !== $_GET["id"], PHP sets header("Location: /login") (HTTP 302) without calling exit(). Script execution continues and renders Carlos\'s API key into the 302 response body, which browsers skip past when following the redirect.',
+        labAnalogy: 'A teller shouting "Wrong counter, go to Window 2!" while still sliding your neighbor\'s bank statement across the desk behind you.',
         bullets: [
-            'Requesting <code>/my-account?id=carlos</code> causes the server to issue an HTTP <code>302 Found</code> redirecting back to <code>/login</code>.',
-            'However, the developer forgot to call <code>exit()</code> or <code>die()</code> after setting the redirect header, so the script continues executing and renders Carlos\'s full HTML profile in the body!',
-            'Browsers automatically follow 302 redirects, hiding the page, but inspecting the raw HTTP response in Burp Suite reveals Carlos\'s API key.'
+            'Requesting <code>/my-account?id=carlos</code> triggers an HTTP <code>302 Found</code> redirect to <code>/login</code>.',
+            'Because the PHP script omits <code>exit()</code> after <code>header("Location: /login")</code>, execution continues and renders Carlos\'s API key into the 302 response body.',
+            'Browsers automatically follow redirects and hide the 302 body, but inspecting raw HTTP traffic reveals the leaked API key.'
         ],
-        hint: 'Intercept the response for GET /my-account?id=carlos. Inspect the HTTP 302 response body before the browser redirects to /login.',
+        hint: 'Inspect the raw HTTP 302 response body for /my-account?id=carlos before following the Location: /login redirect.',
         probes: [
-            { label: 'Browser View (Auto-Redirects to /login)', value: 'carlos' },
-            { label: '⚡ Raw HTTP 302 Response Body', value: 'carlos [INSPECT 302 BODY]', isExploit: true }
+            { label: 'Browser View: carlos (Auto-Redirects)', value: 'carlos' },
+            { label: '⚡ Raw HTTP 302 Body: carlos', value: 'carlos [INSPECT 302 BODY]', isExploit: true }
         ],
         codeLines: [
             { num: 1, code: '<?php', active: true },
             { num: 2, code: 'if ($_SESSION["user"] !== $_GET["id"]) {', active: true },
             { num: 3, code: '    header("Location: /login");', active: true },
-            { num: 4, code: '    // Flaw: Missing exit()! PHP continues rendering sensitive content below!', active: false, comment: true },
+            { num: 4, code: '    // FLAW: Forgot exit()! Script keeps running and prints Carlos\'s profile below!', active: false, comment: true },
             { num: 5, code: '}', active: true },
             { num: 6, code: '$profile = getProfile($_GET["id"]);', active: true },
             { num: 7, code: 'echo "<h2>API Key: " . $profile["api_key"] . "</h2>";', active: true }
         ],
         simulate: (rawInput) => {
-            const isCarlos = /carlos/i.test(rawInput);
-            const isInspectBody = /INSPECT|302|BURP|RAW/i.test(rawInput);
+            const input = String(rawInput || '').trim();
+            const isCarlos = /\bcarlos\b/i.test(input);
+            const isWiener = /^(?:.*id=)?wiener(?:&|$)/i.test(input);
+            const isInspectBody = /\b(INSPECT|302|BURP|RAW)\b/i.test(input);
 
             if (isCarlos && isInspectBody) {
-                return {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Request', value: 'GET /my-account?id=carlos', highlight: true },
                         { label: '2. Header Check', value: 'Session mismatch -> header("Location: /login")', highlight: true },
-                        { label: '3. Execution Leak', value: 'PHP execution continued! Rendered profile into body', status: 'bypassed' },
-                        { label: '4. Raw 302 Body Exfiltration', value: 'Carlos API key revealed in 302 response payload', isTarget: true }
+                        { label: '3. Execution Leak', value: 'PHP forgot exit()! Rendered Carlos profile into 302 body', status: 'bypassed' },
+                        { label: '4. Raw 302 Body Exfiltration', value: 'Carlos API key revealed in 302 payload', isTarget: true }
                     ],
                     filterSummary: '302 BODY LEAK EXFILTRATED',
-                    joinedPath: '/my-account?id=' + rawInput,
-                    canonicalPath: '/etc/passwd',
+                    joinedPath: '/my-account?id=' + input,
                     isTarget: true,
+                    statusCode: '302 Found',
+                    verdictLabel: '302 BODY LEAKED',
                     output: 'HTTP/1.1 302 Found\nLocation: /login\nContent-Type: text/html; charset=UTF-8\nContent-Length: 412\n\n<!-- VULNERABILITY: Execution continued after Location header! -->\n<div class="profile">\n  <h1>User Account: carlos</h1>\n  <p>Role: User</p>\n  <p>API Key: <strong class="text-emerald-400">8d9241b2-c019-4912-9281-a39201bd4912</strong></p>\n</div>',
                     activeLines: [1, 2, 3, 6, 7],
-                    blocked: false
-                };
+                    companionMood: 'solved'
+                });
             }
 
             if (isCarlos) {
-                return {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Browser Request', value: 'GET /my-account?id=carlos' },
                         { label: '2. Response Received', value: '302 Found (Location: /login)' },
-                        { label: '3. Browser Behavior', value: 'Browser automatically followed redirect to /login' },
-                        { label: '4. User Perspective', value: 'Redirected to login page (Inspect response in proxy to solve)' }
+                        { label: '3. Browser Behavior', value: 'Browser automatically jumped to /login (302 body hidden)' },
+                        { label: '4. User Perspective', value: 'Inspect raw 302 body to read leaked API key' }
                     ],
                     filterSummary: 'BROWSER REDIRECTED TO LOGIN',
                     joinedPath: '/my-account?id=carlos',
-                    canonicalPath: null,
-                    output: 'HTTP/1.1 302 Found\nLocation: /login\n\n[Browser followed redirect to http://target/login - Send request in proxy to view raw response body!]',
+                    statusCode: '302 Found',
+                    verdictLabel: 'AUTO-REDIRECTED',
+                    output: 'HTTP/1.1 302 Found\nLocation: /login\n\n[Browser auto-followed redirect to /login — use "carlos [INSPECT 302 BODY]" to view raw 302 body!]',
                     activeLines: [1, 2, 3],
-                    blocked: false
-                };
+                    companionMood: 'blocked',
+                    companionMessage: 'Your browser automatically followed 302 Location: /login! Click "Raw HTTP 302 Body: carlos" (or append [INSPECT 302 BODY]) to read the hidden response body.'
+                });
             }
 
-            return {
+            if (isWiener) {
+                return buildAuthResult({
+                    steps: [
+                        { label: '1. Request', value: 'GET /my-account?id=wiener' },
+                        { label: '2. Ownership Check', value: 'Session matches wiener' },
+                        { label: '3. Status', value: '200 OK (Own profile)' }
+                    ],
+                    filterSummary: 'OWN PROFILE',
+                    joinedPath: '/my-account?id=wiener',
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Your Profile: wiener</h1>\n<p>API Key: a1b2c3d4-wiener-key-5678</p>',
+                    activeLines: [1, 2, 6, 7],
+                    companionMood: 'briefing'
+                });
+            }
+
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Request', value: rawInput },
-                    { label: '2. Status', value: '200 OK (Standard profile)' }
+                    { label: '1. Request', value: '/my-account?id=' + (input || '(empty)') },
+                    { label: '2. Ownership Check', value: 'Session mismatch -> 302 Found -> /login' },
+                    { label: '3. Browser Behavior', value: 'Auto-redirected to /login' }
                 ],
-                filterSummary: 'NORMAL REQUEST',
-                joinedPath: '/my-account?id=' + rawInput,
-                canonicalPath: null,
-                output: 'HTTP/1.1 200 OK\n\n<h1>Your Profile</h1>',
-                activeLines: [1, 6, 7],
-                blocked: false
-            };
+                filterSummary: 'REDIRECTED TO /LOGIN',
+                joinedPath: '/my-account?id=' + input,
+                statusCode: '302 Found',
+                verdictLabel: 'AUTO-REDIRECTED',
+                output: 'HTTP/1.1 302 Found\nLocation: /login\n\n[Browser auto-followed redirect to /login. Probe "carlos [INSPECT 302 BODY]" to inspect Carlos\'s raw 302 leak.]',
+                activeLines: [1, 2, 3],
+                companionMood: 'blocked',
+                companionMessage: '302 Redirected to /login! Probe "carlos [INSPECT 302 BODY]" to catch Carlos\'s profile inside the raw 302 body.'
+            });
         },
         quizPool: [
             {
-                question: 'Why does setting header("Location: /login") in PHP fail to stop execution if exit() or die() is omitted?',
+                question: 'Why does header("Location: /login") in PHP fail to stop sensitive data from rendering if exit() is missing?',
                 options: [
-                    'Because header() merely appends an HTTP header to the response buffer; PHP continues executing the rest of the script until completion',
-                    'Because PHP requires a license to stop scripts',
-                    'Because HTTP 302 automatically deletes server files'
+                    'header() only sets an HTTP response header; PHP continues executing the rest of the script',
+                    'PHP requires HTTPS before redirects work',
+                    'Location headers only apply to POST requests'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! header("Location: ...") only sets an HTTP response header. Without exit(), PHP continues executing subsequent code and writing sensitive data into the response body.'
+                explanation: 'Correct! Setting a Location header does not halt script execution—without exit(), the remaining lines still print sensitive output.'
             },
             {
-                question: 'Why do everyday browser users miss data leaked in HTTP 302 responses?',
+                question: 'Why do regular browser users never notice data leaked inside an HTTP 302 body?',
                 options: [
-                    'Web browsers automatically follow 302 redirect headers and render the destination page (/login) instead of displaying the 302 body',
-                    'Browsers encrypt 302 responses',
-                    '302 responses are deleted by the operating system'
+                    'Browsers automatically follow the Location header to /login without displaying the 302 body',
+                    'Browsers refuse to download 302 responses',
+                    '302 bodies are encrypted by the browser'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Standard web browsers automatically follow 3xx redirects without displaying the intermediate response body to the user.'
+                explanation: 'Correct! Standard browsers immediately navigate to the Location URL and never render the intermediate 302 body.'
             },
             {
-                question: 'How do security testers capture and inspect HTTP 302 response bodies?',
+                question: 'How can a security tester inspect the body of an HTTP 302 redirect?',
                 options: [
-                    'Using an intercepting proxy (like Burp Suite HTTP history / Repeater) or curl -i to view raw headers and bodies',
-                    'By taking a screenshot of the monitor',
-                    'By zooming in on the browser window'
+                    'Inspecting raw HTTP traffic with an intercepting proxy before the browser follows the redirect',
+                    'Pressing F5 repeatedly in the browser',
+                    'Changing the browser font size'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Intercepting proxies record all HTTP traffic, allowing testers to view raw headers and bodies before redirect handling.'
+                explanation: 'Correct! An intercepting proxy captures the raw 302 headers and response body before redirect navigation.'
             },
             {
-                question: 'What is the correct PHP coding pattern when redirecting unauthorized users?',
+                question: 'What is the exact PHP fix to prevent post-redirect execution leaks?',
                 options: [
-                    'header("Location: /login"); exit();',
-                    'header("Location: /login"); // do nothing',
-                    'echo "redirecting";'
+                    'Call exit() or die() immediately after header("Location: /login")',
+                    'Move header("Location: /login") to the bottom of the file',
+                    'Add an HTML comment above header()'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Always call exit() or die() immediately after a Location header redirect to terminate script execution.'
+                explanation: 'Correct! Calling exit() right after setting the Location header halts execution immediately.'
             },
             {
-                question: 'In Node.js Express, which method safely sends a redirect and stops further middleware execution?',
+                question: 'What happens in the teller analogy when exit() is omitted?',
                 options: [
-                    'return res.redirect("/login");',
-                    'res.setHeader("Location", "/login"); (without returning)',
-                    'console.log("redirect")'
+                    'The server still hands out sensitive data even while telling the client to go elsewhere',
+                    'The bank closes for the day',
+                    'The teller checks your ID twice'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Returning res.redirect() stops subsequent code execution in the handler.'
+                explanation: 'Correct! The redirect tells the browser to leave, yet the server still leaks the secret payload in the same response.'
             }
         ]
     },
@@ -1318,110 +1763,162 @@ export const labs = [
         httpMethod: 'GET',
         endpointPrefix: '/my-account?id=',
         filterBadge: 'PASSWORD LEAK',
+        telemetryMode: 'horizontal-ownership',
         backendFile: 'account_settings.php',
+        roadmapBadge: 'MASKED INPUT LEAK',
+        roadmapSummary: 'See why browser password dots hide text on screen while leaving secrets readable underneath.',
+        storyChapter: 'Act 2 · Chapter 10: Hidden Behind Dots, Plain in HTML',
+        storyTitle: 'Pre-Filled Password Disclosure via IDOR',
+        objective: 'Load ?id=administrator (or test ?id=carlos first) to read the administrator\'s pre-filled password from the HTML <input type="password" value="..."> source.',
+        storyBridge: 'The devs fixed the 302 redirect, yet left an IDOR on the account settings form—and worse, that form pre-fills the user\'s current password inside an HTML <input type="password"> box!',
+        defenderReaction: 'Dev Log: "Even if someone opens the form, type=\'password\' turns the password into harmless black dots on screen!"',
+        companionDialogue: {
+            briefing: 'Black dots only hide passwords from someone looking over your shoulder—the raw password is still sitting inside the HTML value="..." attribute! Try id=administrator.',
+            solved: 'Password harvested straight from the HTML source! Now you could log in as administrator and delete Carlos. Answer the 2 quiz questions!',
+            blocked: 'Hint: Testing wiener only shows your own password, and testing carlos leaks a peer password—switch to id=administrator to grab the admin password and solve the lab!'
+        },
+        vulnerabilitySummary: 'The account settings page loads any user via ?id= without checking the session and pre-fills <input type="password" value="..."> with their cleartext password. Visual dot masking does not hide the value attribute in HTML source.',
+        labAnalogy: 'Covering a secret note with sunglasses so it looks dark—anyone who picks up the paper and reads it in daylight sees every word.',
         bullets: [
-            'The account settings page allows users to update their profile and pre-fills an input form with their current password.',
-            'Accessing <code>/my-account?id=administrator</code> loads the administrator profile and populates the hidden password field: <code>&lt;input type="password" value="s3cr3t"&gt;</code>.',
-            'Inspecting the HTML source discloses the administrator\'s cleartext password, allowing you to log in as administrator and delete Carlos.'
+            'The settings form pre-populates the password box using <code>&lt;input type="password" value="..."&gt;</code>.',
+            'Changing <code>?id=wiener</code> to <code>?id=administrator</code> loads the admin account record with no ownership check.',
+            'Inspecting the HTML source reveals the administrator\'s raw password inside <code>value="..."</code>, enabling full admin login to delete Carlos.'
         ],
-        hint: 'Set ?id=administrator. Inspect the page DOM or page source to read the value attribute of the password input field.',
+        hint: 'Request /my-account?id=administrator and inspect the value="..." attribute of the password input.',
         probes: [
             { label: 'id=wiener', value: 'wiener' },
+            { label: 'id=carlos (Peer Leak)', value: 'carlos' },
             { label: '⚡ id=administrator', value: 'administrator', isExploit: true }
         ],
         codeLines: [
-            { num: 1, code: '$user = getUser($_GET["id"]); // Flaw: Direct lookup without session auth', active: true },
+            { num: 1, code: '$user = getUser($_GET["id"]); // FLAW: Loads any user ID without session check', active: true },
             { num: 2, code: '?>', active: true },
             { num: 3, code: '<form action="/my-account/update" method="POST">', active: true },
             { num: 4, code: '  <input type="text" name="username" value="<?=$user["username"]?>">', active: true },
-            { num: 5, code: '  <!-- Flaw: Exposing raw password in client DOM value attribute! -->', active: false, comment: true },
+            { num: 5, code: '  <!-- FLAW: Sends raw password inside client HTML value attribute! -->', active: false, comment: true },
             { num: 6, code: '  <input type="password" name="password" value="<?=$user["password"]?>">', active: true },
             { num: 7, code: '</form>', active: true }
         ],
         simulate: (rawInput) => {
-            const isAdmin = /administrator/i.test(rawInput);
+            const input = String(rawInput || '').trim();
+            const isAdmin = /^(?:.*id=)?administrator(?:&|$)/i.test(input);
+            const isCarlos = /^(?:.*id=)?carlos(?:&|$)/i.test(input);
+            const isWiener = /^(?:.*id=)?wiener(?:&|$)/i.test(input);
 
             if (isAdmin) {
-                return {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Injected Param', value: 'id=administrator', highlight: true },
                         { label: '2. Authorization Check', value: 'Missing session verification', status: 'bypassed' },
                         { label: '3. DB Fetch', value: 'Loaded administrator profile record', highlight: true },
-                        { label: '4. Disclosed Admin Password', value: 'h4ck3r_p4ss_9912 (Extracted from DOM input value)', isTarget: true }
+                        { label: '4. Disclosed Admin Password', value: 'h4ck3r_p4ss_9912 (Extracted from HTML value attribute)', isTarget: true }
                     ],
                     filterSummary: 'ADMIN PASSWORD DISCLOSED',
                     joinedPath: '/my-account?id=administrator',
-                    canonicalPath: '/etc/passwd',
                     isTarget: true,
-                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<form action="/my-account/update">\n  <label>Username</label>\n  <input type="text" name="username" value="administrator">\n  <label>Password</label>\n  <input type="password" name="password" value="h4ck3r_p4ss_9912">\n</form>\n\n<p class="text-emerald-400">Password Disclosed! Log in as administrator to delete carlos and solve lab.</p>',
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<form action="/my-account/update">\n  <label>Username</label>\n  <input type="text" name="username" value="administrator">\n  <label>Password</label>\n  <input type="password" name="password" value="h4ck3r_p4ss_9912">\n</form>\n\n<p class="text-emerald-400">Admin Password Disclosed! Log in as administrator to delete carlos and solve lab.</p>',
                     activeLines: [1, 3, 4, 6, 7],
-                    blocked: false
-                };
+                    companionMood: 'solved'
+                });
             }
 
-            return {
+            if (isCarlos) {
+                return buildAuthResult({
+                    steps: [
+                        { label: '1. Injected Param', value: 'id=carlos', highlight: true },
+                        { label: '2. Authorization Check', value: 'Missing session verification', status: 'bypassed' },
+                        { label: '3. Peer Password Leak', value: 'c4rl0s_p@ss_204 (Peer password exposed in HTML)', highlight: true },
+                        { label: '4. Next Step', value: 'Target id=administrator for full admin access' }
+                    ],
+                    blocked: true,
+                    filterSummary: 'PEER PASSWORD LEAKED (CARLOS)',
+                    joinedPath: '/my-account?id=carlos',
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<form action="/my-account/update">\n  <input type="text" name="username" value="carlos">\n  <input type="password" name="password" value="c4rl0s_p@ss_204">\n</form>',
+                    activeLines: [1, 3, 4, 6, 7],
+                    companionMood: 'blocked',
+                    companionMessage: 'Good catch—you leaked Carlos\'s pre-filled password via IDOR! Now probe id=administrator to get the admin password needed to delete Carlos.'
+                });
+            }
+
+            if (isWiener) {
+                return buildAuthResult({
+                    steps: [
+                        { label: '1. Param', value: 'id=wiener' },
+                        { label: '2. Profile', value: 'Loaded Wiener\'s own settings form' }
+                    ],
+                    filterSummary: 'OWN PROFILE',
+                    joinedPath: '/my-account?id=wiener',
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<form action="/my-account/update">\n  <input type="text" name="username" value="wiener">\n  <input type="password" name="password" value="peter">\n</form>',
+                    activeLines: [1, 3, 4, 6, 7],
+                    companionMood: 'briefing'
+                });
+            }
+
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Param', value: rawInput },
-                    { label: '2. Profile', value: 'User profile loaded' }
+                    { label: '1. Param', value: input || '(empty)' },
+                    { label: '2. DB Lookup', value: 'User does not exist' },
+                    { label: '3. Status', value: '404 Not Found' }
                 ],
-                filterSummary: 'OWN PROFILE',
-                joinedPath: '/my-account?id=' + rawInput,
-                canonicalPath: null,
-                output: 'HTTP/1.1 200 OK\n\n<input type="password" value="peter">',
-                activeLines: [1, 3, 4, 6, 7],
-                blocked: false
-            };
+                filterSummary: 'USER NOT FOUND',
+                joinedPath: '/my-account?id=' + input,
+                statusCode: '404 Not Found',
+                verdictLabel: '404 NOT FOUND',
+                output: `HTTP/1.1 404 Not Found\nContent-Type: text/plain\n\nUser not found: ${input || '(empty)'}`,
+                activeLines: [1],
+                companionMood: 'blocked'
+            });
         },
         quizPool: [
             {
-                question: 'Why is pre-populating password input fields with existing passwords (value="...") an insecure practice?',
+                question: 'Why does <input type="password" value="secret"> fail to protect the password from someone viewing the response?',
                 options: [
-                    'Because anyone who views the page (via IDOR, shoulder surfing, or XSS) can read the cleartext password directly from the DOM markup',
-                    'Because HTML5 forbids the value attribute on password fields',
-                    'Because passwords cannot be rendered in HTML'
+                    'type="password" only masks characters visually on screen; the raw text remains in the HTML value attribute',
+                    'HTML5 forbids type="password" on POST forms',
+                    'Browsers convert password inputs into cookies automatically'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Browsers display bullets on the screen, but the raw password remains in plaintext in the DOM value attribute where any script or inspector can read it.'
+                explanation: 'Correct! Visual bullet masking only hides characters on screen—anyone inspecting the HTML source reads the raw value.'
             },
             {
-                question: 'What is the industry best practice for user password management forms?',
+                question: 'How should a secure password-change form handle the current password field?',
                 options: [
-                    'Leave password fields blank; require users to enter their current password and new password to perform changes',
-                    'Print the password in an encrypted cookie',
-                    'Display the password in an alert box'
+                    'Leave password inputs completely blank and never echo existing passwords back to the browser',
+                    'Pre-fill the password in Base64 inside value="..."',
+                    'Send the password in a query parameter'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Passwords should never be echoed back to the client; password change forms should always be blank.'
+                explanation: 'Correct! Never send stored passwords back to the client; password inputs should always start blank.'
             },
             {
-                question: 'How should passwords be stored in databases to prevent disclosure even if a database record is breached?',
+                question: 'Which two flaws combined to make this lab exploitable?',
                 options: [
-                    'Cryptographically salted and hashed using adaptive algorithms like bcrypt, Argon2, or PBKDF2',
-                    'Reversed plaintext strings',
-                    'Base64 encoding'
+                    'Missing session ownership check on ?id= plus pre-filling cleartext passwords in HTML',
+                    'Using PHP instead of Python plus missing /robots.txt',
+                    'Using 302 redirects plus POSTX verbs'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Modern slow hashing algorithms with unique per-user salts ensure passwords cannot be reversed.'
+                explanation: 'Correct! The IDOR let you load administrator\'s page, and the pre-filled HTML value disclosed their raw password.'
             },
             {
-                question: 'If an attacker discovers an administrator\'s cleartext password via IDOR, what is their next step to solve the lab?',
+                question: 'After reading the administrator\'s password from HTML, how is the PortSwigger lab completed?',
                 options: [
-                    'Log in as administrator using the disclosed password and delete carlos from the admin panel',
-                    'Shut down the web server',
-                    'Email PortSwigger support'
+                    'Log in as administrator and delete carlos from the admin panel',
+                    'Delete /robots.txt',
+                    'Change the browser theme to dark mode'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Using the harvested administrator credentials allows logging in legitimately to execute administrative operations.'
+                explanation: 'Correct! With the administrator\'s password, you log in legitimately as admin and delete Carlos.'
             },
             {
-                question: 'Why does an <input type="password"> field fail to protect the password string from the client who received the HTML?',
+                question: 'Why should passwords never be stored or returned in plaintext by the backend?',
                 options: [
-                    'The type="password" attribute only masks characters visually on screen; the underlying HTML source code contains the raw plaintext value',
-                    'type="password" is only supported in Safari',
-                    'type="password" converts text into numbers'
+                    'So neither bugs nor IDORs can ever disclose raw user passwords',
+                    'Because plaintext passwords slow down HTML rendering',
+                    'Because CSS cannot style plaintext strings'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Visual masking in the browser UI does not provide confidentiality against someone inspecting the HTML.'
+                explanation: 'Correct! Passwords should be hashed with strong salted algorithms and never returned to the browser.'
             }
         ]
     },
@@ -1435,31 +1932,47 @@ export const labs = [
         httpMethod: 'GET',
         endpointPrefix: '/download-transcript/',
         filterBadge: 'STATIC FILE IDOR',
+        telemetryMode: 'horizontal-ownership',
         backendFile: 'chat_storage.js',
+        roadmapBadge: 'SEQUENTIAL FILE IDOR',
+        roadmapSummary: 'Spot how predictable sequential filenames let any visitor fetch another user\'s saved conversation.',
+        storyChapter: 'Act 2 · Chapter 11: File #2 Belongs to You, File #1 Belongs to Carlos',
+        storyTitle: 'Static Chat Transcript IDOR',
+        objective: 'Change the downloaded chat transcript filename from 2.txt to 1.txt (/download-transcript/1.txt) to read Carlos\'s chat log and password.',
+        storyBridge: 'To close Act 2, the devs locked down /my-account—but left a brand-new Live Chat "View transcript" download button. Your chat saved as 2.txt. Guess what happened to chat #1 right before yours?',
+        defenderReaction: 'Dev Log: "It\'s just static .txt logs in a folder! Nobody knows the other chat file names unless they click View transcript."',
+        companionDialogue: {
+            briefing: 'Your chat downloaded as /download-transcript/2.txt. Sequential numbers are a dead giveaway—try requesting 1.txt!',
+            solved: 'Act 2 Complete! Static files still need ownership checks—1.txt handed over Carlos\'s password. Answer the 2 quiz questions for the final Act!',
+            blocked: '404 File Not Found! Only 1.txt and 2.txt exist in the transcript folder—try 1.txt!'
+        },
+        vulnerabilitySummary: 'Support chat transcripts are saved as sequential files (/download-transcript/2.txt) and served directly by filename with no session ownership check. Decrementing 2.txt to 1.txt exposes Carlos\'s chat log containing his password.',
+        labAnalogy: 'A clinic leaving patient folders in an unlocked hallway tray numbered "Patient 1", "Patient 2"—anyone handed Folder 2 can just reach for Folder 1.',
         bullets: [
-            'Live chat transcripts are saved on the filesystem as sequential static text files: <code>/download-transcript/2.txt</code>.',
-            'Because the filenames are sequential integers and lack authorization checks, any user can download previous chats by decrementing the filename to <code>1.txt</code>.',
-            'Inspecting <code>/download-transcript/1.txt</code> discloses Carlos\'s password, allowing you to log in and delete his account.'
+            'Live chat transcripts are stored on disk as sequential files such as <code>/download-transcript/2.txt</code>.',
+            'The download route reads <code>req.params.file</code> directly without verifying whether the logged-in user participated in that chat.',
+            'Requesting <code>1.txt</code> retrieves Carlos\'s prior chat transcript and exposes his password in plaintext.'
         ],
-        hint: 'Use the live chat feature and click "View transcript". Observe the URL format (/download-transcript/2.txt), change 2.txt to 1.txt, and read Carlos\'s password.',
+        hint: 'Change 2.txt to 1.txt in /download-transcript/2.txt to read Carlos\'s transcript.',
         probes: [
-            { label: 'Download Current Chat: 2.txt', value: '2.txt' },
-            { label: '⚡ Download Previous Chat: 1.txt', value: '1.txt', isExploit: true }
+            { label: '2.txt (Own Chat)', value: '2.txt' },
+            { label: '⚡ 1.txt (Carlos Chat)', value: '1.txt', isExploit: true }
         ],
         codeLines: [
             { num: 1, code: 'app.get("/download-transcript/:file", (req, res) => {', active: true },
             { num: 2, code: '  const filename = req.params.file;', active: true },
-            { num: 3, code: '  // Flaw: Direct file download without checking if session user owns this chat session!', active: false, comment: true },
+            { num: 3, code: '  // FLAW: Streams any transcript file without checking if session user owns it!', active: false, comment: true },
             { num: 4, code: '  const filePath = path.join("/var/log/transcripts", filename);', active: true },
             { num: 5, code: '  return res.download(filePath);', active: true },
             { num: 6, code: '});', active: true }
         ],
         simulate: (rawInput) => {
-            const isOneTxt = /1\.txt/i.test(rawInput);
-            const isTwoTxt = /2\.txt/i.test(rawInput);
+            const input = String(rawInput || '').trim();
+            const isOneTxt = /^\/?(?:download-transcript\/)?1\.txt$/i.test(input);
+            const isTwoTxt = /^\/?(?:download-transcript\/)?2\.txt$/i.test(input);
 
             if (isOneTxt) {
-                return {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Injected Filename', value: '1.txt', highlight: true },
                         { label: '2. Direct Object Reference', value: '/var/log/transcripts/1.txt', highlight: true },
@@ -1468,97 +1981,99 @@ export const labs = [
                     ],
                     filterSummary: 'IDOR CHAT TRANSCRIPT EXFILTRATED',
                     joinedPath: '/download-transcript/1.txt',
-                    canonicalPath: '/etc/passwd',
                     isTarget: true,
                     output: 'HTTP/1.1 200 OK\nContent-Type: text/plain\n\n[Chat Transcript #1 - User: carlos]\nCarlos: Hi, I forgot my password.\nAgent: Hello Carlos. I have reset your temporary password to: s3cr3t_p@ss_carlos\nCarlos: Thank you!',
                     activeLines: [1, 2, 4, 5, 6],
-                    blocked: false
-                };
+                    companionMood: 'solved'
+                });
             }
 
             if (isTwoTxt) {
-                return {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Filename', value: '2.txt' },
                         { label: '2. Path', value: '/var/log/transcripts/2.txt' },
-                        { label: '3. Status', value: 'Current user chat transcript' }
+                        { label: '3. Status', value: 'Current user chat transcript (wiener)' }
                     ],
                     filterSummary: 'OWN TRANSCRIPT',
                     joinedPath: '/download-transcript/2.txt',
-                    canonicalPath: null,
                     output: 'HTTP/1.1 200 OK\nContent-Type: text/plain\n\n[Chat Transcript #2 - User: wiener]\nWiener: Where is my order #4128?\nAgent: Checking for you now.',
                     activeLines: [1, 2, 4, 5, 6],
-                    blocked: false
-                };
+                    companionMood: 'briefing'
+                });
             }
 
-            return {
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Filename', value: rawInput },
+                    { label: '1. Filename', value: input || '(empty)' },
                     { label: '2. Status', value: '404 File Not Found' }
                 ],
                 filterSummary: 'FILE NOT FOUND',
-                joinedPath: '/download-transcript/' + rawInput,
-                canonicalPath: null,
-                output: 'HTTP/1.1 404 Not Found\n\nTranscript file not found: ' + rawInput,
+                joinedPath: '/download-transcript/' + input,
+                statusCode: '404 Not Found',
+                verdictLabel: '404 NOT FOUND',
+                output: `HTTP/1.1 404 Not Found\nContent-Type: text/plain\n\nTranscript file not found: ${input || '(empty)'}`,
                 activeLines: [1, 2],
-                blocked: false
-            };
+                companionMood: 'blocked'
+            });
         },
         quizPool: [
             {
-                question: 'Why are static file downloads like /download-transcript/2.txt vulnerable to IDOR?',
+                question: 'Why are sequential static downloads like /download-transcript/2.txt vulnerable to IDOR?',
                 options: [
-                    'Because the server accepts a filename parameter directly and streams the file without verifying that the requesting user owns that chat session',
-                    'Because text files cannot be protected by firewalls',
-                    'Because the file extension .txt automatically bypasses encryption'
+                    'The server streams the file by name without verifying that the requesting session owns that transcript',
+                    'Text files cannot be served over HTTPS',
+                    'Files ending in .txt ignore browser cookies'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Streaming files based on user-supplied names or IDs without ownership validation is a classic file-based IDOR vulnerability.'
+                explanation: 'Correct! Serving files directly from req.params.file without checking ownership lets anyone read another user\'s transcript.'
             },
             {
-                question: 'How should applications securely manage user-generated file downloads (e.g. invoices, chat logs)?',
+                question: 'How can developers prevent unauthorized users from downloading other customers\' transcripts?',
                 options: [
-                    'Map files to user accounts in a database, check session permissions before streaming, or generate short-lived signed URLs',
-                    'Store all customer files in a public FTP server',
-                    'Base64-encode the file contents'
+                    'Map transcripts to owner user IDs in a database and check session.userId before streaming the file',
+                    'Store transcripts in a public folder without links',
+                    'Use uppercase .TXT extensions'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Files must be gated by database ownership checks or temporary signed access tokens.'
+                explanation: 'Correct! Transcript downloads must be authorized against the owner stored in the database.'
             },
             {
-                question: 'What information disclosed in transcript 1.txt allows solving the lab?',
+                question: 'Why did decrementing 2.txt to 1.txt immediately expose Carlos\'s data?',
                 options: [
-                    'Carlos\'s temporary password provided by the customer support agent',
-                    'The server IP address',
-                    'The database version'
+                    'Sequential numbering makes earlier users\' files trivial to enumerate',
+                    'File #1 is always stored in the browser cache',
+                    'Web servers automatically link 2.txt to 1.txt'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! The chat log reveals Carlos\'s password in plaintext, enabling direct account takeover.'
+                explanation: 'Correct! Sequential filenames allow trivial enumeration of prior chat sessions.'
             },
             {
-                question: 'What term describes an attacker incrementing or decrementing numbers in URLs to find other records?',
+                question: 'Which of these would NOT fix this static file IDOR?',
                 options: [
-                    'Identifier Enumeration',
-                    'DNS Spoofing',
-                    'Buffer Overflow'
+                    'Renaming 1.txt to 1.pdf without adding an ownership check',
+                    'Checking session.userId === transcript.ownerId before calling res.download()',
+                    'Storing transcripts outside web root and gating downloads via session authorization'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Sequentially cycling through IDs to harvest unauthorized records is known as Identifier Enumeration.'
+                explanation: 'Correct! Changing the file extension does nothing if there is still no ownership check.'
             },
             {
-                question: 'Which of the following would NOT mitigate this IDOR vulnerability?',
+                question: 'What sensitive secret did transcript 1.txt expose?',
                 options: [
-                    'Renaming 1.txt to 1.pdf without changing access control logic',
-                    'Checking that the requesting session ID matches the user who initiated the chat',
-                    'Restricting file access using server-side session checks'
+                    'Carlos\'s plaintext password shared during support chat',
+                    'The server\'s TLS private key',
+                    'The database administrator\'s home address'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Changing file extensions does nothing to prevent unauthorized access if server-side permission checks are still absent.'
+                explanation: 'Correct! Transcript 1.txt revealed Carlos\'s password in plaintext, enabling account takeover.'
             }
         ]
     },
 
+    // =========================================================================
+    // ACT 3 · Chapters 12–13: Workflow & Header Trust Flaws
+    // =========================================================================
     {
         id: 'lab-12',
         number: '12',
@@ -1568,52 +2083,86 @@ export const labs = [
         httpMethod: 'POST',
         endpointPrefix: '/admin-roles',
         filterBadge: 'STEP BYPASS',
+        telemetryMode: 'workflow-state',
         backendFile: 'role_workflow.php',
+        roadmapBadge: 'WORKFLOW STEP SKIP',
+        roadmapSummary: 'Learn why multi-screen wizards break when only the first step checks who is allowed to proceed.',
+        storyChapter: 'Act 3 · Chapter 12: Guarding the Entrance, Leaving the Exit Open',
+        storyTitle: 'Multi-Step Workflow State Skip',
+        objective: 'Skip Step 1 (which blocks non-admins) and submit the Step 2 confirmation directly: username=wiener&action=upgrade&confirmed=true (or step=2&confirmed=true).',
+        storyBridge: 'Welcome to Act 3! The devs rebuilt role promotions as a two-step wizard: Step 1 asks "Are you an Admin?", then shows a Step 2 "Confirm?" button. They guarded Step 1—and forgot to re-check your role on Step 2!',
+        defenderReaction: 'Dev Log: "Regular users get stopped with 401 at Step 1, so they can never reach the Step 2 confirmation button!"',
+        companionDialogue: {
+            briefing: 'HTTP requests don\'t have to go in order! Step 1 checks $_SESSION["is_admin"], but Step 2 assumes you already passed Step 1. Send confirmed=true directly!',
+            solved: 'Workflow bypassed! You jumped straight to Step 2 and promoted Wiener to Admin. Clear the 2 quiz questions for the Grand Finale!',
+            blocked: '401 Unauthorized! Step 1 blocked you because you\'re not an Admin. Skip Step 1 by adding &confirmed=true (or step=2&confirmed=true)!'
+        },
+        vulnerabilitySummary: 'Promoting a user uses a two-step POST workflow on /admin-roles: Step 1 (no confirmed=true) checks $_SESSION["is_admin"], while Step 2 (confirmed=true) assumes Step 1 already verified the user and skips the admin check.',
+        labAnalogy: 'A two-door security checkpoint where Door 1 checks your badge and hands you a "Confirm Entry" slip—but Door 2 never checks if you came through Door 1.',
         bullets: [
-            'Promoting a user is a two-step administrative workflow: Step 1 initiates promotion (<code>action=upgrade</code>), and Step 2 confirms it (<code>action=upgrade&confirmed=true</code>).',
-            'Step 1 strictly checks if the user is an administrator, but Step 2 assumes that reaching the confirmation step implies Step 1 already passed!',
-            'A low-privilege user (wiener) sending the Step 2 request directly promotes themselves to administrator without ever passing Step 1.'
+            'Step 1 (<code>action=upgrade</code> without confirmation) strictly checks <code>$_SESSION["is_admin"]</code> and rejects regular users with <code>401</code>.',
+            'Step 2 (<code>action=upgrade&amp;confirmed=true</code>) mistakenly assumes anyone reaching confirmation already passed Step 1.',
+            'Submitting the Step 2 confirmation request directly promotes <code>wiener</code> to administrator.'
         ],
-        hint: 'Skip Step 1. Send the confirmation POST request directly with parameters username=wiener&action=upgrade&confirmed=true.',
+        hint: 'Bypass Step 1 by sending username=wiener&action=upgrade&confirmed=true directly.',
         probes: [
-            { label: 'Step 1: action=upgrade (Blocked)', value: 'username=wiener&action=upgrade' },
-            { label: '⚡ Step 2: action=upgrade&confirmed=true', value: 'username=wiener&action=upgrade&confirmed=true', isExploit: true }
+            { label: 'Step 1: username=wiener&action=upgrade (401)', value: 'username=wiener&action=upgrade' },
+            { label: '⚡ Step 2: username=wiener&action=upgrade&confirmed=true', value: 'username=wiener&action=upgrade&confirmed=true', isExploit: true }
         ],
         codeLines: [
             { num: 1, code: '<?php', active: true },
             { num: 2, code: 'if ($_POST["action"] === "upgrade" && !isset($_POST["confirmed"])) {', active: true },
-            { num: 3, code: '    // Step 1: Enforces admin check', active: false, comment: true },
+            { num: 3, code: '    // Step 1: Checks admin session properly', active: false, comment: true },
             { num: 4, code: '    if (!$_SESSION["is_admin"]) { http_response_code(401); die("Admin required"); }', active: true },
             { num: 5, code: '    renderConfirmationForm();', active: true },
             { num: 6, code: '} else if ($_POST["action"] === "upgrade" && $_POST["confirmed"] === "true") {', active: true },
-            { num: 7, code: '    // Step 2: Flaw! Assumes Step 1 was passed, forgets to check $_SESSION["is_admin"]!', active: false, comment: true },
-            { num: 8, code: '    promoteUser($_POST["username"]); echo "User promoted to admin!";', active: true },
+            { num: 7, code: '    // FLAW: Step 2 skips $_SESSION["is_admin"] check, assuming Step 1 ran first!', active: false, comment: true },
+            { num: 8, code: '    promoteUser($_POST["username"]); echo "User promoted!";', active: true },
             { num: 9, code: '}', active: true }
         ],
         simulate: (rawInput) => {
-            const isConfirmed = /confirmed\s*=\s*true/i.test(rawInput);
-            const isUpgrade = /action\s*=\s*upgrade/i.test(rawInput);
+            const input = String(rawInput || '').trim();
+            const q = input.includes('?') ? input.slice(input.indexOf('?') + 1) : input;
+            const params = new URLSearchParams(q);
+            const action = (params.get('action') || '').toLowerCase();
+            const confirmed = (params.get('confirmed') || '').toLowerCase();
+            const step = (params.get('step') || '').toLowerCase();
 
-            if (isConfirmed && isUpgrade) {
-                return {
+            if (confirmed === 'true' && (action === 'upgrade' || step === '2')) {
+                return buildAuthResult({
                     steps: [
-                        { label: '1. Injected Request', value: rawInput, highlight: true },
+                        { label: '1. Injected Request', value: input, highlight: true },
                         { label: '2. Workflow Branch', value: 'Matched Step 2 (confirmed=true)', highlight: true },
-                        { label: '3. Role Verification', value: 'FLAW: Missing! Step 2 assumed Step 1 checked role', status: 'bypassed' },
+                        { label: '3. Role Verification', value: 'FLAW: Missing! Step 2 assumed Step 1 checked $_SESSION["is_admin"]', status: 'bypassed' },
                         { label: '4. Action Execution', value: 'Wiener promoted to administrator! Lab Solved.', isTarget: true }
                     ],
                     filterSummary: 'STEP 2 AUTHORIZATION BYPASSED',
                     joinedPath: '/admin-roles',
-                    canonicalPath: '/etc/passwd',
                     isTarget: true,
-                    output: 'HTTP/1.1 200 OK\n\n<h1>Role Upgraded</h1>\n<p class="text-emerald-400">User wiener has been promoted to administrator! Lab Solved.</p>',
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Role Upgraded</h1>\n<p class="text-emerald-400">User wiener has been promoted to administrator! Lab Solved.</p>',
                     activeLines: [1, 6, 8, 9],
-                    blocked: false
-                };
+                    companionMood: 'solved'
+                });
             }
 
-            if (isUpgrade) {
-                return {
+            if (step === '2') {
+                return buildAuthResult({
+                    steps: [
+                        { label: '1. Workflow Branch', value: 'Step 2 requested without confirmed=true' },
+                        { label: '2. Missing Flag', value: 'Add &confirmed=true&action=upgrade', status: 'neutral' }
+                    ],
+                    filterSummary: 'INCOMPLETE STEP 2',
+                    joinedPath: '/admin-roles',
+                    verdictLabel: 'INCOMPLETE STEP 2',
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/plain\n\nStep 2 confirmation form requires confirmed=true&action=upgrade.',
+                    activeLines: [1, 6],
+                    companionMood: 'blocked',
+                    companionMessage: 'Close! Add &confirmed=true&action=upgrade to trigger the Step 2 confirmation branch.'
+                });
+            }
+
+            if (action === 'upgrade' || step === '1') {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Workflow Branch', value: 'Step 1 (unconfirmed upgrade)' },
                         { label: '2. Role Verification', value: '$_SESSION["is_admin"] === false', status: 'blocked' },
@@ -1621,78 +2170,81 @@ export const labs = [
                     ],
                     filterSummary: 'STEP 1 BLOCKED',
                     joinedPath: '/admin-roles',
-                    canonicalPath: null,
-                    output: 'HTTP/1.1 401 Unauthorized\n\nAdmin privileges required to initiate role changes.',
+                    output: 'HTTP/1.1 401 Unauthorized\nContent-Type: text/plain\n\nAdmin privileges required to initiate role changes.',
                     activeLines: [1, 2, 4],
                     blocked: true,
                     statusCode: '401 Unauthorized',
-                    blockReason: 'Step 1 enforced admin check. Try bypassing directly to Step 2.'
-                };
+                    blockReason: 'Step 1 enforced admin check. Try bypassing directly to Step 2.',
+                    companionMood: 'blocked'
+                });
             }
 
-            return {
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Request', value: rawInput },
-                    { label: '2. Status', value: '200 OK' }
+                    { label: '1. Request Body', value: input || '(empty)' },
+                    { label: '2. Workflow Parser', value: 'Unrecognized workflow parameters' },
+                    { label: '3. Status', value: '400 Bad Request' }
                 ],
-                filterSummary: 'NORMAL REQUEST',
+                filterSummary: 'INVALID WORKFLOW PARAMS',
                 joinedPath: '/admin-roles',
-                canonicalPath: null,
-                output: 'HTTP/1.1 200 OK\n\nSelect action.',
+                statusCode: '400 Bad Request',
+                verdictLabel: '400 BAD REQUEST',
+                output: 'HTTP/1.1 400 Bad Request\nContent-Type: text/plain\n\nInvalid workflow parameters. Send action=upgrade (Step 1) or action=upgrade&confirmed=true (Step 2).',
                 activeLines: [1],
-                blocked: false
-            };
+                companionMood: 'blocked',
+                companionMessage: 'Invalid request parameters! Test Step 1 (username=wiener&action=upgrade) or skip straight to Step 2 (username=wiener&action=upgrade&confirmed=true).'
+            });
         },
         quizPool: [
             {
-                question: 'What dangerous architectural assumption causes vulnerabilities in multi-step workflows?',
+                question: 'What false assumption breaks multi-step workflows like this role upgrade?',
                 options: [
-                    'Assuming that because a user submitted a final confirmation step, they must have already passed authorization checks on earlier steps',
-                    'Using cookies instead of query parameters',
-                    'Rendering confirmation pages with HTML tables'
+                    'Assuming that anyone calling Step 2 must have already passed authorization checks in Step 1',
+                    'Assuming POST bodies use URL encoding',
+                    'Assuming administrators use web browsers'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! HTTP is stateless. If step 2 does not re-verify authorization, an attacker can bypass step 1 entirely and call step 2 directly.'
+                explanation: 'Correct! Step 2 blindly trusted that Step 1 had already verified the user, leaving Step 2 completely unguarded.'
             },
             {
-                question: 'How should multi-step processes (like money transfers or role changes) be secured?',
+                question: 'Why can an attacker skip Step 1 completely on the web?',
                 options: [
-                    'Enforce full authorization checks on every single step of the workflow, or store intermediate workflow state in a secure server-side session',
-                    'Hide step 2 using CSS',
-                    'Require users to complete steps within 5 seconds'
+                    'Every HTTP request is independent; an attacker can send Step 2\'s parameters directly without visiting Step 1',
+                    'Web browsers automatically skip Step 1 forms',
+                    'Step 1 always returns 200 OK for regular users'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Every step in a multi-step pipeline must validate that the user is authorized to perform the action.'
+                explanation: 'Correct! Because HTTP requests are stateless, nothing forces a client to send Step 1 before Step 2.'
             },
             {
-                question: 'Which tool allows security testers to skip intermediary workflow steps and submit subsequent endpoints directly?',
+                question: 'How must developers secure multi-step operations?',
                 options: [
-                    'Burp Suite Repeater',
-                    'Windows Task Manager',
-                    'Visual Studio Code'
+                    'Enforce full session role and authorization checks on EVERY step of the workflow',
+                    'Hide the Step 2 button inside Step 1\'s HTML response',
+                    'Disable the browser Back button with JavaScript'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Burp Repeater allows sending custom HTTP requests directly to any endpoint without going through browser UI forms.'
+                explanation: 'Correct! Every single step handler must independently verify the user\'s session and permissions.'
             },
             {
-                question: 'What is another example of a multi-step access control flaw?',
+                question: 'Why wasn\'t hiding the Step 2 confirmation button behind Step 1 effective?',
                 options: [
-                    'Checkout order verification where payment confirmation can be posted directly without completing the credit card charge step',
-                    'Refreshing a webpage twice',
-                    'Closing a browser tab'
+                    'Attackers craft direct POST requests with confirmed=true without ever clicking Step 1',
+                    'Buttons are automatically clicked by PHP',
+                    'HTML forms cannot hide confirmation buttons'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Skipping payment or approval stages in checkout or transfer flows is a critical business logic and access control vulnerability.'
+                explanation: 'Correct! An attacker simply sends the Step 2 POST parameters directly to /admin-roles.'
             },
             {
-                question: 'Why does JavaScript form validation fail to prevent multi-step workflow bypasses?',
+                question: 'What happened in the two-door analogy when Door 2 skipped the badge check?',
                 options: [
-                    'Because client-side validation can be disabled or completely bypassed by sending HTTP requests directly to the server',
-                    'Because JavaScript cannot validate form inputs',
-                    'Because browsers do not execute JavaScript on POST requests'
+                    'Anyone walking directly up to Door 2 with a "Confirm" slip was let inside',
+                    'Door 1 locked both doors automatically',
+                    'Door 2 checked the badge a second time'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Client validation is purely for user experience; the server must validate all states and permissions.'
+                explanation: 'Correct! Skipping the first door and walking straight to Door 2 bypassed the entire checkpoint.'
             }
         ]
     },
@@ -1706,129 +2258,158 @@ export const labs = [
         httpMethod: 'GET',
         endpointPrefix: '/admin-roles',
         filterBadge: 'REFERER SPOOF',
+        telemetryMode: 'referer-gate',
         backendFile: 'referer_guard.php',
+        roadmapBadge: 'HEADER TRUST FLAW',
+        roadmapSummary: 'See why checking where a browser claims it came from is never a safe substitute for verifying who you are.',
+        storyChapter: 'Act 3 · Chapter 13: The Finale — "Trust Me, I Came From /admin"',
+        storyTitle: 'Referer Header Spoofing Bypass',
+        objective: 'Bypass the /admin-roles header check by spoofing Referer: https://academy.net/admin alongside ?username=wiener&action=upgrade (or ?username=carlos&action=delete).',
+        storyBridge: 'Final boss! After we bypassed their multi-step wizard in Lab 12, the devs noticed normal users only reach /admin-roles by clicking a button on /admin. So they wrote a rule: "Allow /admin-roles if the HTTP Referer header says you came from /admin!" (Note: "Referer" is a famous historical HTTP spelling mistake with one "r".) Can you spoof that header?',
+        defenderReaction: 'Dev Log: "Only an admin can load /admin, so if HTTP_REFERER contains /admin, the request MUST have come from a real admin!"',
+        companionDialogue: {
+            briefing: 'The Referer header is just a note written by the client\'s browser! Attach "Referer: https://academy.net/admin" to your request and beat the final chapter!',
+            solved: '13 OF 13 CLEARED! You proved that client headers like Referer can never replace server-side session checks. Answer the final 2 quiz questions to claim your Mastery Crown!',
+            blocked: '401 Unauthorized! Your request didn\'t carry a Referer header containing "/admin". Append "; Referer: https://academy.net/admin" to spoof it!'
+        },
+        vulnerabilitySummary: 'The /admin-roles handler attempts to enforce access control by checking whether the HTTP Referer header contains "/admin" instead of checking the user\'s session role. Because attackers control all outgoing request headers, spoofing Referer bypasses the guard.',
+        labAnalogy: 'A VIP room attendant who never checks your membership card—only asking "Did you walk through the VIP hallway?" and taking your word for it.',
         bullets: [
-            'The application enforces access controls by checking the HTTP <code>Referer</code> header: <code>if (strpos($_SERVER["HTTP_REFERER"], "/admin") !== false) allow()</code>.',
-            'Because the <code>Referer</code> header is sent by the client, an attacker can spoof it on any request.',
-            'Supplying <code>Referer: https://YOUR-LAB-ID.web-security-academy.net/admin</code> allows an ordinary user to invoke <code>/admin-roles?username=carlos&action=delete</code>.'
+            'The HTTP <code>Referer</code> header is an informational browser note meant for analytics/logging, not authentication or authorization.',
+            'The server checks <code>$_SERVER["HTTP_REFERER"]</code> for the string <code>/admin</code> instead of verifying the user\'s server-side session role.',
+            'Because clients control all outgoing HTTP headers, spoofing <code>Referer: https://academy.net/admin</code> lets a regular user run admin actions on <code>/admin-roles</code>.'
         ],
-        hint: 'Capture the GET /admin-roles request in Burp. Add or replace the Referer header with the URL of the /admin page to bypass the filter and delete carlos.',
+        hint: 'Add the header Referer: https://academy.net/admin to your /admin-roles request.',
         probes: [
-            { label: 'GET /admin-roles?action=delete (No Referer - 401)', value: '/admin-roles?username=carlos&action=delete' },
-            { label: '⚡ GET /admin-roles with Referer: /admin', value: '/admin-roles?username=carlos&action=delete ; Referer: https://academy.net/admin', isExploit: true }
+            { label: '/admin-roles?username=carlos&action=delete (401)', value: '/admin-roles?username=carlos&action=delete' },
+            { label: '⚡ Spoof Referer: /admin (Upgrade Wiener)', value: '/admin-roles?username=wiener&action=upgrade ; Referer: https://academy.net/admin', isExploit: true },
+            { label: '⚡ Spoof Referer: /admin (Delete Carlos)', value: '/admin-roles?username=carlos&action=delete ; Referer: https://academy.net/admin', isExploit: true }
         ],
         codeLines: [
             { num: 1, code: '<?php', active: true },
             { num: 2, code: '$referer = $_SERVER["HTTP_REFERER"] ?? "";', active: true },
-            { num: 3, code: '// Flaw: Trusting client-controlled Referer header as authorization proof!', active: false, comment: true },
+            { num: 3, code: '// FLAW: Trusts client-supplied Referer header instead of $_SESSION["role"]!', active: false, comment: true },
             { num: 4, code: 'if (strpos($referer, "/admin") === false) {', active: true },
             { num: 5, code: '    http_response_code(401); die("Unauthorized: Referer must be /admin");', active: true },
             { num: 6, code: '}', active: true },
-            { num: 7, code: 'deleteUser($_GET["username"]); echo "User deleted";', active: true }
+            { num: 7, code: 'handleAdminRoleAction($_GET["username"], $_GET["action"]);', active: true }
         ],
         simulate: (rawInput) => {
-            const hasAdminReferer = /Referer:.*\/admin/i.test(rawInput);
-            const isDeleteCarlos = /username=carlos.*action=delete|action=delete.*username=carlos/i.test(rawInput);
+            const input = String(rawInput || '').trim();
+            // Explicit Referer header pointing to /admin (not /admin-roles)
+            const hasAdminReferer = /Referer\s*:\s*[^\r\n;]*\/admin(?=$|\/|\?|#|\s|;)/i.test(input);
+            const urlPart = input.split(';')[0].trim();
+            const q = urlPart.includes('?') ? urlPart.slice(urlPart.indexOf('?') + 1) : '';
+            const params = new URLSearchParams(q);
+            const username = (params.get('username') || '').toLowerCase();
+            const action = (params.get('action') || '').toLowerCase();
 
-            if (hasAdminReferer && isDeleteCarlos) {
-                return {
+            const isUpgradeWiener = username === 'wiener' && action === 'upgrade';
+            const isDeleteCarlos = username === 'carlos' && action === 'delete';
+
+            if (hasAdminReferer && (isDeleteCarlos || isUpgradeWiener)) {
+                const outcomeText = isDeleteCarlos
+                    ? 'Carlos deleted successfully! Lab Solved.'
+                    : 'Wiener upgraded to Administrator! Lab Solved.';
+
+                return buildAuthResult({
                     steps: [
                         { label: '1. Injected Header', value: 'Referer: https://academy.net/admin', highlight: true },
-                        { label: '2. Server Check', value: 'strpos(referer, "/admin") !== false (Passed)', status: 'bypassed' },
+                        { label: '2. Server Check', value: 'strpos($referer, "/admin") !== false (Passed)', status: 'bypassed' },
                         { label: '3. Role Verification', value: 'None! Assumed Referer proves admin authorization', highlight: true },
-                        { label: '4. Action Result', value: 'Carlos deleted successfully! Lab Solved.', isTarget: true }
+                        { label: '4. Action Result', value: outcomeText, isTarget: true }
                     ],
                     filterSummary: 'REFERER HEADER SPOOFED',
-                    joinedPath: rawInput,
-                    canonicalPath: '/etc/passwd',
+                    joinedPath: input,
                     isTarget: true,
-                    output: 'HTTP/1.1 200 OK\n\n<h1>Admin Action Completed</h1>\n<p class="text-emerald-400">User carlos has been deleted! Lab Solved.</p>',
+                    output: `HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Admin Action Completed</h1>\n<p class="text-emerald-400">${outcomeText}</p>`,
                     activeLines: [1, 2, 4, 7],
-                    blocked: false
-                };
+                    companionMood: 'solved'
+                });
             }
 
             if (hasAdminReferer) {
-                return {
+                return buildAuthResult({
                     steps: [
                         { label: '1. Injected Header', value: 'Referer: /admin', highlight: true },
                         { label: '2. Server Check', value: 'Referer header check passed', status: 'bypassed' },
-                        { label: '3. Status', value: '200 OK (Supply delete params)' }
+                        { label: '3. Missing Params', value: 'Include username=wiener&action=upgrade or username=carlos&action=delete' }
                     ],
                     filterSummary: 'REFERER ACCEPTED',
-                    joinedPath: rawInput,
-                    canonicalPath: null,
-                    output: 'HTTP/1.1 200 OK\n\nAdmin endpoint unlocked. Supply username and action.',
+                    joinedPath: input,
+                    output: 'HTTP/1.1 200 OK\nContent-Type: text/plain\n\nAdmin endpoint unlocked via Referer! Supply username=wiener&action=upgrade or username=carlos&action=delete.',
                     activeLines: [1, 2, 4, 7],
-                    blocked: false
-                };
+                    companionMood: 'briefing',
+                    companionMessage: 'Referer spoof accepted! Include username=wiener&action=upgrade or username=carlos&action=delete.'
+                });
             }
 
-            return {
+            return buildAuthResult({
                 steps: [
-                    { label: '1. Request', value: rawInput },
-                    { label: '2. Referer Check', value: 'strpos(referer, "/admin") === false', status: 'blocked' },
+                    { label: '1. Request', value: input || '(empty)' },
+                    { label: '2. Referer Check', value: 'strpos($referer, "/admin") === false', status: 'blocked' },
                     { label: '3. Decision', value: '401 Unauthorized' }
                 ],
                 filterSummary: 'MISSING ADMIN REFERER',
-                joinedPath: rawInput,
-                canonicalPath: null,
+                joinedPath: input,
                 output: 'HTTP/1.1 401 Unauthorized\nContent-Type: text/plain\n\nUnauthorized: Referer header must originate from /admin.',
                 activeLines: [1, 2, 4, 5],
                 blocked: true,
                 statusCode: '401 Unauthorized',
-                blockReason: 'Server requires Referer header containing /admin.'
-            };
+                blockReason: 'Server requires Referer header containing /admin.',
+                companionMood: 'blocked'
+            });
         },
         quizPool: [
             {
-                question: 'Why is using the HTTP Referer header to enforce access control an insecure practice?',
+                question: 'Why is checking the HTTP Referer header unsafe for access control?',
                 options: [
-                    'Because the Referer header is generated by the client and can be freely modified, spoofed, or stripped using any HTTP proxy or script',
-                    'Because the Referer header can only be read on Mondays',
-                    'Because modern browsers automatically delete the Referer header'
+                    'All HTTP headers are sent by the client and can be freely forged or modified',
+                    'Referer headers can only be sent over POST requests',
+                    'Servers cannot read HTTP headers starting with R'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! The client controls all request headers. An attacker can set any Referer header value they wish in tools like Burp Suite or curl.'
+                explanation: 'Correct! Clients control all outgoing HTTP headers, so anyone can forge a trusted Referer value.'
             },
             {
-                question: 'What is the legitimate purpose of the HTTP Referer header?',
+                question: 'What was the Referer header actually designed for?',
                 options: [
-                    'Analytics and logging (identifying the address of the webpage that linked to the requested resource)',
-                    'Cryptographic identity verification',
-                    'Database query caching'
+                    'Informational analytics/logging to note which page linked to a request—never security enforcement',
+                    'Storing encrypted user passwords',
+                    'Replacing server-side user sessions'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Referer is an informational header for analytics and server logs, never an authentication or authorization mechanism.'
+                explanation: 'Correct! Referer is purely informational metadata for analytics and logging.'
             },
             {
-                question: 'Can the Referer header be relied upon as the sole defense against Cross-Site Request Forgery (CSRF)?',
+                question: 'Why did the developer\'s assumption ("only admins see /admin, so Referer: /admin proves admin identity") fail?',
                 options: [
-                    'No, because attackers can strip the Referer header using Referrer-Policy, or exploit open redirects to spoof trusted origins',
-                    'Yes, Referer is an unbreakable CSRF defense'
+                    'An attacker does not need to visit /admin to type /admin into the Referer header',
+                    'Because /admin uses PHP instead of Node.js',
+                    'Because Referer headers are automatically generated by databases'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Referrer headers can be omitted or manipulated; robust anti-CSRF defenses require unpredictable, cryptographically random CSRF tokens.'
+                explanation: 'Correct! Any client or HTTP tool can type whatever Referer header string the server checks for.'
             },
             {
-                question: 'How should the server properly restrict administrative actions like /admin-roles?action=delete?',
+                question: 'How should /admin-roles actually enforce authorization?',
                 options: [
-                    'Verify the authenticated user\'s role stored in the server session, completely ignoring the Referer header',
-                    'Check the User-Agent header instead',
-                    'Convert the Referer header to uppercase'
+                    'Verify the authenticated user\'s role stored in the server-side session, ignoring Referer',
+                    'Check that the Referer header uses HTTPS',
+                    'Require the Referer header to match /admin-roles'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Authorization must be validated against the authenticated session role, never unverified client headers.'
+                explanation: 'Correct! Authorization must rely solely on server-side session identity and role checks.'
             },
             {
-                question: 'Why do browsers sometimes omit the Referer header automatically during normal navigation?',
+                question: 'What happens when a normal user calls /admin-roles without a /admin Referer header?',
                 options: [
-                    'When navigating from an HTTPS site to an HTTP site, or when restricted by the site\'s Referrer-Policy (e.g. no-referrer)',
-                    'When the user opens more than 3 tabs',
-                    'When the page has too many images'
+                    'The server rejects it with 401 Unauthorized',
+                    'The server redirects to /robots.txt',
+                    'The server upgrades the user automatically'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Browser privacy policies and HTTPS downgrade protections frequently suppress the Referer header.'
+                explanation: 'Correct! Without the spoofed header containing /admin, the vulnerable guard returns 401 Unauthorized.'
             }
         ]
     }
