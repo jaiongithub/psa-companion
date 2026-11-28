@@ -23,25 +23,25 @@ export const moduleMetadata = {
 
 export const fundamentals = {
     title: 'Fundamentals & Normal Behavior',
-    subtitle: 'Core concepts, practical examples, and real-world analogies',
+    subtitle: 'Core concepts, POSIX filesystem invariants, and real-world analogies',
     pillars: [
         {
             number: '01',
-            title: 'What is Path Traversal?',
+            title: 'Why Path Traversal Occurs',
             color: 'text-sky-400',
-            description: 'A flaw where a website accepts filenames from users (like <code class="text-slate-200">?file=report.pdf</code>) and opens them directly from disk. If the server doesn\'t restrict the path, an attacker can look outside the intended folder and read sensitive operating system files.'
+            description: 'Path traversal arises from an <strong>impedance mismatch</strong>: application code performs lexical string concatenation (e.g. <code>base + filename</code>), but the operating system resolves semantic filesystem inodes. An input like <code>../../../etc/passwd</code> textually begins with the base directory, yet semantically climbs directly to system root.'
         },
         {
             number: '02',
-            title: 'The Filing Cabinet Analogy',
+            title: 'The Corporate Archive Analogy',
             color: 'text-emerald-400',
-            description: 'Imagine asking an office clerk for a file inside a cabinet labeled <em>Public Brochures</em>. If you ask for <em>"../../Confidential/Payroll.xlsx"</em>, a careless clerk follows the instructions, steps out of the brochure cabinet, and hands you private payroll records.'
+            description: 'Imagine asking an archivist stationed in the basement <em>Public Brochure Archive</em> (<code>/var/www/images/</code>) for a file. If you request <em>"Exit room, walk up 3 flights, open HR Payroll"</em> (<code>../../../etc/passwd</code>), a careless clerk follows the directional parent steps literally, walks out of the basement, and hands you confidential executive records.'
         },
         {
             number: '03',
-            title: 'Why Does It Happen?',
+            title: 'POSIX Root Ceiling Invariance',
             color: 'text-amber-400',
-            description: 'Developers often join user input directly to a base folder path using string addition (<code class="text-slate-200">base + input</code>). Because the operating system interprets <code class="text-slate-200">../</code> as "step up to the parent directory", each pair climbs one directory higher toward the system root.'
+            description: 'In Unix/POSIX filesystems, the root directory <code>/</code> is its own parent: <code>/.. == /</code>. Climbing above root safely halts at root. Because excessive <code>../</code> tokens simply clamp at <code>/</code>, attackers can reliably reach system configuration files without knowing the exact folder depth of the web root.'
         }
     ]
 };
