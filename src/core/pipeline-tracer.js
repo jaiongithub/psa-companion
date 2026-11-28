@@ -24,8 +24,12 @@ export class PipelineTracer {
             result.steps?.some(s => s.isTarget)
         );
 
+        const shortCode = result.statusCode ? result.statusCode.split(' ')[0] : null;
+        const isNon200 = Boolean(shortCode && !shortCode.startsWith('200'));
+        const isProbeSkip = Boolean(result.verdictLabel && /PROBE|SKIPPED/i.test(result.verdictLabel));
+
         const node4Text = result.blocked
-            ? 'Blocked'
+            ? (result.statusCode || 'Blocked')
             : (result.output ? result.output.split('\n')[0] : (result.canonicalPath || 'Executed'));
 
         const stages = [
@@ -39,8 +43,10 @@ export class PipelineTracer {
             {
                 nodeId: 'pipe-node-2',
                 left: '37%',
-                tag: result.blocked ? '02 BLOCK' : '02 CLEAN',
-                text: result.blocked ? '403 Rejected' : truncate(result.steps?.[1]?.value || rawInput, 22),
+                tag: result.blocked ? '02 BLOCK' : (isProbeSkip ? '02 SKIP' : (isNon200 && !isHit ? '02 CHECK' : '02 CLEAN')),
+                text: result.blocked
+                    ? (result.statusCode ? truncate(result.statusCode, 22) : '403 Rejected')
+                    : truncate(result.steps?.[1]?.value || rawInput, 22),
                 style: result.blocked
                     ? 'border-rose-500 text-rose-300 bg-rose-950'
                     : 'border-amber-400 text-amber-300 bg-slate-900'
@@ -57,13 +63,17 @@ export class PipelineTracer {
             {
                 nodeId: 'pipe-node-4',
                 left: '89%',
-                tag: result.blocked ? '403' : (isHit ? '200 HIT' : 'OS'),
-                text: result.blocked ? 'Blocked' : truncate(node4Text, 22),
+                tag: result.blocked
+                    ? (shortCode || '403')
+                    : (isHit ? (shortCode ? `${shortCode} HIT` : '200 HIT') : (shortCode || 'OS')),
+                text: result.blocked ? (result.statusCode ? truncate(result.statusCode, 22) : 'Blocked') : truncate(node4Text, 22),
                 style: result.blocked
                     ? 'border-rose-500 text-rose-300 bg-rose-950'
                     : isHit
                         ? 'border-emerald-400 text-emerald-300 bg-emerald-950'
-                        : 'border-cyan-400 text-cyan-300 bg-slate-900'
+                        : isNon200
+                            ? 'border-amber-400 text-amber-300 bg-slate-900'
+                            : 'border-cyan-400 text-cyan-300 bg-slate-900'
             }
         ];
 
@@ -114,12 +124,24 @@ export class PipelineTracer {
         if (val2) val2.textContent = result.steps?.[1]?.value || 'Clean';
         if (val3) val3.textContent = result.joinedPath || result.executedCommand || rawInput;
         if (status4) {
+            const code = result.statusCode || '200 OK';
+            const is200 = code.startsWith('200');
             if (result.blocked) {
                 status4.textContent = result.statusCode || '403 Forbidden';
                 status4.className = 'text-[10px] font-mono px-1.5 rounded bg-rose-500/20 text-rose-300';
             } else if (isHit) {
-                status4.textContent = result.canonicalPath === '/etc/passwd' && !result.output ? '200 HIT /etc/passwd' : '200 HIT EXPLOIT';
+                if (!is200) {
+                    status4.textContent = `${code.split(' ')[0]} HIT LEAK`;
+                } else {
+                    status4.textContent = result.canonicalPath === '/etc/passwd' && !result.output ? '200 HIT /etc/passwd' : '200 HIT EXPLOIT';
+                }
                 status4.className = 'text-[10px] font-mono px-1.5 rounded bg-emerald-500/20 text-emerald-300 font-bold';
+            } else if (!is200) {
+                status4.textContent = code;
+                const isAmber = code.startsWith('302') || code.startsWith('400');
+                status4.className = isAmber
+                    ? 'text-[10px] font-mono px-1.5 rounded bg-amber-500/20 text-amber-300 font-bold'
+                    : 'text-[10px] font-mono px-1.5 rounded bg-slate-800 text-slate-300';
             } else {
                 status4.textContent = '200 OK';
                 status4.className = 'text-[10px] font-mono px-1.5 rounded bg-slate-800 text-slate-300';

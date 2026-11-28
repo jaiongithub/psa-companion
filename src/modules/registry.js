@@ -2,14 +2,14 @@
  * Master Registry of Vulnerability Modules
  * All modules are named strictly by vulnerability domain without sequential numbering.
  */
-import { moduleMetadata as pathTraversalMeta, fundamentals as pathTraversalFundamentals, labs as pathTraversalLabs } from './path-traversal/module.config.js?v=20261128c';
-import { arenaScenarios as pathTraversalArena } from './path-traversal/arena.config.js?v=20261128c';
+import { moduleMetadata as pathTraversalMeta, fundamentals as pathTraversalFundamentals, labs as pathTraversalLabs } from './path-traversal/module.config.js?v=20261128d';
+import { arenaScenarios as pathTraversalArena } from './path-traversal/arena.config.js?v=20261128d';
 
-import { moduleMetadata as commandInjectionMeta, fundamentals as commandInjectionFundamentals, labs as commandInjectionLabs } from './command-injection/module.config.js?v=20261128c';
-import { arenaScenarios as commandInjectionArena } from './command-injection/arena.config.js?v=20261128c';
+import { moduleMetadata as commandInjectionMeta, fundamentals as commandInjectionFundamentals, labs as commandInjectionLabs } from './command-injection/module.config.js?v=20261128d';
+import { arenaScenarios as commandInjectionArena } from './command-injection/arena.config.js?v=20261128d';
 
-import { moduleMetadata as accessControlMeta, fundamentals as accessControlFundamentals, labs as accessControlLabs } from './access-control/module.config.js?v=20261128c';
-import { arenaScenarios as accessControlArena } from './access-control/arena.config.js?v=20261128c';
+import { moduleMetadata as accessControlMeta, fundamentals as accessControlFundamentals, labs as accessControlLabs } from './access-control/module.config.js?v=20261128d';
+import { arenaScenarios as accessControlArena } from './access-control/arena.config.js?v=20261128d';
 
 export const MODULE_REGISTRY = {
     'path-traversal': {
@@ -41,7 +41,7 @@ export const MODULE_REGISTRY = {
         fundamentals: accessControlFundamentals,
         labs: accessControlLabs,
         arena: accessControlArena,
-        learnPage: 'learn.html',
+        learnPage: 'learn-access-control.html',
         motionGraphicType: 'access-control-boundary',
         status: 'available'
     },
