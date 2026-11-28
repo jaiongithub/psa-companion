@@ -9,7 +9,7 @@
 1. **100% Client-Side Static Frontend:** Pure ES modules, HTML, Tailwind CSS, SVG/SMIL/Canvas/JS animations. Zero backend server, database, or external API dependencies.
 2. **Deterministic, Safe Simulation:** Simulate vulnerable behavior deterministically in JavaScript (`src/engines/`). Never execute real OS commands, live exploits, or outbound attacks.
 3. **Git Branch Protection:** Never commit to or merge into `main` without explicit Product Owner approval. Develop on feature branches and verify locally (`http://localhost:8080/`).
-4. **Real Browser Verification:** Every UI, animation, simulation, and quiz flow must be verified interactively in the browser—never rely on code compilation or syntax checks alone.
+4. **Real Browser Verification & Zero-Cache Local Dev:** Every UI, animation, simulation, and quiz flow must be verified in a live browser (`http://localhost:8080/` served with `Cache-Control: no-store` + cache-busted ES imports on JS edits). If Chrome DevTools MCP cannot connect, agents MUST verify the live rendered DOM via headless browser inspection (`msedge.exe --headless --dump-dom`) across multiple labs—never mark UI verification passed from static checks alone.
 
 ---
 
@@ -33,7 +33,7 @@ The audience consists of **absolute beginners**. Enforce **gradual cognitive loa
   4. **Stage 3: 2-Question Randomized Concept Quiz & PortSwigger Launchpad**
 * **Scalable Unified Navigation:** Use ONE unified, searchable header Lab Picker dropdown (`[ ‹ Prev ] [ Lab XX ▾ ] [ Next › ]`) that scales cleanly to 30+ labs. Never add competing lab rails, dot steppers, or extra drawers.
 * **Narrative Continuity ("Defender vs. Attacker" Chronicles):** Bridge every lab as a continuous story (*"After you breached Lab 1, the devs panicked and added Filter X... they think they're safe, haha—let's see what they missed"*).
-* **Reactive Animated Companion ("Byte"):** Include our animated cyber-robot companion with mood states (`briefing`, `solved`, `blocked`) that reacts to learner probes and guides them conversationally.
+* **Reactive Animated Companion ("Byte") & Explicit Lab Objective:** Include our animated cyber-robot companion with mood states (`briefing`, `solved`, `blocked`) that clearly states the lab's **`objective`** upfront (`🎯 OBJECTIVE:`), reacts to learner probes, and never falls back to identical constant text across labs.
 * **Module Completion Celebration:** Clearing all labs triggers a joyful celebration modal with canvas confetti, crowned companion animation, and mastery metrics.
 
 ---

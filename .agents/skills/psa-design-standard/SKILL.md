@@ -22,7 +22,7 @@ This skill captures the validated design standards of **PSA Companion**, distill
 ## 2. Lab Cockpit (`module.html`) = Focused Story + Practice
 * **Natural Vertical Flow:** Never lock complex educational screens inside `100vh`. Let learners scroll naturally through distinct, uncrowded stages:
   1. **Lab Header & Status** (title, difficulty, hint toggle, readiness pills)
-  2. **Narrative Companion Card ("Byte")**
+  2. **Narrative Companion Card ("Byte") & Explicit Lab Objective** — Must define `lab.objective` rendered inside `#lab-objective-text` (`🎯 OBJECTIVE:`), plus `storyConnectionBadge` (`Continues from Lab XX Breach →`), Defender Belief, and Byte's reactive briefing. Never display constant fallback strings across labs.
   3. **Stage 1: Lab Context Upfront** — Lab-specific vulnerability summary, everyday analogy, 3 tactical takeaways, and syntax-highlighted simulated backend code.
   4. **Stage 2: Interactive Exploit Sandbox & Live Telemetry** — Request builder, quick-probe chips, live 4-stage packet tracer, system state visualization, and HTTP response inspector.
   5. **Stage 3: 2-Question Concept Check Quiz & PortSwigger Launchpad**.
