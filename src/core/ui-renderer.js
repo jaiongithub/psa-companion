@@ -7,6 +7,7 @@ import { DEFAULT_VFS_TREE_NODES } from '../engines/posix-vfs-engine.js';
 import { ConfinementBoundaryMotionGraphic } from '../../assets/motion-graphics/confinement-boundary.js';
 import { CommandInjectionMotionGraphic } from '../../assets/motion-graphics/command-injection-boundary.js';
 import { AccessControlMotionGraphic } from '../../assets/motion-graphics/access-control-boundary.js';
+import { renderCompanionSvg, launchCelebrationConfetti, stopCelebrationConfetti } from '../../assets/motion-graphics/cyber-companion.js';
 
 export class UIRenderer {
     constructor({ moduleConfig, arenaConfig, stateManager, pipelineTracer, quizEngine, router }) {
@@ -69,6 +70,26 @@ export class UIRenderer {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     this.executePayload(true);
+                }
+            });
+        }
+
+        // Module Celebration Modal Close Button
+        const closeCelebBtn = document.getElementById('close-celebration-btn');
+        if (closeCelebBtn) {
+            closeCelebBtn.addEventListener('click', () => this.closeModuleCelebration());
+        }
+
+        // Header Progress Container (Click to view victory celebration if complete)
+        const progressContainer = document.getElementById('compact-progress-container');
+        if (progressContainer) {
+            progressContainer.addEventListener('click', () => {
+                const totalLabs = this.moduleConfig.labs.length;
+                const completedCount = this.moduleConfig.labs.filter(l => this.stateManager.isLabComplete(l)).length;
+                if (completedCount === totalLabs && totalLabs > 0) {
+                    this.showModuleCelebration();
+                } else {
+                    this.showToast('Module In Progress', `You have cleared ${completedCount} of ${totalLabs} labs. Master all to unlock the victory celebration!`, 'cyan');
                 }
             });
         }
@@ -185,6 +206,11 @@ export class UIRenderer {
         if (analogySummaryEl) {
             analogySummaryEl.textContent = lab.labAnalogy || '';
         }
+
+        // Render Companion Mascot & Narrative Continuity Bridge
+        const labProg = this.stateManager.getLabProgress(lab.id);
+        const initialMood = labProg.sandboxSolved ? 'solved' : 'briefing';
+        this.renderCompanionStory(lab, initialMood);
 
         // Header info
         const badgeEl = document.getElementById('lab-badge');
@@ -550,6 +576,7 @@ export class UIRenderer {
 
             if (this.stateManager.isLabComplete(lab)) {
                 this.showToast('Lab Readiness Unlocked!', `You are ready to solve "${lab.title}" on PortSwigger Academy.`, 'emerald');
+                this.checkModuleCompletion(true);
             }
         });
     }
@@ -579,6 +606,15 @@ export class UIRenderer {
             result.steps?.some(s => s.isTarget)
         );
 
+        // Update Interactive Companion Mascot Mood & Speech
+        if (isExploitHit) {
+            this.renderCompanionStory(lab, 'solved');
+        } else if (result.blocked) {
+            this.renderCompanionStory(lab, 'blocked');
+        } else {
+            this.renderCompanionStory(lab, prog.sandboxSolved ? 'solved' : 'briefing');
+        }
+
         if (isExploitHit && !prog.sandboxSolved) {
             prog.sandboxSolved = true;
             this.stateManager.save();
@@ -588,6 +624,7 @@ export class UIRenderer {
             this.showToast('Target Executed!', successMsg, 'emerald');
             this.renderSidebar();
             this.updateReadinessUI();
+            this.checkModuleCompletion(true);
         }
 
         // 1. Render Backend Source Code
@@ -1081,6 +1118,9 @@ export class UIRenderer {
                 btnText.textContent = 'Complete Sandbox & Quiz to Unlock';
             }
         }
+
+        // Update overall module completion & compact header badge
+        this.checkModuleCompletion(false);
     }
 
     toggleExploreMode() {
@@ -1415,5 +1455,128 @@ export class UIRenderer {
             toast.classList.add('opacity-0', 'translate-y-2');
             setTimeout(() => toast.remove(), 300);
         }, 4200);
+    }
+
+    // ==========================================
+    // INTERACTIVE COMPANION & NARRATIVE STORY ARC
+    // ==========================================
+    renderCompanionStory(lab, mood = 'briefing') {
+        const host = document.getElementById('companion-mascot-host');
+        if (host) {
+            host.innerHTML = renderCompanionSvg({ mood, width: 110, height: 120 });
+        }
+
+        const chapterBadge = document.getElementById('story-chapter-badge');
+        if (chapterBadge) {
+            chapterBadge.textContent = lab.storyChapter ? lab.storyChapter.split(':')[0].toUpperCase() : `CHAPTER ${lab.number}`;
+        }
+
+        const storyTitle = document.getElementById('story-title');
+        if (storyTitle) {
+            storyTitle.textContent = lab.storyTitle || `Lab ${lab.number} Story Arc`;
+        }
+
+        const storyBridgeText = document.getElementById('story-bridge-text');
+        if (storyBridgeText) {
+            storyBridgeText.textContent = lab.storyBridge || lab.vulnerabilitySummary || '';
+        }
+
+        const defenderNote = document.getElementById('story-defender-note');
+        if (defenderNote) {
+            defenderNote.textContent = lab.defenderReaction || 'Dev Log: "Input check deployed. Our servers are safe."';
+        }
+
+        const speechBubble = document.getElementById('companion-speech-bubble');
+        const statusBadge = document.getElementById('companion-status-badge');
+
+        if (speechBubble && lab.companionDialogue) {
+            if (mood === 'solved') {
+                speechBubble.textContent = lab.companionDialogue.solved;
+                if (statusBadge) {
+                    statusBadge.textContent = 'BYTE // TARGET BREACHED!';
+                    statusBadge.className = 'text-emerald-400 font-bold';
+                }
+            } else if (mood === 'blocked') {
+                speechBubble.textContent = lab.companionDialogue.blocked;
+                if (statusBadge) {
+                    statusBadge.textContent = 'BYTE // DEFENSE DETECTED';
+                    statusBadge.className = 'text-rose-400 font-bold';
+                }
+            } else {
+                speechBubble.textContent = lab.companionDialogue.briefing;
+                if (statusBadge) {
+                    statusBadge.textContent = 'BYTE // TACTICAL GUIDE';
+                    statusBadge.className = 'text-cyan-300';
+                }
+            }
+        }
+    }
+
+    // ==========================================
+    // MODULE COMPLETION & CELEBRATION
+    // ==========================================
+    checkModuleCompletion(showCelebrationIfDone = true) {
+        if (!this.moduleConfig || !Array.isArray(this.moduleConfig.labs)) return false;
+
+        const totalLabs = this.moduleConfig.labs.length;
+        const completedCount = this.moduleConfig.labs.filter(l => this.stateManager.isLabComplete(l)).length;
+
+        // Update Compact Progress Badge in Header
+        const progressLabel = document.getElementById('compact-progress-label');
+        const progressDot = document.getElementById('compact-progress-dot');
+        const progressContainer = document.getElementById('compact-progress-container');
+
+        if (progressLabel) {
+            progressLabel.textContent = `${completedCount}/${totalLabs}`;
+        }
+
+        if (completedCount === totalLabs && totalLabs > 0) {
+            if (progressDot) {
+                progressDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+            }
+            if (progressLabel) {
+                progressLabel.className = 'text-emerald-400 font-bold';
+            }
+            if (progressContainer) {
+                progressContainer.title = 'Module Mastery 100%! Click to view Victory Celebration 🏆';
+            }
+            if (showCelebrationIfDone) {
+                this.showModuleCelebration();
+            }
+            return true;
+        } else {
+            if (progressDot) {
+                progressDot.className = completedCount > 0 ? 'w-2 h-2 rounded-full bg-cyan-400' : 'w-2 h-2 rounded-full bg-slate-600';
+            }
+            if (progressLabel) {
+                progressLabel.className = completedCount > 0 ? 'text-cyan-300 font-semibold' : 'text-slate-400 font-normal';
+            }
+            return false;
+        }
+    }
+
+    showModuleCelebration() {
+        const modal = document.getElementById('module-celebration-modal');
+        const canvas = document.getElementById('celebration-confetti-canvas');
+        const mascotHost = document.getElementById('celebration-mascot-host');
+
+        if (!modal) return;
+        modal.classList.remove('hidden');
+
+        if (mascotHost) {
+            mascotHost.innerHTML = renderCompanionSvg({ mood: 'solved', width: 130, height: 140, showCrown: true });
+        }
+
+        if (canvas) {
+            launchCelebrationConfetti(canvas);
+        }
+    }
+
+    closeModuleCelebration() {
+        const modal = document.getElementById('module-celebration-modal');
+        if (modal) {
+            modal.classList.add('hidden');
+        }
+        stopCelebrationConfetti();
     }
 }

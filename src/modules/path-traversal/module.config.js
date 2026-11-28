@@ -55,6 +55,15 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-simple',
         filterBadge: 'NO FILTER',
         backendFile: 'image_loader.py',
+        storyChapter: 'Chapter 1: The Careless Developer & The Open Door',
+        storyTitle: 'Zero Defenses: Direct String Concatenation',
+        storyBridge: 'Welcome aboard, security researcher! Our target is an internal image delivery service. The developers were in a hurry to launch and assumed users would only ever request legitimate image filenames like 218.png. They simply glued whatever filename we pass directly onto /var/www/images/ without a single check! Let\'s show them why trusting user input is fatal by walking straight into /etc/passwd.',
+        defenderReaction: 'Dev Log: "Why would anyone type anything except a filename? It works on my machine!"',
+        companionDialogue: {
+            briefing: 'Welcome, operative! The developers left the front door wide open. Stack three "../" tokens to climb out of the basement folder into /etc/passwd!',
+            solved: 'Boom! Direct hit! /etc/passwd exfiltrated. The developers have no idea what just hit them. Answer the quiz to claim your readiness badge!',
+            blocked: 'Wait! This lab has no filters. If you didn\'t reach /etc/passwd, double check your climb depth!'
+        },
         vulnerabilitySummary: 'The application appends the user-supplied filename directly to the base directory path without any validation or filtering. By inserting parent directory tokens (../../../), an attacker can escape the web folder and read sensitive operating system files like /etc/passwd.',
         labAnalogy: 'Asking an archive clerk stationed in a basement brochure room for documents, but including instructions to climb the stairs out of the room into the executive suite.',
         bullets: [
@@ -158,6 +167,15 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-absolute-path-bypass',
         filterBadge: 'BLOCKS ../',
         backendFile: 'image_loader.js',
+        storyChapter: 'Chapter 2: The Panicked Patch & The Forgotten Elevator',
+        storyTitle: 'Naive Blacklist: Blocking Traversal Sequences',
+        storyBridge: 'Alert! The sysadmin noticed our ../../../etc/passwd requests in the server logs from Lab 1 and sounded the emergency alarm! The developer hastily rushed out a patch: "Contains ../? BLOCKED!" They patted themselves on the back and went to lunch, thinking their server is bulletproof... ha ha! But they don\'t realize that standard path resolution functions (like path.resolve) reset straight to the root filesystem whenever a path starts with a leading slash "/"! They locked the staircase, but left the express elevator wide open!',
+        defenderReaction: 'Dev Log: "Hah! I added a check for ../! Attackers can never climb directories now! We are 100% secure!"',
+        companionDialogue: {
+            briefing: 'They blocked "../", thinking they outsmarted us! But what happens if you supply an absolute path starting with "/"? Let\'s show them why naive blocklists fail!',
+            solved: 'Haha, look at that! The server discarded /var/www/images/ completely and handed us root files! Another naive blocklist crushed!',
+            blocked: 'Aha! Their new filter caught your "../" climb! Remember their patch: avoid relative climbing. How else can you specify a POSIX file path?'
+        },
         vulnerabilitySummary: 'The application explicitly blocks relative climbing tokens like "../", but standard path resolution functions (like path.resolve or os.path.join) reset to the computer root whenever an argument begins with a leading slash "/". Supplying an absolute path like "/etc/passwd" completely bypasses the filter.',
         labAnalogy: 'The building guard blocks visitors from walking up the basement staircase, but leaves the elevator button to the executive suite completely unlocked.',
         bullets: [
@@ -284,6 +302,15 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-sequences-stripped-non-recursively',
         filterBadge: 'STRIP ../ (1x)',
         backendFile: 'sanitize.php',
+        storyChapter: 'Chapter 3: The Broken Paper Shredder',
+        storyTitle: 'Sanitization Anti-Pattern: Single-Pass Non-Recursive Strip',
+        storyBridge: 'Total chaos in the dev sprint! After our absolute path bypass in Lab 2, management demanded a complete overhaul. A junior developer suggested: "Why don\'t we just strip and delete ../ from their input with str_replace()?" Brilliant idea, right? WRONG! Their sanitizer only runs once in a single non-recursive pass. If we nest a traversal token inside another—like "....//"—their filter dutifully shreds the inner "../", pulling the outer dots and slash together like an accordion to reconstruct a brand new "../"! They built a shredder that pieces the attack back together for us!',
+        defenderReaction: 'Dev Log: "I replaced ../ with an empty string! Even if they type ../, it vanishes into thin air! Unhackable!"',
+        companionDialogue: {
+            briefing: 'The devs think deleting "../" once saves them. Nest your payload! When they delete the middle "../" from "....//", the outer characters snap together into a lethal climb!',
+            solved: 'Magnificent! The single-pass filter reassembled our payload for us! That is why mutating user input is a dangerous anti-pattern. Take the quiz and advance!',
+            blocked: 'Caught! If you sent plain "../", their shredder erased it. You need to nest it ("....//") so the deletion creates the "../" you need!'
+        },
         vulnerabilitySummary: 'The application attempts to clean inputs by stripping "../" once in a single non-recursive pass. When an attacker sends nested sequences like "....//", removing the middle "../" causes the outer characters to collapse inwards and reform a live "../" traversal token.',
         labAnalogy: 'Cutting the middle out of an accordion sandwich: when the center slice is pulled out, the two ends snap together into the exact same shape.',
         bullets: [
@@ -389,6 +416,15 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-sequences-stripped-with-superfluous-url-decode',
         filterBadge: 'DOUBLE DECODE',
         backendFile: 'gateway_filter.java',
+        storyChapter: 'Chapter 4: The Sleepy Proxy & The Double Agent',
+        storyTitle: 'Architectural Mismatch: Superfluous URL-Decode',
+        storyBridge: 'The company finally got serious and purchased an expensive enterprise Web Application Firewall (WAF) to sit in front of the application. The WAF inspects every request and blocks any literal "../". But here is the twist: the WAF URL-decodes the request once to inspect it. Meanwhile, the sleepy backend developer ALSO wrote a redundant URLDecoder.decode() inside the application code! If we double-URL-encode our dots and slashes (%252e%252e%252f), the WAF decodes %25 to %—seeing harmless %2e%2e%2f and waving it through. Then the backend decodes it a second time into live "../"! Double the decode, double the fun!',
+        defenderReaction: 'Dev Log: "We deployed a commercial WAF that drops any packet containing traversal tokens. Our backend is completely insulated!"',
+        companionDialogue: {
+            briefing: 'WAF at the gate, redundant decoder at the back! Single-encoding gets caught because the WAF decodes before checking. Double-encode with %252e%252e%252f to slip past the gate!',
+            solved: 'Perfection! The WAF saw harmless hex codes, but the backend turned it right back into "../"! Architectural mismatches are an attacker\'s goldmine!',
+            blocked: 'WAF alarm sounded! The front-end proxy caught a single-decoded "../". Remember: encode the "%" as "%25" so it survives Pass 1!'
+        },
         vulnerabilitySummary: 'A front-end web server or reverse proxy inspects input after a single URL-decode, passing benign-looking "%2e%2e%2f" tokens. Then the back-end application redundantly URL-decodes the parameter a second time, restoring the dangerous "../" sequence right before reading the file.',
         labAnalogy: 'A double-sealed envelope: the front desk security inspects the outer envelope and finds harmless cipher text, but the recipient unpeels the inner layer to reveal the hidden command.',
         bullets: [
@@ -513,6 +549,15 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-validate-start-of-path',
         filterBadge: 'PREFIX CHECK',
         backendFile: 'media_controller.go',
+        storyChapter: 'Chapter 5: The Clueless Bouncer at the Revolving Door',
+        storyTitle: 'Validation Ordering Flaw: Validation of Start of Path',
+        storyBridge: 'The developers are exasperated now. They threw away the blacklists and said: "Enough is enough! The input MUST strictly start with /var/www/images/ or we throw a 403 Forbidden error!" Sounds like a solid whitelist check, right? Well, look at their source code: they check the string prefix BEFORE canonicalizing the path! As long as our request starts with /var/www/images/, their bouncer smiles and lets us enter the building. But once inside, we immediately use ../../../ to climb out the back window! A bouncer who only watches the entrance cannot stop you from taking the emergency exit.',
+        defenderReaction: 'Dev Log: "Strict prefix validation implemented! Every single request must start with /var/www/images/. There is mathematically no way out now!"',
+        companionDialogue: {
+            briefing: 'They require the path to start with /var/www/images/. Give them what they want! Satisfy their prefix check at the start, then climb up immediately afterward with ../../../!',
+            solved: 'Target compromised! The prefix check was satisfied, but the operating system followed the parent directories right out of the folder! Excellent reconnaissance!',
+            blocked: 'Access Denied: Path must begin with /var/www/images/. Give the bouncer the prefix they demand, then traverse!'
+        },
         vulnerabilitySummary: 'The application enforces that the requested path must begin with the expected base directory (/var/www/images/). However, because it fails to canonicalize the path before checking, attackers can include the required prefix and immediately append relative climbing sequences right after it (/var/www/images/../../../etc/passwd).',
         labAnalogy: 'A building entrance that only checks if you step in through the main front revolving door, but ignores where you walk once you are inside the lobby.',
         bullets: [
@@ -636,6 +681,15 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-validate-file-extension-null-byte-bypass',
         filterBadge: 'NULL BYTE %00',
         backendFile: 'legacy_image.c / php',
+        storyChapter: 'Chapter 6: The Poison Pill & The Ancient C Curse',
+        storyTitle: 'Memory Model Divergence: File Extension Null Byte Bypass',
+        storyBridge: 'The final boss! The security team declared: "No more path gimmicks! The requested file MUST end with an approved image extension: .png!" If the string doesn\'t end in .png, the server instantly aborts. It seems airtight—/etc/passwd definitely does not end in .png! But the application runs on a legacy C runtime (or older PHP). In the C programming language, strings are not stored with length headers; they end at the first null byte (0x00). If we inject a URL-encoded null byte %00 followed by .png, the high-level suffix check sees .png and approves it, but the low-level C open() syscall terminates at the null byte, opening /etc/passwd! Deliver the final strike and claim total victory!',
+        defenderReaction: 'Dev Log: "All files must end with .png. Passwd does not end with .png. We win. Case closed."',
+        companionDialogue: {
+            briefing: 'The final line of defense! The server demands .png at the end. Use a null byte %00 as a poison pill to truncate the path in the OS kernel while satisfying the extension check!',
+            solved: 'VICTORY! The null byte terminated the string in memory, completely blindfolding the OS syscall! You have mastered all 6 Directory Traversal battlegrounds!',
+            blocked: 'Rejected: Filename must end with an approved extension (.png). Make sure your payload ends with %00.png!'
+        },
         vulnerabilitySummary: 'The application enforces that the filename parameter must end with an approved extension like ".png". In legacy C-backed runtimes, a null byte (%00 / 0x00) marks the end of a string in memory. Appending "%00.png" satisfies the high-level suffix validation check while the operating system syscall stops reading at the null byte, opening /etc/passwd instead.',
         labAnalogy: 'Writing a real destination address in permanent ink, followed by an invisible eraser symbol and a fake label to fool the postal inspector.',
         bullets: [
