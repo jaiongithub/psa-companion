@@ -192,6 +192,22 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Windows vs. POSIX Environment Comparison -->
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono">
+                <div class="space-y-1">
+                    <span class="text-amber-400 font-bold uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                        <span>💡 Cross-Platform Nuance: Linux/POSIX vs. Windows</span>
+                    </span>
+                    <p class="text-slate-300 font-sans text-xs leading-relaxed">
+                        While Linux/POSIX targets standard system files like <code class="text-emerald-300">/etc/passwd</code> using forward slashes (<code class="text-cyan-300">/</code>), Windows backends accept both backslashes and forward slashes (<code class="text-amber-300">..\</code> and <code class="text-amber-300">../</code>) to reach targets like <code class="text-emerald-300">..\..\windows\win.ini</code> or <code class="text-emerald-300">C:\windows\system32\drivers\etc\hosts</code>.
+                    </p>
+                </div>
+                <div class="shrink-0 flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyan-300 text-[11px]">POSIX: /etc/passwd</span>
+                    <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-amber-300 text-[11px]">Windows: ..\win.ini</span>
+                </div>
+            </div>
         </section>
 
         <!-- SECTION 2: THE REAL-WORLD ANALOGY -->
