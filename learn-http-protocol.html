@@ -480,6 +480,38 @@
                 </p>
             </div>
 
+            <!-- GUIDED OBSERVATION BANNER (DYNAMIC PER TAB) -->
+            <div id="dyn-guide-box" class="p-4 rounded-xl bg-gradient-to-r from-purple-950/40 via-slate-900 to-indigo-950/30 border border-purple-500/40 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono font-bold text-purple-300 uppercase flex items-center gap-1.5">
+                        <span>👀 Observation Guide: What to Notice in this Use Case</span>
+                    </span>
+                    <span id="dyn-guide-badge" class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300">
+                        Use Case 1: Search &amp; Filter
+                    </span>
+                </div>
+                <div id="dyn-guide-steps" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
+                        <div class="text-[10px] font-mono font-bold text-cyan-400 uppercase">1. Look at Screen (Left):</div>
+                        <p class="text-slate-300 text-[11px] leading-relaxed">
+                            Type "laptop" or "monitor". The cards change instantly <strong>without the browser tab reloading or screen flashing</strong>.
+                        </p>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
+                        <div class="text-[10px] font-mono font-bold text-purple-400 uppercase">2. Look at Wire (Right):</div>
+                        <p class="text-slate-300 text-[11px] leading-relaxed">
+                            A background <code>GET /api/products?q=...</code> packet travels over HTTP with <code>Accept: application/json</code>.
+                        </p>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
+                        <div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">3. Look at Database (Right):</div>
+                        <p class="text-slate-300 text-[11px] leading-relaxed">
+                            Server ran a live SQL query: <code>SELECT * FROM products WHERE name ILIKE '%...%'</code> and returned raw JSON.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Dynamic Use Case Switcher Tabs -->
             <div class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2">
                 <button id="dyn-tab-search" onclick="switchDynamicUseCase('search')" class="px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-mono font-bold transition-all">
@@ -655,7 +687,7 @@
                     <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-4">
                         <!-- Method Bar -->
                         <div class="flex flex-wrap items-center gap-2">
-                            <select id="wb-method-select" onchange="executeWorkbenchRequest()" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-emerald-400">
+                            <select id="wb-method-select" onchange="executeWorkbenchRequest(true)" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-emerald-400">
                                 <option value="GET">GET /api/notes/1</option>
                                 <option value="POST">POST /api/notes</option>
                                 <option value="PUT">PUT /api/notes/1</option>
@@ -664,8 +696,9 @@
                                 <option value="OPTIONS">OPTIONS /api/notes</option>
                             </select>
 
-                            <button onclick="executeWorkbenchRequest()" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs transition-colors shadow-md shadow-emerald-500/20">
-                                ⚡ Send Request
+                            <button id="wb-send-btn" onclick="triggerWorkbenchSend()" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs transition-all shadow-md shadow-emerald-500/20 flex items-center gap-1.5 active:scale-95">
+                                <span id="wb-send-icon">⚡</span>
+                                <span id="wb-send-text">Send Request</span>
                             </button>
 
                             <span id="wb-status-tag" class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-slate-900 border border-slate-800 text-slate-400">
@@ -673,15 +706,39 @@
                             </span>
                         </div>
 
+                        <!-- Simulated Transmission Animation Beam -->
+                        <div id="wb-transmission-beam" class="hidden h-1 w-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-purple-500 rounded-full animate-pulse"></div>
+
                         <!-- Request Payload & Server Response Display -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
-                            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1">
-                                <div class="text-[10px] text-slate-400 font-bold uppercase">Dispatched Request Packet:</div>
-                                <pre id="wb-req-code" class="text-cyan-300 leading-relaxed whitespace-pre font-mono overflow-x-auto"></pre>
+                            <div id="wb-req-box" class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1 transition-all">
+                                <div class="text-[10px] text-slate-400 font-bold uppercase flex items-center justify-between">
+                                    <span>1. Dispatched Request Packet (Wire):</span>
+                                    <span id="wb-req-badge" class="text-cyan-400 text-[10px]">Client ➔ Wire</span>
+                                </div>
+                                <pre id="wb-req-code" class="text-cyan-300 leading-relaxed whitespace-pre font-mono overflow-x-auto min-h-[90px]"></pre>
                             </div>
-                            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1">
-                                <div class="text-[10px] text-slate-400 font-bold uppercase">Server Response &amp; Database State:</div>
-                                <pre id="wb-res-code" class="text-emerald-300 leading-relaxed whitespace-pre font-mono overflow-x-auto"></pre>
+                            <div id="wb-res-box" class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1 transition-all">
+                                <div class="text-[10px] text-slate-400 font-bold uppercase flex items-center justify-between">
+                                    <span>2. Server Response &amp; Database State:</span>
+                                    <span id="wb-res-badge" class="text-emerald-400 text-[10px]">Wire ➔ Client</span>
+                                </div>
+                                <pre id="wb-res-code" class="text-emerald-300 leading-relaxed whitespace-pre font-mono overflow-x-auto min-h-[90px]"></pre>
+                            </div>
+                        </div>
+
+                        <!-- WHAT JUST HAPPENED & WHAT TO OBSERVE BREAKDOWN CARD -->
+                        <div id="wb-explainer-card" class="p-3.5 rounded-lg bg-emerald-950/20 border border-emerald-500/30 text-xs space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono font-bold text-emerald-300 uppercase text-[11px] flex items-center gap-1.5">
+                                    <span>💡 Wire Analysis: What Just Happened?</span>
+                                </span>
+                                <span id="wb-explainer-method-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300">
+                                    GET /api/notes/1
+                                </span>
+                            </div>
+                            <div id="wb-explainer-body" class="text-slate-300 text-xs leading-relaxed space-y-1">
+                                <!-- Populated dynamically on send -->
                             </div>
                         </div>
                     </div>
@@ -1347,6 +1404,42 @@
         let dynIsLoggedIn = false;
         let dynCartCount = 0;
 
+        const dynGuides = {
+            'search': {
+                badge: 'Use Case 1: Search & Filter (GET + AJAX)',
+                step1: '<div class="text-[10px] font-mono font-bold text-cyan-400 uppercase">1. Look at Screen (Left):</div><p class="text-slate-300 text-[11px] leading-relaxed">Type "laptop", "monitor", or "keyboard". The product card updates dynamically <strong>without any full-page reload or screen flicker</strong>.</p>',
+                step2: '<div class="text-[10px] font-mono font-bold text-purple-400 uppercase">2. Look at Wire (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Browser dispatches background <code>GET /api/products?q=...</code> with <code>Accept: application/json</code> and <code>X-Requested-With: XMLHttpRequest</code>.</p>',
+                step3: '<div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">3. Look at Database (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Node.js executes SQL: <code>SELECT * FROM products WHERE name ILIKE \'%...%\'</code> and returns structured JSON array for client DOM injection.</p>'
+            },
+            'login': {
+                badge: 'Use Case 2: Login & Session Cookie (POST)',
+                step1: '<div class="text-[10px] font-mono font-bold text-cyan-400 uppercase">1. Look at Screen (Left):</div><p class="text-slate-300 text-[11px] leading-relaxed">Click "Sign In". The user state flips from <strong>Guest</strong> to <strong>carlos</strong>, unlocking authenticated privileges.</p>',
+                step2: '<div class="text-[10px] font-mono font-bold text-purple-400 uppercase">2. Look at Wire (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Sensitive credentials travel in the <strong>POST body</strong> (never in the URL). The server responds with <code>Set-Cookie: session=sess_98fa21ca; HttpOnly; SameSite=Lax</code>.</p>',
+                step3: '<div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">3. Look at Database (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Backend compares password hash via bcrypt, creates a persistent session record in Redis, and arms the browser cookie jar.</p>'
+            },
+            'cart': {
+                badge: 'Use Case 3: Cart Mutation & SQL Transaction (POST)',
+                step1: '<div class="text-[10px] font-mono font-bold text-cyan-400 uppercase">1. Look at Screen (Left):</div><p class="text-slate-300 text-[11px] leading-relaxed">Click "+ Add to Cart". The cart counter badge increments from <code>0</code> to <code>1</code> live on screen without page reload.</p>',
+                step2: '<div class="text-[10px] font-mono font-bold text-purple-400 uppercase">2. Look at Wire (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Browser automatically attaches Carlos\'s <code>Cookie: session=...</code> to prove identity, accompanied by JSON payload <code>{"itemId": 42, "qty": 1}</code>.</p>',
+                step3: '<div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">3. Look at Database (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Server runs an ACID SQL transaction: <code>BEGIN; UPDATE inventory SET stock = stock - 1; INSERT INTO cart_items ...; COMMIT;</code>.</p>'
+            },
+            'authz': {
+                badge: 'Use Case 4: Access Control Policy Denial (DELETE 403)',
+                step1: '<div class="text-[10px] font-mono font-bold text-cyan-400 uppercase">1. Look at Screen (Left):</div><p class="text-slate-300 text-[11px] leading-relaxed">Click "Attempt DELETE". Even though Carlos is logged in, the application safely halts the high-privilege action.</p>',
+                step2: '<div class="text-[10px] font-mono font-bold text-purple-400 uppercase">2. Look at Wire (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Server returns HTTP status <code>403 Forbidden</code> along with JSON payload: <code>{"error": "Access Denied", "reason": "Requires role: admin"}</code>.</p>',
+                step3: '<div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">3. Look at Database (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">The policy guard <code>if (user.role !== \'admin\')</code> stopped execution in memory <strong>before any SQL DELETE statement could touch the database</strong>.</p>'
+            }
+        };
+
+        function flashElement(el, borderClass = 'ring-2 ring-purple-400 border-purple-400') {
+            if (!el) return;
+            const originalBorder = el.className;
+            el.className += ` ${borderClass} transition-all duration-300`;
+            setTimeout(() => {
+                el.className = originalBorder;
+            }, 800);
+        }
+
         window.switchDynamicUseCase = function(tab) {
             dynCurrentTab = tab;
             const tSearch = document.getElementById('dyn-tab-search');
@@ -1358,6 +1451,17 @@
             const sAction = document.getElementById('dyn-server-action');
             const wireReq = document.getElementById('dyn-wire-req');
             const wireRes = document.getElementById('dyn-wire-res');
+
+            // Update Observation Guide Card
+            const guide = dynGuides[tab];
+            if (guide) {
+                document.getElementById('dyn-guide-badge').textContent = guide.badge;
+                document.getElementById('dyn-guide-steps').innerHTML = `
+                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">${guide.step1}</div>
+                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">${guide.step2}</div>
+                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">${guide.step3}</div>
+                `;
+            }
 
             // Reset tab styles
             [tSearch, tLogin, tCart, tAuthz].forEach(t => {
@@ -1376,23 +1480,23 @@
                             <span class="text-[10px] font-mono text-purple-400">AJAX GET</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <input id="dyn-search-input" type="text" placeholder="Search product (e.g. laptop, monitor, keyboard)..." value="laptop" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-200" />
-                            <button onclick="triggerDynSearch()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-mono font-bold text-xs transition-colors">
+                            <input id="dyn-search-input" type="text" placeholder="Type laptop, monitor, or keyboard..." value="laptop" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-200 focus:ring-2 focus:ring-purple-500" />
+                            <button id="dyn-search-btn" onclick="triggerDynSearch()" class="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-mono font-bold text-xs transition-all shadow-md shadow-purple-500/20 active:scale-95">
                                 Filter
                             </button>
                         </div>
                         <div id="dyn-search-results" class="space-y-1.5 text-xs font-mono">
-                            <div class="p-2 rounded bg-slate-950 border border-slate-800 flex justify-between items-center">
+                            <div class="p-2.5 rounded-lg bg-slate-950 border border-purple-500/30 flex justify-between items-center transition-all">
                                 <div>
                                     <div class="font-bold text-white">Pro Laptop 16" (M-Max)</div>
-                                    <div class="text-[10px] text-slate-400">In Stock: 5 units</div>
+                                    <div class="text-[10px] text-emerald-400">Live Result (In Stock: 5 units)</div>
                                 </div>
                                 <span class="text-emerald-400 font-bold">$1,899</span>
                             </div>
                         </div>
                     </div>
-                    <div class="text-[11px] font-mono text-slate-400 border-t border-slate-800 pt-2">
-                        Watch how the browser fires a background fetch request and injects JSON into the DOM!
+                    <div class="text-[11px] font-mono text-purple-300 border-t border-slate-800 pt-2 flex items-center gap-1.5">
+                        <span>✨ Try it:</span> Change the input above to "monitor" and click Filter!
                     </div>
                 `;
 
@@ -1423,7 +1527,7 @@
                                 <input id="dyn-login-pass" type="password" value="hunter2" class="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-200" />
                             </div>
                             <div class="flex items-center gap-2 pt-1">
-                                <button onclick="triggerDynLogin()" class="px-4 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-mono font-bold text-xs transition-colors">
+                                <button onclick="triggerDynLogin()" class="px-4 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-mono font-bold text-xs transition-colors shadow-md shadow-cyan-500/20 active:scale-95">
                                     Sign In (Submit POST)
                                 </button>
                                 <button onclick="triggerDynLogout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs font-mono">
@@ -1465,16 +1569,16 @@
                                 <div class="font-bold text-white">Mechanical Keyboard (RGB)</div>
                                 <div class="text-[10px] font-mono text-slate-400">$129.00 &bull; Item ID #42</div>
                             </div>
-                            <button onclick="triggerDynAddToCart()" class="px-3 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs transition-colors">
+                            <button id="dyn-cart-btn" onclick="triggerDynAddToCart()" class="px-3.5 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs transition-all shadow-md shadow-emerald-500/20 active:scale-95">
                                 + Add to Cart
                             </button>
                         </div>
-                        <div id="dyn-cart-feedback" class="text-xs text-slate-300 p-2 rounded bg-slate-950 border border-slate-800">
+                        <div id="dyn-cart-feedback" class="text-xs text-slate-300 p-2.5 rounded bg-slate-950 border border-slate-800">
                             Cart currently holds: <strong class="text-purple-300">${dynCartCount} items</strong>. Click the button to dispatch a POST mutation!
                         </div>
                     </div>
-                    <div class="text-[11px] font-mono text-slate-400 border-t border-slate-800 pt-2">
-                        POST requests mutate server state by executing SQL updates!
+                    <div class="text-[11px] font-mono text-emerald-300 border-t border-slate-800 pt-2">
+                        💡 Notice: POST requests mutate server state by executing SQL updates!
                     </div>
                 `;
 
@@ -1500,16 +1604,16 @@
                             <p class="text-[11px] text-slate-300">
                                 Currently authenticated as: <code class="text-cyan-300">${dynIsLoggedIn ? 'carlos (Role: user)' : 'Anonymous Guest'}</code>
                             </p>
-                            <button onclick="triggerDynDeleteAttempt()" class="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-mono font-bold text-xs transition-colors">
+                            <button id="dyn-authz-btn" onclick="triggerDynDeleteAttempt()" class="px-3.5 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-mono font-bold text-xs transition-all shadow-md shadow-rose-500/20 active:scale-95">
                                 Attempt DELETE /api/products/42
                             </button>
                         </div>
-                        <div id="dyn-authz-feedback" class="text-[11px] font-mono text-amber-300 p-2 rounded bg-amber-950/30 border border-amber-500/30">
+                        <div id="dyn-authz-feedback" class="text-[11px] font-mono text-amber-300 p-2.5 rounded bg-amber-950/30 border border-amber-500/30">
                             Click button to test how the server halts processing when user lacks administrative role.
                         </div>
                     </div>
                     <div class="text-[11px] font-mono text-slate-400 border-t border-slate-800 pt-2">
-                        Status 403 means: "I know who you are, but you are not allowed to do that!"
+                        Status 403 means: "I know who you are, but policy prohibits granting access to this resource!"
                     </div>
                 `;
 
@@ -1542,44 +1646,57 @@
             }
 
             resultsBox.innerHTML = `
-                <div class="p-2 rounded bg-purple-950/40 border border-purple-500/40 flex justify-between items-center text-purple-200">
+                <div class="p-2.5 rounded-lg bg-purple-950/50 border-2 border-purple-400 flex justify-between items-center text-purple-200 transition-all ring-2 ring-purple-500/40 animate-pulse">
                     <div>
                         <div class="font-bold text-white">${itemName}</div>
-                        <div class="text-[10px] text-emerald-400">Live Result (Fetched in 1.4ms)</div>
+                        <div class="text-[10px] text-emerald-400 font-bold">✓ Fetched asynchronously in 1.4ms</div>
                     </div>
-                    <span class="text-emerald-400 font-bold">${itemPrice}</span>
+                    <span class="text-emerald-400 font-bold text-sm">${itemPrice}</span>
                 </div>
             `;
 
             sAction.innerHTML = `⚙️ <strong>Node.js Backend:</strong> Received <code>GET /api/products?q=${encodeURIComponent(query)}</code>.<br>SQL Query: <code>SELECT * FROM products WHERE name ILIKE '%${query}%';</code>.<br>DOM dynamically updated without page reload!`;
 
-            wireReq.textContent = `GET /api/products?q=${encodeURIComponent(query)} HTTP/1.1\nHost: api.techmart.io\nAccept: application/json\n\n`;
+            wireReq.textContent = `GET /api/products?q=${encodeURIComponent(query)} HTTP/1.1\nHost: api.techmart.io\nAccept: application/json\nX-Requested-With: XMLHttpRequest\n\n`;
 
             wireRes.textContent = `HTTP/1.1 200 OK\nContent-Type: application/json\n\n[{"name": "${itemName}", "price": "${itemPrice}"}]`;
+
+            // Flash highlight
+            flashElement(document.getElementById('dyn-wire-req'), 'ring-2 ring-cyan-400 border-cyan-400');
+            flashElement(document.getElementById('dyn-wire-res'), 'ring-2 ring-emerald-400 border-emerald-400');
         };
 
         window.triggerDynLogin = function() {
             dynIsLoggedIn = true;
-            document.getElementById('dyn-session-indicator').textContent = 'Status: carlos (session=sess_98fa21ca)';
-            document.getElementById('dyn-session-indicator').className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 font-bold';
+            const sessIndicator = document.getElementById('dyn-session-indicator');
+            sessIndicator.textContent = 'Status: carlos (session=sess_98fa21ca)';
+            sessIndicator.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 font-bold';
             switchDynamicUseCase('login');
+            flashElement(sessIndicator, 'ring-2 ring-emerald-400 border-emerald-400');
+            flashElement(document.getElementById('dyn-wire-res'), 'ring-2 ring-emerald-400 border-emerald-400');
         };
 
         window.triggerDynLogout = function() {
             dynIsLoggedIn = false;
-            document.getElementById('dyn-session-indicator').textContent = 'Status: Guest (No Cookie)';
-            document.getElementById('dyn-session-indicator').className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400';
+            const sessIndicator = document.getElementById('dyn-session-indicator');
+            sessIndicator.textContent = 'Status: Guest (No Cookie)';
+            sessIndicator.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400';
             switchDynamicUseCase('login');
         };
 
         window.triggerDynAddToCart = function() {
             dynCartCount++;
-            document.getElementById('dyn-cart-counter').textContent = dynCartCount;
+            const counter = document.getElementById('dyn-cart-counter');
+            counter.textContent = dynCartCount;
             switchDynamicUseCase('cart');
+            flashElement(counter, 'ring-2 ring-purple-400 border-purple-400');
+            flashElement(document.getElementById('dyn-server-action'), 'ring-2 ring-amber-400 border-amber-400');
         };
 
         window.triggerDynDeleteAttempt = function() {
             switchDynamicUseCase('authz');
+            flashElement(document.getElementById('dyn-status-badge'), 'ring-2 ring-rose-400 border-rose-400');
+            flashElement(document.getElementById('dyn-authz-feedback'), 'ring-2 ring-rose-400 border-rose-400');
         };
 
         // Initialize Dynamic Simulator
@@ -1593,41 +1710,69 @@
                 status: 'HTTP/1.1 200 OK',
                 statusClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
                 req: `GET /api/notes/1 HTTP/1.1\nHost: api.notesapp.io\nAccept: application/json\n\n(No Body)`,
-                res: `HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "id": 1,\n  "title": "Grocery List",\n  "content": "Milk, Eggs, Bread",\n  "updatedAt": "2026-11-29T12:00:00Z"\n}`
+                res: `HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "id": 1,\n  "title": "Grocery List",\n  "content": "Milk, Eggs, Bread",\n  "updatedAt": "2026-11-29T12:00:00Z"\n}`,
+                explainer: `
+                    <div><strong>Verbs &amp; Semantics:</strong> <code>GET</code> is <strong>safe &amp; idempotent</strong>. It only reads data and never modifies backend server state.</div>
+                    <div><strong>Wire Format:</strong> Notice that GET requests have <strong>no request body</strong>. All parameters travel in the URL query string.</div>
+                    <div><strong>Database Action:</strong> The server ran <code>SELECT * FROM notes WHERE id = 1;</code> and returned the document as JSON with <code>200 OK</code>.</div>
+                `
             },
             'POST': {
                 status: 'HTTP/1.1 201 Created',
                 statusClass: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
-                req: `POST /api/notes HTTP/1.1\nHost: api.notesapp.io\nContent-Type: application/json\n\n{\n  "title": "Meeting Agenda",\n  "content": "Discuss Q1 Roadmap"\n}`,
-                res: `HTTP/1.1 201 Created\nLocation: /api/notes/2\nContent-Type: application/json\n\n{\n  "id": 2,\n  "title": "Meeting Agenda",\n  "status": "created"\n}`
+                req: `POST /api/notes HTTP/1.1\nHost: api.notesapp.io\nContent-Type: application/json\nContent-Length: 54\n\n{\n  "title": "Meeting Agenda",\n  "content": "Discuss Q1 Roadmap"\n}`,
+                res: `HTTP/1.1 201 Created\nLocation: /api/notes/2\nContent-Type: application/json\n\n{\n  "id": 2,\n  "title": "Meeting Agenda",\n  "status": "created"\n}`,
+                explainer: `
+                    <div><strong>Verbs &amp; Semantics:</strong> <code>POST</code> is <strong>neither safe nor idempotent</strong>. Calling it multiple times creates multiple new records in the database!</div>
+                    <div><strong>Wire Format:</strong> Notice the JSON payload is carried in the <strong>Request Body</strong> after the empty blank line (\\r\\n\\r\\n).</div>
+                    <div><strong>Database Action:</strong> Server ran <code>INSERT INTO notes ...</code>, generated Note #2, and replied with <code>201 Created</code> and a <code>Location: /api/notes/2</code> header.</div>
+                `
             },
             'PUT': {
                 status: 'HTTP/1.1 200 OK',
                 statusClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-                req: `PUT /api/notes/1 HTTP/1.1\nHost: api.notesapp.io\nContent-Type: application/json\n\n{\n  "title": "Weekly Groceries",\n  "content": "Organic Milk, Brown Eggs, Sourdough Bread"\n}`,
-                res: `HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "id": 1,\n  "status": "entire_resource_replaced"\n}`
+                req: `PUT /api/notes/1 HTTP/1.1\nHost: api.notesapp.io\nContent-Type: application/json\nContent-Length: 82\n\n{\n  "title": "Weekly Groceries",\n  "content": "Organic Milk, Brown Eggs, Sourdough Bread"\n}`,
+                res: `HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "id": 1,\n  "status": "entire_resource_replaced"\n}`,
+                explainer: `
+                    <div><strong>Verbs &amp; Semantics:</strong> <code>PUT</code> is <strong>idempotent</strong>. Calling it 1 time or 100 times with the same body leaves the database in the exact same state.</div>
+                    <div><strong>Wire Format:</strong> Carries the complete replacement document in the request body.</div>
+                    <div><strong>Database Action:</strong> Completely overwrote Note #1 in the database with the new title and contents.</div>
+                `
             },
             'DELETE': {
                 status: 'HTTP/1.1 204 No Content',
                 statusClass: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
                 req: `DELETE /api/notes/1 HTTP/1.1\nHost: api.notesapp.io\n\n(No Body)`,
-                res: `HTTP/1.1 204 No Content\nDate: Sun, 29 Nov 2026 12:00:00 GMT\n\n(Zero Body Bytes Returned. Note #1 deleted from SQL database!)`
+                res: `HTTP/1.1 204 No Content\nDate: Sun, 29 Nov 2026 12:00:00 GMT\n\n(Zero Body Bytes Returned. Note #1 deleted from SQL database!)`,
+                explainer: `
+                    <div><strong>Verbs &amp; Semantics:</strong> <code>DELETE</code> is <strong>idempotent</strong>. It removes the target resource from storage.</div>
+                    <div><strong>Status Code 204:</strong> <code>204 No Content</code> tells the browser: <em>"The action succeeded, but there are zero body bytes to display."</em></div>
+                    <div><strong>Database Action:</strong> Server executed <code>DELETE FROM notes WHERE id = 1;</code>.</div>
+                `
             },
             'HEAD': {
                 status: 'HTTP/1.1 200 OK (Zero Body)',
                 statusClass: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
                 req: `HEAD /api/notes/1 HTTP/1.1\nHost: api.notesapp.io\n\n(No Body)`,
-                res: `HTTP/1.1 200 OK\nContent-Type: application/json\nContent-Length: 104\nLast-Modified: Sun, 29 Nov 2026 12:00:00 GMT\n\n(Headers only. Zero body bytes sent over wire!)`
+                res: `HTTP/1.1 200 OK\nContent-Type: application/json\nContent-Length: 104\nLast-Modified: Sun, 29 Nov 2026 12:00:00 GMT\n\n(Headers only. Zero body bytes sent over wire!)`,
+                explainer: `
+                    <div><strong>Verbs &amp; Semantics:</strong> <code>HEAD</code> is identical to <code>GET</code>, except the server <strong>never sends the body bytes</strong>.</div>
+                    <div><strong>Why Use It?</strong> Download managers and web crawlers use HEAD to check file size (<code>Content-Length</code>) or modification date without downloading 100 megabytes of data.</div>
+                `
             },
             'OPTIONS': {
                 status: 'HTTP/1.1 204 No Content',
                 statusClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
                 req: `OPTIONS /api/notes HTTP/1.1\nHost: api.notesapp.io\nOrigin: https://myapp.com\nAccess-Control-Request-Method: POST\n\n`,
-                res: `HTTP/1.1 204 No Content\nAllow: GET, POST, PUT, DELETE, OPTIONS\nAccess-Control-Allow-Origin: https://myapp.com\nAccess-Control-Allow-Methods: GET, POST, PUT, DELETE\nAccess-Control-Max-Age: 86400\n\n`
+                res: `HTTP/1.1 204 No Content\nAllow: GET, POST, PUT, DELETE, OPTIONS\nAccess-Control-Allow-Origin: https://myapp.com\nAccess-Control-Allow-Methods: GET, POST, PUT, DELETE\nAccess-Control-Max-Age: 86400\n\n`,
+                explainer: `
+                    <div><strong>Verbs &amp; Semantics:</strong> <code>OPTIONS</code> queries the server for permitted methods and cross-origin policies (CORS).</div>
+                    <div><strong>CORS Pre-flight:</strong> Browsers automatically send an OPTIONS request before executing cross-domain POST or PUT requests to ask permission!</div>
+                `
             }
         };
 
-        window.executeWorkbenchRequest = function() {
+        window.executeWorkbenchRequest = function(isSelectChange = false) {
             const method = document.getElementById('wb-method-select').value;
             const data = wbScenarios[method];
             if (!data) return;
@@ -1638,9 +1783,68 @@
 
             document.getElementById('wb-req-code').textContent = data.req;
             document.getElementById('wb-res-code').textContent = data.res;
+
+            const badge = document.getElementById('wb-explainer-method-badge');
+            if (badge) badge.textContent = `${method} Method Selected`;
+
+            const body = document.getElementById('wb-explainer-body');
+            if (body && data.explainer) body.innerHTML = data.explainer;
+
+            if (isSelectChange) {
+                // Subtle flash on dropdown change
+                flashElement(document.getElementById('wb-req-box'), 'ring-1 ring-cyan-400');
+            }
         };
 
-        executeWorkbenchRequest();
+        window.triggerWorkbenchSend = function() {
+            const btn = document.getElementById('wb-send-btn');
+            const icon = document.getElementById('wb-send-icon');
+            const text = document.getElementById('wb-send-text');
+            const beam = document.getElementById('wb-transmission-beam');
+            const reqBox = document.getElementById('wb-req-box');
+            const resBox = document.getElementById('wb-res-box');
+            const statusTag = document.getElementById('wb-status-tag');
+            const method = document.getElementById('wb-method-select').value;
+            const data = wbScenarios[method];
+            if (!data) return;
+
+            // Visual feedback: Transmitting
+            btn.disabled = true;
+            btn.className = 'px-4 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-mono font-bold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-wait';
+            icon.textContent = '⏳';
+            text.textContent = `Transmitting ${method}...`;
+            beam.classList.remove('hidden');
+
+            statusTag.textContent = 'Transmitting packet over wire...';
+            statusTag.className = 'px-2.5 py-1 rounded text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse';
+
+            document.getElementById('wb-res-code').textContent = '(Awaiting response bytes from server...)';
+            resBox.classList.add('opacity-50');
+
+            setTimeout(() => {
+                // Return button to active state
+                btn.disabled = false;
+                btn.className = 'px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs transition-all shadow-md shadow-emerald-500/20 flex items-center gap-1.5 active:scale-95';
+                icon.textContent = '⚡';
+                text.textContent = 'Send Request';
+                beam.classList.add('hidden');
+                resBox.classList.remove('opacity-50');
+
+                // Update contents
+                executeWorkbenchRequest(false);
+
+                // Flash highlights on both boxes
+                reqBox.classList.add('ring-2', 'ring-cyan-400', 'border-cyan-400');
+                resBox.classList.add('ring-2', 'ring-emerald-400', 'border-emerald-400');
+                setTimeout(() => {
+                    reqBox.classList.remove('ring-2', 'ring-cyan-400', 'border-cyan-400');
+                    resBox.classList.remove('ring-2', 'ring-emerald-400', 'border-emerald-400');
+                }, 800);
+            }, 300);
+        };
+
+        // Initialize default workbench view
+        executeWorkbenchRequest(false);
 
         // =================================================================
         // 7. BODY ENCODINGS INTERACTION

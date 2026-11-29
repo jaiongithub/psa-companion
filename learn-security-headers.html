@@ -258,6 +258,38 @@
                     </div>
                 </div>
 
+                <!-- GUIDED OBSERVATION BANNER FOR CSP LAB -->
+                <div class="p-4 rounded-xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-teal-950/30 border border-emerald-500/40 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono font-bold text-emerald-300 uppercase flex items-center gap-1.5">
+                            <span>👀 Observation Guide: How to Observe CSP Enforcement</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 font-bold">
+                            Browser Console Sandbox
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
+                            <div class="text-[10px] font-mono font-bold text-rose-400 uppercase">1. Test No CSP (Vulnerable):</div>
+                            <p class="text-slate-300 text-[11px] leading-relaxed">
+                                Select <strong>No CSP</strong> and click <strong>Inline Script Injection</strong>. The script executes immediately, proving how vulnerable default HTML is!
+                            </p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
+                            <div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">2. Test Strict CSP:</div>
+                            <p class="text-slate-300 text-[11px] leading-relaxed">
+                                Select <strong>Strict CSP</strong> and test both payloads. The browser refuses execution and logs an active security violation report.
+                            </p>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
+                            <div class="text-[10px] font-mono font-bold text-purple-400 uppercase">3. Test Cryptographic Nonce:</div>
+                            <p class="text-slate-300 text-[11px] leading-relaxed">
+                                Select <strong>Nonce CSP</strong>. Any injected script lacking the dynamic one-time server token is blocked, even if inline.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- INTERACTIVE CSP WORKBENCH -->
                 <div class="p-5 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
@@ -662,16 +694,21 @@
         window.testCspPayload = function(type) {
             const log = document.getElementById('csp-console-log');
             const badge = document.getElementById('csp-status-badge');
+            const logCard = log ? log.parentElement : null;
+
+            let isBlocked = false;
 
             if (currentCspPreset === 'none') {
+                isBlocked = false;
                 badge.textContent = 'PAYLOAD EXECUTED (Vulnerable)';
                 badge.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold border border-rose-500/30';
                 if (type === 'inline') {
-                    log.textContent = `[Console Warning] No CSP Header detected.\n[Execution Success] Injected <script>alert(document.cookie)</script> executed!\n[ALERT] Session token compromised. Attacker captured auth token!`;
+                    log.textContent = `[Console Warning] No CSP Header detected.\n[Execution Success] Injected <script>alert(document.cookie)<\\/script> executed!\n[ALERT] Session token compromised. Attacker captured auth token!`;
                 } else {
                     log.textContent = `[Console Warning] No CSP Header detected.\n[Network] GET https://evil-hacker.com/keylogger.js (200 OK)\n[Execution Success] Remote keylogger script loaded and active in memory!`;
                 }
             } else if (currentCspPreset === 'strict') {
+                isBlocked = true;
                 badge.textContent = 'BLOCKED BY CSP (Defense-in-Depth)';
                 badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30';
                 if (type === 'inline') {
@@ -680,9 +717,18 @@
                     log.textContent = `[Security Error] Refused to load the script 'https://evil-hacker.com/keylogger.js' because it violates the following Content Security Policy directive: "script-src 'self'".\n\n[RESULT] Outbound network request to evil-hacker.com blocked by browser. Threat neutralized!`;
                 }
             } else if (currentCspPreset === 'nonce') {
+                isBlocked = true;
                 badge.textContent = 'BLOCKED: MISSING VALID NONCE';
                 badge.className = 'px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold border border-purple-500/30';
                 log.textContent = `[Security Error] Refused to execute script. Injected payload lacked matching attribute nonce="rAnd0m123".\n\n[RESULT] Attacker cannot predict the cryptographically random nonce generated per HTTP response. Execution blocked!`;
+            }
+
+            // Animate console feedback flash
+            if (log) {
+                log.classList.add(isBlocked ? 'ring-2' : 'ring-2', isBlocked ? 'ring-emerald-400' : 'ring-rose-400');
+                setTimeout(() => {
+                    log.classList.remove('ring-2', 'ring-emerald-400', 'ring-rose-400');
+                }, 600);
             }
         };
 
@@ -692,6 +738,9 @@
         window.simulateHsts = function(mode) {
             const badge = document.getElementById('hsts-sim-badge');
             const trace = document.getElementById('hsts-sim-trace');
+            const box = document.getElementById('hsts-sim-box');
+
+            const isProtected = mode !== 'without';
 
             if (mode === 'without') {
                 badge.textContent = 'HSTS: DISABLED (Vulnerable to SSL-Strip)';
@@ -711,6 +760,13 @@
                     <span class="text-emerald-400 font-bold">3. Encrypted Pipe:</span> Direct TLS handshake on Port 443.<br>
                     <span class="text-emerald-400 font-bold">🛡️ Result:</span> Zero cleartext HTTP packets ever entered the WiFi airwaves. SSL-strip MITM attack impossible!
                 `;
+            }
+
+            if (trace) {
+                trace.classList.add('ring-2', isProtected ? 'ring-emerald-400' : 'ring-rose-400');
+                setTimeout(() => {
+                    trace.classList.remove('ring-2', 'ring-emerald-400', 'ring-rose-400');
+                }, 600);
             }
         };
 
@@ -743,11 +799,18 @@
             const exp = document.getElementById('ref-policy-explainer');
             h.textContent = data.header;
             if (val === 'unsafe-url') {
-                h.className = 'text-rose-400 block font-bold text-xs';
+                h.className = 'text-rose-400 block font-bold text-xs ring-2 ring-rose-400 rounded p-1 transition-all';
             } else {
-                h.className = 'text-emerald-400 block font-bold text-xs';
+                h.className = 'text-emerald-400 block font-bold text-xs ring-2 ring-emerald-400 rounded p-1 transition-all';
             }
             exp.textContent = data.explainer;
+            setTimeout(() => {
+                if (val === 'unsafe-url') {
+                    h.className = 'text-rose-400 block font-bold text-xs transition-all';
+                } else {
+                    h.className = 'text-emerald-400 block font-bold text-xs transition-all';
+                }
+            }, 600);
         };
 
         // =================================================================
