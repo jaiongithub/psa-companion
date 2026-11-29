@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PSA Companion // Web Fundamentals — Architecture, Packets &amp; Security</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#020617',
+                            panel: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <style>
+        /* Smooth Reading Progress Bar */
+        #reading-progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(to right, #10b981, #06b6d4, #3b82f6);
+            z-index: 100;
+            transition: width 0.1s ease-out;
+        }
+
+        @keyframes packetFlow {
+            0% { transform: translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateX(320px); opacity: 0; }
+        }
+
+        @keyframes packetReturn {
+            0% { transform: translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateX(-320px); opacity: 0; }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.35; filter: drop-shadow(0 0 2px #10b981); }
+            50% { opacity: 0.9; filter: drop-shadow(0 0 8px #10b981); }
+        }
+
+        @keyframes alertFlash {
+            0%, 100% { fill-opacity: 0.15; stroke-opacity: 0.4; }
+            50% { fill-opacity: 0.55; stroke-opacity: 1; }
+        }
+
+        .pulse-emerald { animation: glowPulse 2.4s ease-in-out infinite; }
+        .alert-shield { animation: alertFlash 1.6s ease-in-out infinite; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col cyber-grid selection:bg-emerald-500/30 selection:text-emerald-200 bg-[#020617] text-slate-200">
+
+    <!-- Reading Progress Bar -->
+    <div id="reading-progress-bar" style="width: 0%;"></div>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            <!-- Brand & Breadcrumb -->
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-2 group" title="Return to Catalog">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-4 h-4 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </div>
+                    <span class="font-bold text-sm text-slate-200 group-hover:text-white transition-colors hidden sm:inline">
+                        PSA Companion
+                    </span>
+                </a>
+
+                <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
+                    <span class="text-slate-600">/</span>
+                    <span id="nav-module-title" class="font-semibold text-slate-300 truncate max-w-[150px] sm:max-w-none">
+                        Web Fundamentals
+                    </span>
+                    <span class="text-slate-600">/</span>
+                    <span class="text-emerald-400 font-mono font-medium hidden sm:inline">Foundational Knowledge Base</span>
+                </div>
+            </div>
+
+            <!-- Companion Status Badge -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-mono">
+                    <div class="relative w-2.5 h-2.5">
+                        <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </div>
+                    <span class="text-slate-300">Companion: <strong class="text-emerald-400">Byte (Online)</strong></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN EDITORIAL CONTENT -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
+
+        <!-- HERO SECTION -->
+        <section class="space-y-4 text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold uppercase tracking-wider bg-slate-900 border border-slate-700 text-slate-300">
+                    Module 00 · Pre-Requisite
+                </span>
+                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    Absolute Beginner
+                </span>
+                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    Visual &amp; Interactive
+                </span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                Web Architecture &amp; Fundamentals
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-400 max-w-3xl leading-relaxed">
+                Before you learn how to break web applications, you must understand how they are built, how browsers talk to servers across the internet, and why assuming client data is trustworthy causes security disasters.
+            </p>
+
+            <!-- Quick Navigation Anchor Ribbon -->
+            <div class="pt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs font-mono">
+                <a href="#sec-overview" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition-colors">
+                    1. Web App Overview
+                </a>
+                <span class="px-3 py-1.5 rounded-lg bg-slate-900/60 text-slate-500 border border-slate-800/80 cursor-not-allowed">
+                    2. URL Anatomy (Next)
+                </span>
+                <span class="px-3 py-1.5 rounded-lg bg-slate-900/60 text-slate-500 border border-slate-800/80 cursor-not-allowed">
+                    3. HTTP Protocol
+                </span>
+                <span class="px-3 py-1.5 rounded-lg bg-slate-900/60 text-slate-500 border border-slate-800/80 cursor-not-allowed">
+                    4. Cookies &amp; Sessions
+                </span>
+                <span class="px-3 py-1.5 rounded-lg bg-slate-900/60 text-slate-500 border border-slate-800/80 cursor-not-allowed">
+                    5. Security Headers
+                </span>
+            </div>
+        </section>
+
+        <!-- BYTE COMPANION HERO GREETING -->
+        <section class="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-cyan-950/30 border border-emerald-500/30 shadow-lg flex flex-col sm:flex-row items-center sm:items-start gap-4">
+            <div class="w-14 h-14 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0 shadow-inner">
+                <svg class="w-8 h-8 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="10" rx="3" />
+                    <circle cx="12" cy="5" r="2" />
+                    <path d="M12 7v4" />
+                    <line x1="8" y1="16" x2="8" y2="16" stroke-width="3" stroke-linecap="round" />
+                    <line x1="16" y1="16" x2="16" y2="16" stroke-width="3" stroke-linecap="round" />
+                </svg>
+            </div>
+            <div class="space-y-1 text-center sm:text-left">
+                <div class="flex items-center justify-center sm:justify-start gap-2">
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">Byte Says:</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300">Your Co-Pilot</span>
+                </div>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    "Welcome! Most people think a website is just pictures and text on their screen. But behind that glass is a 24/7 conversation between your browser (the client) and remote computers (servers). Every vulnerability in cybersecurity exists because someone misunderstood this relationship. Let's inspect the machinery!"
+                </p>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 1: WEB APPLICATION OVERVIEW                               -->
+        <!-- ================================================================= -->
+        <section id="sec-overview" class="space-y-12 scroll-mt-20">
+
+            <div class="border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-base font-bold flex items-center justify-center shadow-md shadow-emerald-500/10">
+                        01
+                    </div>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                            Web Application Overview &amp; Architecture
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400">
+                            The client, the server, the firewall, and the path every web request travels.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-PART 1.1: CLIENT VS. SERVER -->
+            <div class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                        1.1
+                    </span>
+                    <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                        The Client &amp; The Server: A Universal Conversation
+                    </h3>
+                </div>
+
+                <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                    <p>
+                        Every web experience is built on two distinct computing roles:
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                            <div class="flex items-center gap-2 text-cyan-400 font-mono font-bold text-xs uppercase">
+                                <span>📱 The Client</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                The device in your hands: your laptop, phone, or web browser (Chrome, Firefox, Safari). The client is the <strong>customer</strong>. It cannot see the website's database directly—it can only <em>ask</em> for things by sending messages called <strong>Requests</strong>.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                            <div class="flex items-center gap-2 text-emerald-400 font-mono font-bold text-xs uppercase">
+                                <span>🖥️ The Server</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                A powerful remote computer running 24/7 in a data center. The server is the <strong>kitchen</strong>. It holds the database, handles customer passwords, executes business logic, and replies with <strong>Responses</strong> (HTML, images, or JSON).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MOTION GRAPHIC 1.1: The Request-Response Ping-Pong -->
+                <div class="space-y-2 pt-2">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                        <span class="font-bold text-slate-200">Animated Sync: The Client-Server Ping-Pong</span>
+                        <span class="text-cyan-400 text-[11px]">Continuous Loop</span>
+                    </div>
+
+                    <svg viewBox="0 0 760 210" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-inner select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated Client sending Request GET /profile to Server and Server replying with Response 200 OK HTML">
+                        <defs>
+                            <pattern id="grid11" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <circle cx="2" cy="2" r="0.8" fill="#1e293b" />
+                            </pattern>
+                            <linearGradient id="reqGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#38bdf8" />
+                                <stop offset="100%" stop-color="#06b6d4" />
+                            </linearGradient>
+                            <linearGradient id="resGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+                                <stop offset="0%" stop-color="#10b981" />
+                                <stop offset="100%" stop-color="#34d399" />
+                            </linearGradient>
+                        </defs>
+
+                        <rect width="760" height="210" fill="#020617" />
+                        <rect width="760" height="210" fill="url(#grid11)" />
+
+                        <!-- Wire Tracks -->
+                        <!-- Forward Track (Request) -->
+                        <line x1="160" y1="75" x2="600" y2="75" stroke="#1e293b" stroke-width="3" stroke-dasharray="6 4" />
+                        <!-- Return Track (Response) -->
+                        <line x1="600" y1="135" x2="160" y2="135" stroke="#1e293b" stroke-width="3" stroke-dasharray="6 4" />
+
+                        <!-- CLIENT BOX -->
+                        <g transform="translate(20, 35)">
+                            <rect width="140" height="140" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8" />
+                            <rect x="12" y="14" width="116" height="70" rx="6" fill="#020617" stroke="#334155" stroke-width="1" />
+                            <!-- Browser Screen Content -->
+                            <rect x="20" y="24" width="40" height="5" rx="2" fill="#38bdf8" opacity="0.8" />
+                            <rect x="20" y="34" width="100" height="4" rx="2" fill="#334155" />
+                            <rect x="20" y="42" width="80" height="4" rx="2" fill="#334155" />
+                            <rect x="20" y="50" width="60" height="4" rx="2" fill="#334155" />
+                            <circle cx="108" cy="68" r="8" fill="#38bdf8" opacity="0.3" />
+                            <text x="70" y="112" text-anchor="middle" fill="#f8fafc" font-family="Inter, sans-serif" font-size="12" font-weight="bold">📱 Client</text>
+                            <text x="70" y="128" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">User Browser</text>
+                        </g>
+
+                        <!-- SERVER BOX -->
+                        <g transform="translate(600, 35)">
+                            <rect width="140" height="140" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="1.8" />
+                            <!-- Server Racks -->
+                            <rect x="12" y="16" width="116" height="24" rx="4" fill="#020617" stroke="#334155" stroke-width="1" />
+                            <circle cx="24" cy="28" r="3" fill="#10b981">
+                                <animate attributeName="opacity" values="0.4;1;0.4" dur="1.2s" repeatCount="indefinite" />
+                            </circle>
+                            <circle cx="34" cy="28" r="3" fill="#34d399" />
+                            <rect x="50" y="26" width="68" height="4" rx="2" fill="#1e293b" />
+
+                            <rect x="12" y="46" width="116" height="24" rx="4" fill="#020617" stroke="#334155" stroke-width="1" />
+                            <circle cx="24" cy="58" r="3" fill="#10b981">
+                                <animate attributeName="opacity" values="1;0.4;1" dur="1.2s" repeatCount="indefinite" />
+                            </circle>
+                            <circle cx="34" cy="58" r="3" fill="#06b6d4" />
+                            <rect x="50" y="56" width="68" height="4" rx="2" fill="#1e293b" />
+
+                            <text x="70" y="112" text-anchor="middle" fill="#f8fafc" font-family="Inter, sans-serif" font-size="12" font-weight="bold">🖥️ Server</text>
+                            <text x="70" y="128" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">Web &amp; Database</text>
+                        </g>
+
+                        <!-- ANIMATED PACKET 1: REQUEST (Client -> Server) -->
+                        <g>
+                            <animateTransform
+                                attributeName="transform"
+                                type="translate"
+                                values="160 55; 480 55; 480 55; 160 55"
+                                keyTimes="0; 0.45; 0.55; 1"
+                                dur="4s"
+                                repeatCount="indefinite"
+                            />
+                            <rect width="110" height="38" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.5" />
+                            <text x="10" y="18" fill="#7dd3fc" font-family="JetBrains Mono, monospace" font-size="9" font-weight="bold">HTTP REQUEST</text>
+                            <text x="10" y="30" fill="#e0f2fe" font-family="JetBrains Mono, monospace" font-size="8.5">GET /profile</text>
+                        </g>
+
+                        <!-- ANIMATED PACKET 2: RESPONSE (Server -> Client) -->
+                        <g>
+                            <animateTransform
+                                attributeName="transform"
+                                type="translate"
+                                values="480 115; 160 115; 160 115; 480 115"
+                                keyTimes="0; 0.45; 0.55; 1"
+                                dur="4s"
+                                begin="2s"
+                                repeatCount="indefinite"
+                            />
+                            <rect width="110" height="38" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+                            <text x="10" y="18" fill="#6ee7b7" font-family="JetBrains Mono, monospace" font-size="9" font-weight="bold">HTTP RESPONSE</text>
+                            <text x="10" y="30" fill="#ecfdf5" font-family="JetBrains Mono, monospace" font-size="8.5">200 OK (HTML)</text>
+                        </g>
+
+                        <!-- Status Label in Center -->
+                        <text x="380" y="188" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10">
+                            Internet Pipe: Plain text or TLS-encrypted HTTP packets traveling over TCP/IP
+                        </text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- SUB-PART 1.2: FRONT END VS. BACK END -->
+            <div class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        1.2
+                    </span>
+                    <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                        Front End vs. Back End: The Restaurant Security Trap
+                    </h3>
+                </div>
+
+                <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                    <p>
+                        To understand web hacking, you must remember the <strong>Restaurant Analogy</strong>:
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                            <span class="text-cyan-400 font-mono font-bold text-xs uppercase">🍽️ Front End = The Dining Table</span>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                The printed menu, tablecloth, and cutlery. In web terms, this is <strong>HTML, CSS, and JavaScript</strong> running right inside your browser. Because it runs on <em>your</em> computer, you can take a pen and cross out the price on the menu. <strong>The user controls 100% of the Front End.</strong>
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                            <span class="text-emerald-400 font-mono font-bold text-xs uppercase">👨‍🍳 Back End = The Kitchen &amp; Cash Register</span>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                The chef, inventory, and locked safe. In web terms, this is <strong>Node.js, Python, PHP, Java, and the SQL Database</strong>. When you order, the waiter checks the cash register database to see the real price—not what you scribbled on the paper menu.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-rose-950/20 border border-rose-500/30 text-rose-300 text-xs leading-relaxed space-y-1">
+                        <div class="font-bold font-mono uppercase tracking-wider text-rose-400">⚠️ The Golden Rule of Web Security:</div>
+                        <p>
+                            <strong>Never trust client-side validation!</strong> If a website hides an admin button with CSS (<code>display: none</code>) or checks your password using JavaScript in the browser, an attacker simply presses <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono">F12</kbd> (Developer Tools) and deletes the restriction in two seconds. True security <em>must</em> live on the Back End.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- MOTION GRAPHIC 1.2: DevTools Tampering vs Back End Enforcement -->
+                <div class="space-y-2 pt-2">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                        <span class="font-bold text-slate-200">Animated Sync: Why Client-Side Checks Fail</span>
+                        <span class="text-rose-400 text-[11px]">Attacker Tampering</span>
+                    </div>
+
+                    <svg viewBox="0 0 760 230" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-inner select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Attacker tampering with price in Front End DevTools and Back End Database enforcing true price">
+                        <defs>
+                            <pattern id="grid12" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <circle cx="2" cy="2" r="0.8" fill="#1e293b" />
+                            </pattern>
+                        </defs>
+
+                        <rect width="760" height="230" fill="#020617" />
+                        <rect width="760" height="230" fill="url(#grid12)" />
+
+                        <!-- Center Divider -->
+                        <line x1="380" y1="20" x2="380" y2="210" stroke="#1e293b" stroke-width="2" stroke-dasharray="4 4" />
+
+                        <!-- LEFT: FRONT END (Untrusted Zone) -->
+                        <g transform="translate(20, 20)">
+                            <rect width="340" height="190" rx="10" fill="#0f172a" stroke="#e11d48" stroke-width="1.5" />
+                            <div class="p-2"></div>
+                            <rect x="12" y="10" width="316" height="28" rx="6" fill="#1e1b4b" stroke="#4338ca" stroke-width="1" />
+                            <text x="24" y="28" fill="#a5b4fc" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold">Browser DevTools (F12) — Attacker Controls This</text>
+
+                            <!-- Code representation -->
+                            <rect x="12" y="46" width="316" height="100" rx="6" fill="#020617" stroke="#334155" stroke-width="1" />
+                            <text x="24" y="66" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">&lt;!-- Original HTML on Menu --&gt;</text>
+                            <text x="24" y="82" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="9.5">&lt;input type="hidden" name="price" value="<tspan fill="#e11d48" text-decoration="line-through">$499</tspan>"&gt;</text>
+                            
+                            <!-- Tampered line -->
+                            <rect x="20" y="96" width="300" height="22" rx="4" fill="#881337" fill-opacity="0.4" stroke="#f43f5e" stroke-width="1" />
+                            <text x="26" y="111" fill="#fecdd3" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="bold">TAMPERED: value="$1.00"</text>
+                            <text x="24" y="136" fill="#f43f5e" font-family="JetBrains Mono, monospace" font-size="8.5">⚠️ Sent to server: POST /checkout price=1.00</text>
+
+                            <text x="170" y="172" text-anchor="middle" fill="#fda4af" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">
+                                ❌ Client Check: BYPASSED IN BROWSER
+                            </text>
+                        </g>
+
+                        <!-- RIGHT: BACK END (Enforcement Zone) -->
+                        <g transform="translate(400, 20)">
+                            <rect width="340" height="190" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5" />
+                            <rect x="12" y="10" width="316" height="28" rx="6" fill="#064e3b" fill-opacity="0.5" stroke="#059669" stroke-width="1" />
+                            <text x="24" y="28" fill="#6ee7b7" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold">Server &amp; SQL Database — Ground Truth</text>
+
+                            <rect x="12" y="46" width="316" height="100" rx="6" fill="#020617" stroke="#334155" stroke-width="1" />
+                            <text x="24" y="66" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="9.5">// Secure Server Code:</text>
+                            <text x="24" y="82" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">realPrice = db.lookup("laptop").price; // $499</text>
+                            
+                            <!-- Verification check -->
+                            <rect x="20" y="96" width="300" height="22" rx="4" fill="#064e3b" fill-opacity="0.6" stroke="#10b981" stroke-width="1" />
+                            <text x="26" y="111" fill="#a7f3d0" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="bold">if (req.price != realPrice) REJECT(400);</text>
+                            <text x="24" y="136" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="8.5">🛡️ Result: Attacker blocked with 400 Bad Request</text>
+
+                            <text x="170" y="172" text-anchor="middle" fill="#6ee7b7" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">
+                                ✅ Server Check: TRUST ONLY DATABASE
+                            </text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- SUB-PART 1.3: WEB APPLICATION FIREWALL (WAF) -->
+            <div class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                        1.3
+                    </span>
+                    <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                        The Web Application Firewall (WAF): The Perimeter Guard
+                    </h3>
+                </div>
+
+                <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                    <p>
+                        Before a request even reaches the web application server, modern systems position a <strong>Web Application Firewall (WAF)</strong> at the network edge (e.g. Cloudflare, AWS WAF, Akamai).
+                    </p>
+                    <p>
+                        Think of the WAF as an <strong>airport baggage scanner</strong>. It inspects incoming HTTP requests for known attack signatures:
+                    </p>
+                    <ul class="space-y-2 list-disc list-inside text-xs text-slate-300">
+                        <li><span class="font-mono text-cyan-300">SQL Injection patterns:</span> <code class="bg-slate-950 px-1 py-0.5 rounded text-rose-300">' OR 1=1--</code> or <code class="bg-slate-950 px-1 py-0.5 rounded text-rose-300">UNION SELECT</code></li>
+                        <li><span class="font-mono text-cyan-300">Path Traversal sequences:</span> <code class="bg-slate-950 px-1 py-0.5 rounded text-rose-300">../../../etc/passwd</code></li>
+                        <li><span class="font-mono text-cyan-300">Command Injection characters:</span> <code class="bg-slate-950 px-1 py-0.5 rounded text-rose-300">; cat /etc/passwd</code></li>
+                    </ul>
+                    <p class="text-xs text-slate-400">
+                        If the WAF detects an attack pattern, it immediately returns an HTTP <strong class="text-rose-400 font-mono">403 Forbidden</strong> and drops the packet. The vulnerable application code behind it is never even touched!
+                    </p>
+                </div>
+
+                <!-- MOTION GRAPHIC 1.3: WAF Scanner Filter Animation -->
+                <div class="space-y-2 pt-2">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                        <span class="font-bold text-slate-200">Animated Sync: The WAF Gatekeeper in Action</span>
+                        <span class="text-purple-400 text-[11px]">Inspection Barrier</span>
+                    </div>
+
+                    <svg viewBox="0 0 760 220" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-inner select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WAF letting clean user packet pass to Web Server while incinerating malicious attacker packet">
+                        <defs>
+                            <pattern id="grid13" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <circle cx="2" cy="2" r="0.8" fill="#1e293b" />
+                            </pattern>
+                            <filter id="purpleGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                            </filter>
+                        </defs>
+
+                        <rect width="760" height="220" fill="#020617" />
+                        <rect width="760" height="220" fill="url(#grid13)" />
+
+                        <!-- Ingress Paths -->
+                        <!-- Clean Lane (Top) -->
+                        <line x1="40" y1="65" x2="720" y2="65" stroke="#1e293b" stroke-width="2" stroke-dasharray="6 4" />
+                        <!-- Dirty Lane (Bottom) -->
+                        <line x1="40" y1="155" x2="360" y2="155" stroke="#1e293b" stroke-width="2" stroke-dasharray="6 4" />
+
+                        <!-- WAF BARRIER (Center) -->
+                        <g transform="translate(350, 20)">
+                            <rect width="60" height="180" rx="8" fill="#1e1b4b" stroke="#a855f7" stroke-width="2" filter="url(#purpleGlow)" />
+                            <text x="30" y="35" text-anchor="middle" fill="#e9d5ff" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold">WAF</text>
+                            
+                            <!-- Scanner Laser Beam Line -->
+                            <line x1="30" y1="45" x2="30" y2="170" stroke="#c084fc" stroke-width="2" stroke-dasharray="3 3">
+                                <animate attributeName="stroke-dashoffset" from="0" to="24" dur="1s" repeatCount="indefinite" />
+                            </line>
+
+                            <circle cx="30" cy="65" r="5" fill="#10b981" />
+                            <circle cx="30" cy="155" r="5" fill="#f43f5e" />
+                        </g>
+
+                        <!-- LEFT: INCOMING REQUESTS -->
+                        <!-- 1. Legitimate Request -->
+                        <g>
+                            <animateTransform
+                                attributeName="transform"
+                                type="translate"
+                                values="40 45; 600 45"
+                                dur="3.5s"
+                                repeatCount="indefinite"
+                            />
+                            <rect width="130" height="38" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.2" />
+                            <text x="8" y="16" fill="#6ee7b7" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="bold">CLEAN REQUEST</text>
+                            <text x="8" y="28" fill="#d1fae5" font-family="JetBrains Mono, monospace" font-size="8">GET /items?id=42</text>
+                        </g>
+
+                        <!-- 2. Malicious Request (Stopped at WAF) -->
+                        <g>
+                            <animateTransform
+                                attributeName="transform"
+                                type="translate"
+                                values="40 135; 220 135; 220 135"
+                                keyTimes="0; 0.6; 1"
+                                dur="3.5s"
+                                repeatCount="indefinite"
+                            />
+                            <rect width="130" height="38" rx="6" fill="#881337" stroke="#f43f5e" stroke-width="1.2" />
+                            <text x="8" y="16" fill="#fecdd3" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="bold">ATTACK PAYLOAD</text>
+                            <text x="8" y="28" fill="#fda4af" font-family="JetBrains Mono, monospace" font-size="8">GET /..%2f..%2fetc</text>
+                        </g>
+
+                        <!-- BLOCKED EXPLOSION AT WAF -->
+                        <g transform="translate(380, 155)">
+                            <circle r="16" fill="#ef4444" fill-opacity="0.3" stroke="#f87171" stroke-width="1.5">
+                                <animate attributeName="r" values="8;22;8" dur="1s" repeatCount="indefinite" />
+                                <animate attributeName="opacity" values="0.8;0.2;0.8" dur="1s" repeatCount="indefinite" />
+                            </circle>
+                            <text x="25" y="4" fill="#f87171" font-family="JetBrains Mono, monospace" font-size="9" font-weight="bold">403 BLOCKED!</text>
+                        </g>
+
+                        <!-- RIGHT: PROTECTED BACK END -->
+                        <g transform="translate(600, 35)">
+                            <rect width="130" height="150" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5" />
+                            <text x="65" y="30" text-anchor="middle" fill="#6ee7b7" font-family="Inter, sans-serif" font-size="11" font-weight="bold">Protected Server</text>
+                            <text x="65" y="45" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9">Internal Network</text>
+                            <rect x="15" y="60" width="100" height="65" rx="6" fill="#020617" stroke="#334155" stroke-width="1" />
+                            <text x="65" y="85" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="8.5">Clean Packet</text>
+                            <text x="65" y="102" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8">Processes 200 OK</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- SUB-PART 1.4: THE FULL HOSTING & DELIVERY JOURNEY -->
+            <div class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        1.4
+                    </span>
+                    <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                        The Full Journey: From Typing a URL to Seeing the Page
+                    </h3>
+                </div>
+
+                <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                    <p>
+                        When you type <code class="text-cyan-300 font-mono bg-slate-950 px-1.5 py-0.5 rounded">https://academy.net</code> and hit Enter, an orchestration of 5 distinct stages occurs in milliseconds:
+                    </p>
+
+                    <!-- Interactive Journey Stepper Controls -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-slate-950 border border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-mono text-slate-400">Step:</span>
+                            <span id="journey-step-indicator" class="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                1 of 5: DNS Resolution
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="journey-prev-btn" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+                                ‹ Previous
+                            </button>
+                            <button id="journey-play-btn" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold transition-colors">
+                                ▶ Auto Play
+                            </button>
+                            <button id="journey-next-btn" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+                                Next ›
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Journey Description Card -->
+                    <div id="journey-card" class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1 transition-all">
+                        <div id="journey-title" class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">
+                            Stage 1: DNS Resolution (The Internet's Phonebook)
+                        </div>
+                        <p id="journey-desc" class="text-xs text-slate-300 leading-relaxed">
+                            Computers do not understand names like "portswigger.net"—they only route packets to numerical IP addresses (like <code class="text-emerald-300 font-mono">93.184.216.34</code>). The browser first asks a DNS Resolver server: <em>"Who owns this domain name?"</em> and receives the target server's IP address.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- MOTION GRAPHIC 1.4: 5-Stage Packet Flight Path -->
+                <div class="space-y-2 pt-2">
+                    <svg id="journey-svg" viewBox="0 0 760 260" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-inner select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive 5-stage hosting architecture journey">
+                        <defs>
+                            <pattern id="grid14" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <circle cx="2" cy="2" r="0.8" fill="#1e293b" />
+                            </pattern>
+                        </defs>
+
+                        <rect width="760" height="260" fill="#020617" />
+                        <rect width="760" height="260" fill="url(#grid14)" />
+
+                        <!-- Stage Stations -->
+                        <!-- 1. Client Browser -->
+                        <g id="station-1" transform="translate(20, 70)" class="transition-all duration-300">
+                            <rect width="110" height="120" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+                            <text x="55" y="30" text-anchor="middle" fill="#7dd3fc" font-family="Inter, sans-serif" font-size="11" font-weight="bold">1. Browser</text>
+                            <rect x="15" y="42" width="80" height="40" rx="4" fill="#020617" stroke="#334155" />
+                            <text x="55" y="66" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="8.5">URL Entered</text>
+                            <text x="55" y="105" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8">Client Origin</text>
+                        </g>
+
+                        <!-- 2. DNS Resolver -->
+                        <g id="station-2" transform="translate(170, 70)" class="transition-all duration-300 opacity-40">
+                            <rect width="110" height="120" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
+                            <text x="55" y="30" text-anchor="middle" fill="#fcd34d" font-family="Inter, sans-serif" font-size="11" font-weight="bold">2. DNS Phonebook</text>
+                            <rect x="15" y="42" width="80" height="40" rx="4" fill="#020617" stroke="#334155" />
+                            <text x="55" y="60" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="8">domain.com</text>
+                            <text x="55" y="74" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="8">↓ 93.184.216.34</text>
+                            <text x="55" y="105" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8">IP Lookup</text>
+                        </g>
+
+                        <!-- 3. TLS Handshake / Tunnel -->
+                        <g id="station-3" transform="translate(320, 70)" class="transition-all duration-300 opacity-40">
+                            <rect width="110" height="120" rx="10" fill="#0f172a" stroke="#06b6d4" stroke-width="1.5" />
+                            <text x="55" y="30" text-anchor="middle" fill="#67e8f9" font-family="Inter, sans-serif" font-size="11" font-weight="bold">3. TLS Tunnel</text>
+                            <rect x="15" y="42" width="80" height="40" rx="4" fill="#020617" stroke="#334155" />
+                            <text x="55" y="66" text-anchor="middle" fill="#22d3ee" font-family="JetBrains Mono, monospace" font-size="8.5">🔒 HTTPS Lock</text>
+                            <text x="55" y="105" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8">Encrypted Pipe</text>
+                        </g>
+
+                        <!-- 4. WAF & Reverse Proxy -->
+                        <g id="station-4" transform="translate(470, 70)" class="transition-all duration-300 opacity-40">
+                            <rect width="110" height="120" rx="10" fill="#0f172a" stroke="#a855f7" stroke-width="1.5" />
+                            <text x="55" y="30" text-anchor="middle" fill="#d8b4fe" font-family="Inter, sans-serif" font-size="11" font-weight="bold">4. WAF Filter</text>
+                            <rect x="15" y="42" width="80" height="40" rx="4" fill="#020617" stroke="#334155" />
+                            <text x="55" y="66" text-anchor="middle" fill="#c084fc" font-family="JetBrains Mono, monospace" font-size="8.5">Payload Scan</text>
+                            <text x="55" y="105" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8">Edge Perimeter</text>
+                        </g>
+
+                        <!-- 5. Web Server & Database -->
+                        <g id="station-5" transform="translate(620, 70)" class="transition-all duration-300 opacity-40">
+                            <rect width="120" height="120" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5" />
+                            <text x="60" y="30" text-anchor="middle" fill="#6ee7b7" font-family="Inter, sans-serif" font-size="11" font-weight="bold">5. Web &amp; DB</text>
+                            <rect x="15" y="42" width="90" height="40" rx="4" fill="#020617" stroke="#334155" />
+                            <text x="60" y="58" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="8">App Code</text>
+                            <text x="60" y="72" text-anchor="middle" fill="#a7f3d0" font-family="JetBrains Mono, monospace" font-size="8">SQL Execution</text>
+                            <text x="60" y="105" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8">200 Response</text>
+                        </g>
+
+                        <!-- Interactive Traveling Packet Orb -->
+                        <circle id="journey-orb" cx="75" cy="50" r="7" fill="#38bdf8" class="transition-all duration-500 shadow-lg">
+                            <animate attributeName="r" values="6;9;6" dur="1.2s" repeatCount="indefinite" />
+                        </circle>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- SUB-PART 1.5: BYTE'S CHECKPOINT (INTERACTIVE KNOWLEDGE CHECK) -->
+            <div class="p-6 sm:p-8 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-emerald-500/40 shadow-xl space-y-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold">
+                            🤖
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white tracking-tight">
+                                Byte's Section 1 Checkpoint: Are You Ready for Attacks?
+                            </h3>
+                            <p class="text-xs text-slate-400">Answer 2 foundational questions to lock in your understanding</p>
+                        </div>
+                    </div>
+                    <span id="quiz-score-badge" class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                        Score: 0 / 2
+                    </span>
+                </div>
+
+                <!-- Quiz Question 1 -->
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+                    <div class="text-xs font-mono text-emerald-400 font-bold uppercase">Question 1 of 2: Front End vs Back End</div>
+                    <p class="text-sm text-slate-200">
+                        A web developer hides the "Delete Account" button on their website by setting <code class="text-cyan-300 font-mono">style="display: none;"</code> in the HTML for non-admin users. Is the website secure against regular users deleting accounts?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono pt-1">
+                        <button onclick="handleQuizAnswer(1, 0)" class="quiz-btn-1 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
+                            A) Yes, because users cannot click a button they cannot see.
+                        </button>
+                        <button onclick="handleQuizAnswer(1, 1)" class="quiz-btn-1 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
+                            B) No, because anyone can open DevTools (F12) to un-hide the button or send the HTTP request directly.
+                        </button>
+                    </div>
+                    <div id="quiz-fb-1" class="hidden p-3 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+
+                <!-- Quiz Question 2 -->
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+                    <div class="text-xs font-mono text-cyan-400 font-bold uppercase">Question 2 of 2: Web Application Firewall (WAF)</div>
+                    <p class="text-sm text-slate-200">
+                        Where does a Web Application Firewall (WAF) sit, and what happens when an attacker sends a known SQL injection string?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono pt-1">
+                        <button onclick="handleQuizAnswer(2, 0)" class="quiz-btn-2 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
+                            A) It sits between the internet and the web server, blocking the attack before it ever reaches the application code.
+                        </button>
+                        <button onclick="handleQuizAnswer(2, 1)" class="quiz-btn-2 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
+                            B) It runs inside the client's browser to alert them that their WiFi network is insecure.
+                        </button>
+                    </div>
+                    <div id="quiz-fb-2" class="hidden p-3 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+
+                <!-- Byte Reaction Box -->
+                <div id="byte-quiz-reaction" class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-3 text-xs text-slate-300">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                        💬
+                    </div>
+                    <div id="byte-reaction-text">
+                        Byte is waiting for your answers! Click the best options above to test your foundations.
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEXT SECTION TEASER -->
+            <div class="p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="space-y-1 text-center sm:text-left">
+                    <div class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">Up Next in Web Fundamentals:</div>
+                    <h4 class="text-base font-bold text-white">Section 2: The Anatomy of a URL &amp; Why Hashes Never Touch Servers</h4>
+                    <p class="text-xs text-slate-400">Scheme, Port, Path, Query String, and the Fragment (#) security boundary.</p>
+                </div>
+                <div class="px-4 py-2 rounded-lg bg-slate-800 text-slate-400 text-xs font-mono border border-slate-700 shrink-0">
+                    Ready for Building Section 2 →
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-8 text-center text-xs text-slate-500 font-mono mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>PSA Companion &bull; Web Security Fundamentals</div>
+            <div class="text-[11px] text-slate-600">Module 00: Visual Architecture &amp; Foundations Guide</div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SCRIPTS -->
+    <script>
+        // Reading Progress Bar
+        window.addEventListener('scroll', () => {
+            const doc = document.documentElement;
+            const winScroll = doc.scrollTop || document.body.scrollTop;
+            const height = doc.scrollHeight - doc.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('reading-progress-bar').style.width = scrolled + '%';
+        });
+
+        // 1.4 Journey Stepper Engine
+        const journeyStages = [
+            {
+                step: 1,
+                name: '1 of 5: DNS Resolution',
+                title: 'Stage 1: DNS Resolution (The Internet\'s Phonebook)',
+                desc: 'Computers do not understand names like "portswigger.net"—they only route packets to numerical IP addresses (like 93.184.216.34). The browser first asks a DNS Resolver server: "Who owns this domain name?" and receives the target server\'s IP address.',
+                orbX: 75,
+                orbY: 50,
+                activeStation: 'station-1'
+            },
+            {
+                step: 2,
+                name: '2 of 5: DNS Response',
+                title: 'Stage 2: DNS Returns Target Server IP',
+                desc: 'The DNS resolver answers with the IP address (e.g. 93.184.216.34). The browser now knows exactly which physical server rack in the world to connect to.',
+                orbX: 225,
+                orbY: 50,
+                activeStation: 'station-2'
+            },
+            {
+                step: 3,
+                name: '3 of 5: TLS Handshake',
+                title: 'Stage 3: Encrypted TLS Tunnel (HTTPS)',
+                desc: 'Before sending passwords or cookies, the client and server agree on cryptographic keys (the TLS handshake). An encrypted tunnel is established so eavesdroppers on public WiFi cannot read your packets.',
+                orbX: 375,
+                orbY: 50,
+                activeStation: 'station-3'
+            },
+            {
+                step: 4,
+                name: '4 of 5: WAF Inspection',
+                title: 'Stage 4: WAF Edge Security Inspection',
+                desc: 'The encrypted request hits the reverse proxy and Web Application Firewall (WAF). The WAF scans query parameters and headers for known injection attacks before forwarding clean packets inward.',
+                orbX: 525,
+                orbY: 50,
+                activeStation: 'station-4'
+            },
+            {
+                step: 5,
+                name: '5 of 5: App Execution & Response',
+                title: 'Stage 5: Web Server Code & SQL Database Response',
+                desc: 'The application backend (Node.js/Python/PHP) executes business logic, queries the database, constructs an HTML or JSON response, and sends HTTP 200 OK back to the browser to render!',
+                orbX: 680,
+                orbY: 50,
+                activeStation: 'station-5'
+            }
+        ];
+
+        let currentJourneyIndex = 0;
+        let journeyAutoPlayTimer = null;
+
+        function updateJourneyUI(idx) {
+            currentJourneyIndex = idx;
+            const stage = journeyStages[idx];
+            document.getElementById('journey-step-indicator').textContent = stage.name;
+            document.getElementById('journey-title').textContent = stage.title;
+            document.getElementById('journey-desc').textContent = stage.desc;
+
+            // Move the orb
+            const orb = document.getElementById('journey-orb');
+            orb.setAttribute('cx', stage.orbX);
+            orb.setAttribute('cy', stage.orbY);
+
+            // Highlight stations
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById('station-' + i);
+                if (el) {
+                    if (i === stage.step) {
+                        el.classList.remove('opacity-40');
+                        el.classList.add('opacity-100');
+                        el.querySelector('rect').setAttribute('stroke-width', '2.5');
+                    } else {
+                        el.classList.add('opacity-40');
+                        el.classList.remove('opacity-100');
+                        el.querySelector('rect').setAttribute('stroke-width', '1.5');
+                    }
+                }
+            }
+        }
+
+        document.getElementById('journey-next-btn').addEventListener('click', () => {
+            clearInterval(journeyAutoPlayTimer);
+            updateJourneyUI((currentJourneyIndex + 1) % journeyStages.length);
+        });
+
+        document.getElementById('journey-prev-btn').addEventListener('click', () => {
+            clearInterval(journeyAutoPlayTimer);
+            updateJourneyUI((currentJourneyIndex - 1 + journeyStages.length) % journeyStages.length);
+        });
+
+        document.getElementById('journey-play-btn').addEventListener('click', () => {
+            if (journeyAutoPlayTimer) {
+                clearInterval(journeyAutoPlayTimer);
+                journeyAutoPlayTimer = null;
+                document.getElementById('journey-play-btn').textContent = '▶ Auto Play';
+                document.getElementById('journey-play-btn').classList.remove('bg-amber-600');
+                document.getElementById('journey-play-btn').classList.add('bg-emerald-600');
+            } else {
+                document.getElementById('journey-play-btn').textContent = '⏸ Pause';
+                document.getElementById('journey-play-btn').classList.remove('bg-emerald-600');
+                document.getElementById('journey-play-btn').classList.add('bg-amber-600');
+                journeyAutoPlayTimer = setInterval(() => {
+                    updateJourneyUI((currentJourneyIndex + 1) % journeyStages.length);
+                }, 2200);
+            }
+        });
+
+        // Initialize stage 1
+        updateJourneyUI(0);
+
+        // 1.5 Byte Quiz Logic
+        let scoreQ1 = 0;
+        let scoreQ2 = 0;
+
+        function handleQuizAnswer(qNum, chosenIdx) {
+            const fb = document.getElementById('quiz-fb-' + qNum);
+            const byteText = document.getElementById('byte-reaction-text');
+            fb.classList.remove('hidden');
+
+            if (qNum === 1) {
+                const btns = document.querySelectorAll('.quiz-btn-1');
+                btns.forEach(b => b.classList.remove('border-emerald-500', 'border-rose-500', 'bg-emerald-950/40', 'bg-rose-950/40'));
+                if (chosenIdx === 1) {
+                    scoreQ1 = 1;
+                    btns[1].classList.add('border-emerald-500', 'bg-emerald-950/40');
+                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-emerald-950/40 border border-emerald-500/40 text-emerald-300';
+                    fb.innerHTML = '<strong>🎯 Spot on!</strong> Anyone can right-click the page, open DevTools, remove <code>display: none</code>, or simply send the HTTP delete request using curl or Burp Suite. Client-side hiding is zero protection!';
+                } else {
+                    scoreQ1 = 0;
+                    btns[0].classList.add('border-rose-500', 'bg-rose-950/40');
+                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-rose-950/40 border border-rose-500/40 text-rose-300';
+                    fb.innerHTML = '<strong>❌ Not quite!</strong> Remember the restaurant analogy: hiding a menu item on the paper menu doesn\'t stop someone from walking into the kitchen. An attacker doesn\'t need to click the UI button—they can send the HTTP packet directly!';
+                }
+            } else if (qNum === 2) {
+                const btns = document.querySelectorAll('.quiz-btn-2');
+                btns.forEach(b => b.classList.remove('border-emerald-500', 'border-rose-500', 'bg-emerald-950/40', 'bg-rose-950/40'));
+                if (chosenIdx === 0) {
+                    scoreQ2 = 1;
+                    btns[0].classList.add('border-emerald-500', 'bg-emerald-950/40');
+                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-emerald-950/40 border border-emerald-500/40 text-emerald-300';
+                    fb.innerHTML = '<strong>🎯 Correct!</strong> The WAF acts as an edge shield between the internet and the server. If it matches a malicious signature, it returns 403 Forbidden before your application code ever runs.';
+                } else {
+                    scoreQ2 = 0;
+                    btns[1].classList.add('border-rose-500', 'bg-rose-950/40');
+                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-rose-950/40 border border-rose-500/40 text-rose-300';
+                    fb.innerHTML = '<strong>❌ Incorrect!</strong> A WAF is a server-side perimeter defense (like Cloudflare or AWS WAF). It runs in the cloud or data center in front of the web application server, not on the client\'s machine.';
+                }
+            }
+
+            const total = scoreQ1 + scoreQ2;
+            document.getElementById('quiz-score-badge').textContent = `Score: ${total} / 2`;
+
+            if (total === 2) {
+                document.getElementById('quiz-score-badge').className = 'px-2.5 py-1 rounded text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                byteText.innerHTML = '<strong>🏆 Byte is celebrating!</strong> "2 out of 2! You\'ve mastered the golden rule: The client is untrusted territory, and true security lives on the backend and network perimeter. Ready for Section 2: URLs!"';
+            } else if (total === 1) {
+                byteText.innerHTML = '<strong>⚡ Byte says:</strong> "Good progress! 1 out of 2. Review the explanation above and switch your answer to get full marks!"';
+            } else {
+                byteText.innerHTML = '<strong>🤔 Byte says:</strong> "Don\'t worry! That\'s why we have this fundamentals module. Re-read the restaurant analogy above and try again!"';
+            }
+        }
+    </script>
+</body>
+
+</html>
