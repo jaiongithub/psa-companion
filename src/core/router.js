@@ -11,9 +11,10 @@ export class Router {
 
     getQueryParams() {
         const params = new URLSearchParams(window.location.search);
+        const lab = parseInt(params.get('lab'), 10);
         return {
             module: params.get('module') || 'path-traversal',
-            lab: parseInt(params.get('lab') || '1', 10)
+            lab: lab >= 1 ? lab : 1
         };
     }
 

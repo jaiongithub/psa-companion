@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PSA Companion // Chapter 5: HTTP Security Headers &amp; Defense-in-Depth</title>
+    <title>PSA Companion // Chapter 5: Security Headers</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,11 +90,11 @@
                 </a>
 
                 <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
-                    <span class="text-slate-600">/</span>
-                    <a href="learn-web-app-overview.html" class="hover:text-slate-200 transition-colors">
+                    <span class="text-slate-600 hidden sm:inline">/</span>
+                    <a href="learn-web-app-overview.html" class="hidden sm:inline hover:text-slate-200 transition-colors">
                         Web Fundamentals
                     </a>
-                    <span class="text-slate-600">/</span>
+                    <span class="text-slate-600 hidden sm:inline">/</span>
                     <span class="text-emerald-400 font-mono font-medium hidden sm:inline">Chapter 5: Security Headers</span>
                 </div>
             </div>
@@ -102,7 +102,7 @@
             <!-- Chapter Navigation Controls -->
             <div class="flex items-center gap-2">
                 <a href="learn-cookies-sessions.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-800 transition-colors flex items-center gap-1">
-                    <span>‹ Ch 4: Cookies</span>
+                    <span class="whitespace-nowrap"><span class="hidden sm:inline">‹ Ch 4: Cookies</span><span class="sm:hidden">‹ Ch 4</span></span>
                 </a>
                 <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                     5 of 5 · Final
@@ -119,498 +119,166 @@
 
         <!-- CHAPTER HERO SECTION -->
         <section class="space-y-4 text-center sm:text-left">
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    Chapter 05 · Final Capstone
-                </span>
-                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold uppercase tracking-wider bg-slate-900 border border-slate-700 text-slate-300">
-                    Browser Armor
-                </span>
-                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                    Defense-in-Depth
-                </span>
-            </div>
+            <div class="text-sm font-semibold text-emerald-400">Chapter 5</div>
 
             <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
-                HTTP Security Headers &amp; Defense-in-Depth
+                Security Headers
             </h1>
 
             <p class="text-base sm:text-lg text-slate-400 max-w-3xl leading-relaxed">
-                Even the most carefully written web application can suffer from subtle vulnerabilities. HTTP Security Headers are the browser's hard enforcement layer: instructions emitted by the server that command the browser to block malicious scripts (CSP), force encrypted transport (HSTS), prevent MIME sniffing (nosniff), and stop privacy leaks (Referrer-Policy).
+                A website can tell your browser to be stricter. These instructions, called security headers, stop many attacks even when the site has made a mistake.
             </p>
         </section>
 
         <!-- BYTE COMPANION GREETING -->
-        <section class="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-cyan-950/30 border border-emerald-500/30 shadow-xl flex flex-col sm:flex-row items-center gap-5">
+        <section class="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-500/30 shadow-xl flex flex-col sm:flex-row items-center gap-5">
             <div id="byte-hero-host" class="shrink-0 flex items-center justify-center w-24 h-28">
                 <!-- Mounted dynamically from cyber-companion.js -->
             </div>
             <div class="space-y-1.5 text-center sm:text-left">
-                <div class="flex items-center justify-center sm:justify-start gap-2">
-                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">Byte // Field Guide:</span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300">Chapter 5 Capstone</span>
-                </div>
-                <h3 class="text-base font-bold text-white">"Security Headers turn your browser into an active security sandbox!"</h3>
-                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    "Welcome to the final chapter of Web Fundamentals! Before we jump into specific vulnerability labs on PortSwigger Academy, you must understand how modern web browsers protect users. Below, you will test live interactive CSP rule engines, SSL-strip MITM mitigations, and MIME-type security controls in real time!"
+                <div class="text-sm font-semibold text-emerald-400">Byte, your guide</div>
+                <div class="text-base font-bold text-white">Headers are like seat belts.</div>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    They do not stop the mistake, but they make it much less likely to hurt anyone. This is the last chapter before the labs!
                 </p>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 5.1: THE DEFENSE-IN-DEPTH SHIELD                        -->
-        <!-- ================================================================= -->
+        <!-- 5.1 -->
         <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
             <div class="flex items-center gap-3">
                 <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                     5.1
                 </span>
                 <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                    What are Security Headers? (The Defense-in-Depth Principle)
+                    What Are Security Headers?
                 </h2>
             </div>
 
-            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                <p>
-                    <strong class="text-white">Defense-in-Depth</strong> is a fundamental cybersecurity principle: never rely on a single layer of security. Even if a developer accidentally misses an input sanitization check, security headers ensure the browser steps in to neutralize the attack.
-                </p>
+            <div data-theory="5.1"></div>
 
-                <!-- 4 Pillars Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-xs">
-                    <!-- CSP -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-1.5">
-                        <div class="text-emerald-400 font-bold">1. CSP</div>
-                        <div class="text-[10px] text-slate-500">Content-Security-Policy</div>
-                        <p class="text-slate-300 font-sans text-xs leading-relaxed">
-                            Restricts where scripts, styles, and images can load from. Neutralizes Cross-Site Scripting (XSS).
-                        </p>
-                    </div>
-
-                    <!-- HSTS -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-cyan-500/30 space-y-1.5">
-                        <div class="text-cyan-400 font-bold">2. HSTS</div>
-                        <div class="text-[10px] text-slate-500">Strict-Transport-Security</div>
-                        <p class="text-slate-300 font-sans text-xs leading-relaxed">
-                            Forces the browser to only connect via HTTPS, preventing Man-in-the-Middle SSL-stripping.
-                        </p>
-                    </div>
-
-                    <!-- Nosniff -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-purple-500/30 space-y-1.5">
-                        <div class="text-purple-400 font-bold">3. X-Content-Type</div>
-                        <div class="text-[10px] text-slate-500">X-Content-Type-Options</div>
-                        <p class="text-slate-300 font-sans text-xs leading-relaxed">
-                            Forces the browser to strictly trust the declared MIME type, preventing script execution from image files.
-                        </p>
-                    </div>
-
-                    <!-- Referrer -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-amber-500/30 space-y-1.5">
-                        <div class="text-amber-400 font-bold">4. Referrer-Policy</div>
-                        <div class="text-[10px] text-slate-500">Referrer Leak Control</div>
-                        <p class="text-slate-300 font-sans text-xs leading-relaxed">
-                            Dictates how much URL path and query string info leaks to external third-party servers.
-                        </p>
-                    </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-cyan-400 font-bold text-sm">Content-Security-Policy</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">Which scripts may run on this page.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-emerald-400 font-bold text-sm">Strict-Transport-Security</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">Always use https for this site.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-purple-400 font-bold text-sm">X-Content-Type-Options</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">Trust the file's label. Do not guess.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-amber-400 font-bold text-sm">Referrer-Policy</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">How much to tell other sites about where you came from.</p>
                 </div>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 5.2: CONTENT-SECURITY-POLICY (CSP) DEEP DIVE & SANDBOX   -->
-        <!-- ================================================================= -->
-        <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
-            <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    5.2
-                </span>
-                <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                        Content-Security-Policy (CSP): The Script Execution Firewall
-                    </h2>
-                    <p class="text-xs text-slate-400">Test how the browser blocks unauthorized scripts and exfiltration domains</p>
-                </div>
-            </div>
-
-            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                <p>
-                    Without CSP, a browser will execute <strong class="text-white">any JavaScript</strong> it finds in the HTML document—including strings injected by attackers. CSP lets website owners tell the browser: <em>"Only execute scripts from my trusted domain, and block all inline &lt;script&gt; tags!"</em>
-                </p>
-
-                <!-- Core Directives Breakdown -->
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs space-y-2">
-                    <div class="text-emerald-400 font-bold">
-                        Content-Security-Policy: default-src 'self'; script-src 'self' https://trusted-cdn.com; img-src 'self' data:; connect-src 'self';
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 text-[11px]">
-                        <div class="p-2 rounded bg-slate-900 border border-slate-800">
-                            <strong class="text-emerald-300">default-src 'self':</strong> Fallback policy. Everything must originate from the site's own origin unless overridden.
-                        </div>
-                        <div class="p-2 rounded bg-slate-900 border border-slate-800">
-                            <strong class="text-cyan-300">script-src 'self' https://cdn...:</strong> Whitelist of origins permitted to execute JavaScript. Inline <code>&lt;script&gt;</code> is automatically blocked!
-                        </div>
-                        <div class="p-2 rounded bg-slate-900 border border-slate-800">
-                            <strong class="text-purple-300">connect-src 'self':</strong> Restricts where <code>fetch()</code>, <code>XMLHttpRequest</code>, and WebSocket connections can transmit data.
-                        </div>
-                        <div class="p-2 rounded bg-slate-900 border border-slate-800">
-                            <strong class="text-amber-300">frame-ancestors 'none':</strong> Modern replacement for X-Frame-Options. Prevents your site from being embedded inside an attacker's iframe (Clickjacking).
-                        </div>
-                    </div>
-                </div>
-
-                <!-- GUIDED OBSERVATION BANNER FOR CSP LAB -->
-                <div class="p-4 rounded-xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-teal-950/30 border border-emerald-500/40 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-mono font-bold text-emerald-300 uppercase flex items-center gap-1.5">
-                            <span>👀 Observation Guide: How to Observe CSP Enforcement</span>
-                        </span>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 font-bold">
-                            Browser Console Sandbox
-                        </span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                            <div class="text-[10px] font-mono font-bold text-rose-400 uppercase">1. Test No CSP (Vulnerable):</div>
-                            <p class="text-slate-300 text-[11px] leading-relaxed">
-                                Select <strong>No CSP</strong> and click <strong>Inline Script Injection</strong>. The script executes immediately, proving how vulnerable default HTML is!
-                            </p>
-                        </div>
-                        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                            <div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">2. Test Strict CSP:</div>
-                            <p class="text-slate-300 text-[11px] leading-relaxed">
-                                Select <strong>Strict CSP</strong> and test both payloads. The browser refuses execution and logs an active security violation report.
-                            </p>
-                        </div>
-                        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                            <div class="text-[10px] font-mono font-bold text-purple-400 uppercase">3. Test Cryptographic Nonce:</div>
-                            <p class="text-slate-300 text-[11px] leading-relaxed">
-                                Select <strong>Nonce CSP</strong>. Any injected script lacking the dynamic one-time server token is blocked, even if inline.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- INTERACTIVE CSP WORKBENCH -->
-                <div class="p-5 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                        <h3 class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">
-                            Interactive CSP Violation Laboratory
-                        </h3>
-                        <span class="text-[10px] font-mono text-slate-400">Choose a policy and test payload injection</span>
-                    </div>
-
-                    <!-- Policy Presets -->
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-mono text-slate-400">Select CSP Preset:</span>
-                        <button onclick="setCspPreset('none')" id="csp-btn-none" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-mono transition-all">
-                            No CSP (Vulnerable)
-                        </button>
-                        <button onclick="setCspPreset('strict')" id="csp-btn-strict" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold border border-emerald-500 text-xs font-mono transition-all">
-                            Strict CSP (script-src 'self')
-                        </button>
-                        <button onclick="setCspPreset('nonce')" id="csp-btn-nonce" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-mono transition-all">
-                            Cryptographic Nonce CSP
-                        </button>
-                    </div>
-
-                    <!-- Active CSP Header Display -->
-                    <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-xs">
-                        <span class="text-slate-500">Active Response Header:</span><br>
-                        <code id="csp-active-display" class="text-emerald-300 font-bold">Content-Security-Policy: default-src 'self'; script-src 'self'</code>
-                    </div>
-
-                    <!-- Test Payloads -->
-                    <div class="space-y-2">
-                        <span class="text-xs font-mono font-bold uppercase text-slate-300">Inject Simulated Payload:</span>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
-                            <button onclick="testCspPayload('inline')" class="p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left border border-slate-800 transition-colors space-y-1">
-                                <div class="font-bold text-purple-300">1. Inline Script Injection (XSS)</div>
-                                <code class="text-[10px] text-slate-400">&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code>
-                            </button>
-                            <button onclick="testCspPayload('external')" class="p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left border border-slate-800 transition-colors space-y-1">
-                                <div class="font-bold text-rose-300">2. External Hacker CDN Script</div>
-                                <code class="text-[10px] text-slate-400">&lt;script src="https://evil-hacker.com/keylogger.js"&gt;&lt;/script&gt;</code>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Simulated Browser Console Output -->
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-between text-[10px] font-mono font-bold text-slate-400 uppercase">
-                            <span>🖥️ Simulated Browser Console Output:</span>
-                            <span id="csp-status-badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">Ready</span>
-                        </div>
-                        <pre id="csp-console-log" class="p-3 rounded-lg bg-slate-900 border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto whitespace-pre">Browser console initialized. Click a payload above to observe CSP enforcement.</pre>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================================================================= -->
-        <!-- SUB-PART 5.3: STRICT-TRANSPORT-SECURITY (HSTS) & SSL STRIPPING    -->
-        <!-- ================================================================= -->
+        <!-- 5.2 -->
         <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
             <div class="flex items-center gap-3">
                 <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                    5.3
+                    5.2
                 </span>
-                <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                        Strict-Transport-Security (HSTS): Neutralizing SSL-Stripping
-                    </h2>
-                    <p class="text-xs text-slate-400">Discover why HTTPS redirects alone are unsafe and how HSTS forces strict encrypted transport</p>
-                </div>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    Content-Security-Policy: Which Scripts May Run
+                </h2>
             </div>
 
-            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                <p>
-                    When a user types <code>bank.com</code>, browsers initially connect over unencrypted <strong class="text-rose-400 font-mono">http://bank.com</strong>. Even if the server responds with a <code>301 Redirect</code> to HTTPS, a Man-in-the-Middle attacker on the network can intercept that initial request, strip the SSL encryption, and keep the user in cleartext HTTP!
-                </p>
+            <div data-theory="5.2"></div>
 
-                <!-- HSTS Header Breakdown -->
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs space-y-2">
-                    <div class="text-cyan-400 font-bold">
-                        Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
-                        <div class="p-2 rounded bg-slate-900 border border-slate-800">
-                            <strong class="text-cyan-300">max-age=31536000:</strong> Browser must strictly use HTTPS for 1 full year.
-                        </div>
-                        <div class="p-2 rounded bg-slate-900 border border-slate-800">
-                            <strong class="text-purple-300">includeSubDomains:</strong> Extends strict HTTPS to all subdomains (<code>api.bank.com</code>).
-                        </div>
-                        <div class="p-2 rounded bg-slate-900 border border-slate-800">
-                            <strong class="text-emerald-300">preload:</strong> Submits site to the hardcoded list compiled directly into Chrome, Edge, and Firefox!
-                        </div>
-                    </div>
-                </div>
+            <div class="space-y-3">
+                <div id="scene-csp"></div>
+            </div>
 
-                <!-- Interactive SSL Strip Simulator -->
-                <div class="p-5 rounded-xl bg-slate-950 border border-cyan-500/30 space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <span class="text-xs font-mono font-bold text-cyan-400 uppercase">
-                            Interactive Attack Simulator: SSL-Strip MITM vs. HSTS
-                        </span>
-                        <span id="hsts-sim-badge" class="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/20 text-cyan-300">
-                            HSTS: ENABLED
-                        </span>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
-                        <button onclick="simulateHsts('without')" class="p-4 rounded-xl bg-slate-900 hover:bg-slate-850 border border-rose-500/40 text-left transition-all space-y-1">
-                            <div class="text-rose-400 font-bold flex items-center justify-between">
-                                <span>Scenario A: Without HSTS (SSL-Strip Attack)</span>
-                                <span>⚠️</span>
-                            </div>
-                            <p class="text-slate-400 font-sans text-xs">Simulate user typing bank.com on public airport WiFi without HSTS.</p>
-                        </button>
-
-                        <button onclick="simulateHsts('with')" class="p-4 rounded-xl bg-slate-900 hover:bg-slate-850 border border-emerald-500/40 text-left transition-all space-y-1">
-                            <div class="text-emerald-400 font-bold flex items-center justify-between">
-                                <span>Scenario B: With HSTS Preload Active</span>
-                                <span>🛡️</span>
-                            </div>
-                            <p class="text-slate-400 font-sans text-xs">Simulate user typing bank.com with HSTS active in browser cache.</p>
-                        </button>
-                    </div>
-
-                    <div id="hsts-sim-result" class="p-4 rounded-xl bg-slate-900 border border-slate-800 font-mono text-xs text-slate-300 space-y-2">
-                        <div class="text-amber-400 font-bold uppercase text-[11px]">Network Trace:</div>
-                        <div id="hsts-sim-trace" class="leading-relaxed">Click a scenario above to test SSL-stripping interception.</div>
-                    </div>
-                </div>
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Defend a Blog</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Choose a policy, then attack the blog and see what the browser does.</p>
+                <div id="csp-sim"></div>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 5.4: X-CONTENT-TYPE-OPTIONS & REFERRER-POLICY            -->
-        <!-- ================================================================= -->
+        <!-- 5.3 -->
+        <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    5.3
+                </span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    HSTS: Always Use https
+                </h2>
+            </div>
+
+            <div data-theory="5.3"></div>
+
+            <div class="space-y-3">
+                <div id="scene-hsts"></div>
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Airport Wi-Fi</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Type the bank's name with and without HSTS, and watch the attacker's screen.</p>
+                <div id="hsts-sim"></div>
+            </div>
+        </section>
+
+        <!-- 5.4 -->
         <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
             <div class="flex items-center gap-3">
                 <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
                     5.4
                 </span>
                 <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                    MIME Sniffing Defense &amp; Referrer Privacy Controls
+                    File Labels and Link Privacy
                 </h2>
             </div>
 
-            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- X-Content-Type-Options -->
-                    <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-mono font-bold text-purple-400 uppercase">X-Content-Type-Options: nosniff</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300">MIME Armor</span>
-                        </div>
-                        <p class="text-xs text-slate-300 leading-relaxed">
-                            Historically, if a server returned a file with <code>Content-Type: text/plain</code>, but the file contained HTML/JavaScript, browsers would "sniff" the bytes and execute it as active script!
-                        </p>
-                        <div class="p-2.5 rounded bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-400">
-                            🛡️ <strong>The Fix:</strong> <code>X-Content-Type-Options: nosniff</code> commands the browser to strictly follow the declared Content-Type. If a file is labeled <code>text/plain</code> or <code>image/jpeg</code>, the browser will NEVER execute it as JavaScript!
-                        </div>
-                    </div>
+            <div data-theory="5.4"></div>
 
-                    <!-- Referrer-Policy -->
-                    <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-mono font-bold text-amber-400 uppercase">Referrer-Policy: Privacy Shield</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/20 text-amber-300">Leak Prevention</span>
-                        </div>
-                        <p class="text-xs text-slate-300 leading-relaxed">
-                            When you click an external link on a page like <code>https://bank.com/reset?token=secret123</code>, the browser sends that URL to the destination in the <code>Referer</code> header!
-                        </p>
-                        <div class="p-2.5 rounded bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-400">
-                            🛡️ <strong>The Fix:</strong> <code>Referrer-Policy: strict-origin-when-cross-origin</code> strips the private path and token, sending only the domain (<code>https://bank.com</code>) to cross-origin servers.
-                        </div>
-                    </div>
-                </div>
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: A File in Disguise</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Can a text file become code? Switch nosniff on and off.</p>
+                <div id="nosniff-sim"></div>
+            </div>
 
-                <!-- Interactive Referrer Leak Simulator -->
-                <div class="p-5 rounded-xl bg-slate-950 border border-amber-500/30 space-y-3 font-mono text-xs">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <span class="font-bold text-amber-400 uppercase">Interactive Referrer Leak Tester:</span>
-                        <span class="text-[10px] text-slate-400">Origin URL: https://portal.site.com/inbox/order?token=auth9821</span>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-slate-400 text-xs">Test Policy:</span>
-                        <select id="ref-policy-select" onchange="testReferrerPolicy(this.value)" class="px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-amber-400">
-                            <option value="strict-origin-when-cross-origin">strict-origin-when-cross-origin (Modern Default)</option>
-                            <option value="no-referrer">no-referrer (Maximum Privacy)</option>
-                            <option value="same-origin">same-origin</option>
-                            <option value="unsafe-url">unsafe-url (Leaking Everything!)</option>
-                        </select>
-                    </div>
-
-                    <div class="p-3 rounded bg-slate-900 border border-slate-800 space-y-1">
-                        <div class="text-[10px] text-slate-400 font-bold uppercase">Outbound Referer Header Received by External Third-Party:</div>
-                        <code id="ref-header-output" class="text-emerald-400 block font-bold text-xs">Referer: https://portal.site.com/</code>
-                        <div id="ref-policy-explainer" class="text-[11px] text-slate-400 font-sans pt-1">
-                            Tokens and private paths stripped. Only the origin domain is shared with the external host.
-                        </div>
-                    </div>
-                </div>
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: What Does the Other Site Learn?</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Follow a link from a private page and read the other site's visitor log.</p>
+                <div id="referrer-sim"></div>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 5.5: BYTE'S CHECKPOINT & GRADUATION CELEBRATION          -->
-        <!-- ================================================================= -->
-        <section class="p-6 sm:p-8 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-emerald-500/40 shadow-xl space-y-6">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div id="byte-sec5-checkpoint-mascot" class="w-12 h-12 flex items-center justify-center shrink-0">
-                        <!-- Populated dynamically via cyber-companion.js -->
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-white tracking-tight">
-                            Byte's Chapter 5 Checkpoint: Security Headers Mastery
-                        </h3>
-                        <p class="text-xs text-slate-400">Lock in your knowledge of CSP, HSTS, MIME sniffing, and defense-in-depth</p>
-                    </div>
-                </div>
-                <span id="quiz-sec5-score-badge" class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
-                    Score: 0 / 4
-                </span>
-            </div>
+        <!-- Filled from theory/ by chapter-kit.js -->
+        <section id="chapter-summary"></section>
+        <section id="chapter-quiz"></section>
 
-            <!-- Quiz Question 1 -->
-            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div class="text-xs font-mono text-emerald-400 font-bold uppercase">Question 1 of 4: Content-Security-Policy (CSP)</div>
-                <p class="text-sm text-slate-200">
-                    What is the primary security goal of the <code class="text-emerald-300 font-mono">Content-Security-Policy (CSP)</code> header?
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono pt-1">
-                    <button onclick="handleSec5QuizAnswer(1, 0)" class="quiz-sec5-btn-1 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        A) To restrict the sources of scripts, styles, and data, mitigating Cross-Site Scripting (XSS).
-                    </button>
-                    <button onclick="handleSec5QuizAnswer(1, 1)" class="quiz-sec5-btn-1 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        B) To compress HTML files so they load faster on mobile networks.
-                    </button>
-                </div>
-                <div id="quiz-sec5-fb-1" class="hidden p-3 rounded-lg text-xs leading-relaxed"></div>
-            </div>
-
-            <!-- Quiz Question 2 -->
-            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div class="text-xs font-mono text-cyan-400 font-bold uppercase">Question 2 of 4: Strict-Transport-Security (HSTS)</div>
-                <p class="text-sm text-slate-200">
-                    How does <code class="text-cyan-300 font-mono">HSTS</code> protect users against Man-in-the-Middle SSL-stripping attacks?
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono pt-1">
-                    <button onclick="handleSec5QuizAnswer(2, 0)" class="quiz-sec5-btn-2 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        A) It instructs the browser to automatically upgrade all connections to HTTPS before sending any packets.
-                    </button>
-                    <button onclick="handleSec5QuizAnswer(2, 1)" class="quiz-sec5-btn-2 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        B) It encrypts user passwords using a quantum key algorithm.
-                    </button>
-                </div>
-                <div id="quiz-sec5-fb-2" class="hidden p-3 rounded-lg text-xs leading-relaxed"></div>
-            </div>
-
-            <!-- Quiz Question 3 -->
-            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div class="text-xs font-mono text-purple-400 font-bold uppercase">Question 3 of 4: MIME-Type Sniffing</div>
-                <p class="text-sm text-slate-200">
-                    Why is the header <code class="text-purple-300 font-mono">X-Content-Type-Options: nosniff</code> essential for file upload endpoints?
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono pt-1">
-                    <button onclick="handleSec5QuizAnswer(3, 0)" class="quiz-sec5-btn-3 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        A) It stops browsers from guessing the file type and executing malicious scripts uploaded as images or text.
-                    </button>
-                    <button onclick="handleSec5QuizAnswer(3, 1)" class="quiz-sec5-btn-3 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        B) It deletes cookies whenever the user downloads a PDF file.
-                    </button>
-                </div>
-                <div id="quiz-sec5-fb-3" class="hidden p-3 rounded-lg text-xs leading-relaxed"></div>
-            </div>
-
-            <!-- Quiz Question 4 -->
-            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div class="text-xs font-mono text-amber-400 font-bold uppercase">Question 4 of 4: Referrer-Policy</div>
-                <p class="text-sm text-slate-200">
-                    Under the modern standard <code class="text-amber-300 font-mono">strict-origin-when-cross-origin</code>, what information does an external third-party server receive when a user clicks an outbound link?
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono pt-1">
-                    <button onclick="handleSec5QuizAnswer(4, 0)" class="quiz-sec5-btn-4 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        A) Only the origin domain (e.g. https://portal.site.com/), stripping paths and sensitive query tokens.
-                    </button>
-                    <button onclick="handleSec5QuizAnswer(4, 1)" class="quiz-sec5-btn-4 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        B) The user's complete browser history from the last 24 hours.
-                    </button>
-                </div>
-                <div id="quiz-sec5-fb-4" class="hidden p-3 rounded-lg text-xs leading-relaxed"></div>
-            </div>
-
-            <!-- Byte Reaction Box -->
-            <div id="byte-sec5-reaction" class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-3 text-xs text-slate-300">
-                <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
-                    💬
-                </div>
-                <div id="byte-sec5-reaction-text">
-                    Byte is ready for your answers! Click the options above to verify your Security Headers mastery.
-                </div>
-            </div>
+        <!-- SHOWN UNTIL EVERY CHAPTER CHECKPOINT IS PASSED -->
+        <section id="module-graduation-locked" class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 text-center space-y-4">
+            <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Graduation: <span id="graduation-count">0 of 5</span> checkpoints passed</h2>
+            <p class="text-sm text-slate-300">Answer every checkpoint question correctly in these chapters to graduate:</p>
+            <div id="graduation-remaining" class="flex flex-wrap items-center justify-center gap-2"></div>
         </section>
 
         <!-- MODULE COMPLETION GRADUATION BANNER -->
-        <section id="module-graduation-card" class="p-8 rounded-2xl bg-gradient-to-r from-emerald-950/60 via-slate-900 to-cyan-950/60 border-2 border-emerald-500/50 shadow-2xl text-center space-y-5">
+        <section id="module-graduation-card" class="hidden p-8 rounded-2xl bg-gradient-to-r from-emerald-950/60 via-slate-900 to-cyan-950/60 border-2 border-emerald-500/50 shadow-2xl text-center space-y-5">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-bold uppercase tracking-wider">
-                🏆 Module 00 Completed · Web Fundamentals Mastered
+                🏆 Web Fundamentals complete
             </div>
 
             <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-                You Are Officially Ready for Cybersecurity Labs!
+                You Are Ready for the Labs!
             </h2>
 
             <p class="text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
-                You have mastered Web Application Architecture, URL Anatomy, The HTTP Protocol, Cookies &amp; Session Tokens, and Browser Security Headers. You possess the foundational mental models required to understand and exploit every PortSwigger Academy vulnerability.
+                You know how web apps work, what URLs mean, how browsers and servers talk, how cookies keep you signed in, and how security headers help. That is the groundwork for every lab.
             </p>
 
             <div class="pt-4 flex flex-wrap items-center justify-center gap-4">
                 <a href="../../../index.html" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-mono font-bold text-sm transition-all shadow-lg shadow-emerald-500/25 flex items-center gap-2">
-                    <span>Explore Vulnerability Modules in Catalog ›</span>
+                    <span>Choose Your First Module ›</span>
                 </a>
             </div>
         </section>
@@ -637,264 +305,40 @@
 
     <!-- INTERACTIVE SCRIPTS -->
     <script type="module">
-        import { renderCompanionSvg } from '../../../assets/motion-graphics/cyber-companion.js?v=20261128d';
+        import { ScenePlayer } from '../../../assets/motion-graphics/scene-player.js?v=20261201b';
+        import { cspScene, hstsScene } from '../../../assets/motion-graphics/http-scenes.js?v=20261201c';
+        import { CspSim, HstsSim, NosniffSim, ReferrerSim } from './header-sims.js?v=20261201c';
+        import { getRemainingChapters, FOUNDATION_CHAPTERS } from '../../core/foundations-progress.js?v=20261201a';
+        import { startChapter } from './chapter-kit.js?v=20261202a';
+        import { chapter } from './theory/chapter-5.js?v=20261202a';
 
-        // 1. Mount Canonical Byte in Hero Greeting
-        const heroHost = document.getElementById('byte-hero-host');
-        if (heroHost) {
-            heroHost.innerHTML = renderCompanionSvg({ mood: 'briefing', width: 90, height: 100 });
+        function renderGraduation() {
+            const remaining = getRemainingChapters();
+            const graduated = remaining.length === 0;
+            document.getElementById('module-graduation-card').classList.toggle('hidden', !graduated);
+            document.getElementById('module-graduation-locked').classList.toggle('hidden', graduated);
+
+            const total = FOUNDATION_CHAPTERS.length;
+            document.getElementById('graduation-count').textContent = `${total - remaining.length} of ${total}`;
+            document.getElementById('graduation-remaining').replaceChildren(...remaining.map(ch => {
+                const link = document.createElement('a');
+                link.href = ch.page;
+                link.className = 'px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200 transition-colors';
+                link.textContent = `Chapter ${ch.number}: ${ch.title}`;
+                return link;
+            }));
         }
+        renderGraduation();
 
-        // 2. Mount Mini Byte in Quiz Checkpoint
-        const checkpointHost = document.getElementById('byte-sec5-checkpoint-mascot');
-        if (checkpointHost) {
-            checkpointHost.innerHTML = renderCompanionSvg({ mood: 'briefing', width: 44, height: 48 });
-        }
+        startChapter(chapter, { onPass: renderGraduation });
 
-        // Reading Progress Bar
-        window.addEventListener('scroll', () => {
-            const doc = document.documentElement;
-            const winScroll = doc.scrollTop || document.body.scrollTop;
-            const height = doc.scrollHeight - doc.clientHeight;
-            const scrolled = (winScroll / height) * 100;
-            document.getElementById('reading-progress-bar').style.width = scrolled + '%';
-        });
-
-        // =================================================================
-        // 3. INTERACTIVE CSP WORKBENCH
-        // =================================================================
-        let currentCspPreset = 'strict';
-
-        window.setCspPreset = function(preset) {
-            currentCspPreset = preset;
-            const bNone = document.getElementById('csp-btn-none');
-            const bStrict = document.getElementById('csp-btn-strict');
-            const bNonce = document.getElementById('csp-btn-nonce');
-            const display = document.getElementById('csp-active-display');
-
-            [bNone, bStrict, bNonce].forEach(b => {
-                b.className = 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-mono transition-all';
-            });
-
-            if (preset === 'none') {
-                bNone.className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold border border-rose-500 text-xs font-mono transition-all';
-                display.textContent = '(Header omitted: No Content-Security-Policy)';
-                display.className = 'text-rose-400 font-bold';
-            } else if (preset === 'strict') {
-                bStrict.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold border border-emerald-500 text-xs font-mono transition-all';
-                display.textContent = "Content-Security-Policy: default-src 'self'; script-src 'self'";
-                display.className = 'text-emerald-300 font-bold';
-            } else if (preset === 'nonce') {
-                bNonce.className = 'px-3 py-1.5 rounded-lg bg-purple-600 text-white font-bold border border-purple-500 text-xs font-mono transition-all';
-                display.textContent = "Content-Security-Policy: default-src 'self'; script-src 'nonce-rAnd0m123'";
-                display.className = 'text-purple-300 font-bold';
-            }
-        };
-
-        window.testCspPayload = function(type) {
-            const log = document.getElementById('csp-console-log');
-            const badge = document.getElementById('csp-status-badge');
-            const logCard = log ? log.parentElement : null;
-
-            let isBlocked = false;
-
-            if (currentCspPreset === 'none') {
-                isBlocked = false;
-                badge.textContent = 'PAYLOAD EXECUTED (Vulnerable)';
-                badge.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold border border-rose-500/30';
-                if (type === 'inline') {
-                    log.textContent = `[Console Warning] No CSP Header detected.\n[Execution Success] Injected <script>alert(document.cookie)<\\/script> executed!\n[ALERT] Session token compromised. Attacker captured auth token!`;
-                } else {
-                    log.textContent = `[Console Warning] No CSP Header detected.\n[Network] GET https://evil-hacker.com/keylogger.js (200 OK)\n[Execution Success] Remote keylogger script loaded and active in memory!`;
-                }
-            } else if (currentCspPreset === 'strict') {
-                isBlocked = true;
-                badge.textContent = 'BLOCKED BY CSP (Defense-in-Depth)';
-                badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30';
-                if (type === 'inline') {
-                    log.textContent = `[Security Error] Refused to execute inline script because it violates the following Content Security Policy directive: "script-src 'self'". Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution.\n\n[RESULT] Injected payload neutralized. Zero bytes executed!`;
-                } else {
-                    log.textContent = `[Security Error] Refused to load the script 'https://evil-hacker.com/keylogger.js' because it violates the following Content Security Policy directive: "script-src 'self'".\n\n[RESULT] Outbound network request to evil-hacker.com blocked by browser. Threat neutralized!`;
-                }
-            } else if (currentCspPreset === 'nonce') {
-                isBlocked = true;
-                badge.textContent = 'BLOCKED: MISSING VALID NONCE';
-                badge.className = 'px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold border border-purple-500/30';
-                log.textContent = `[Security Error] Refused to execute script. Injected payload lacked matching attribute nonce="rAnd0m123".\n\n[RESULT] Attacker cannot predict the cryptographically random nonce generated per HTTP response. Execution blocked!`;
-            }
-
-            // Animate console feedback flash
-            if (log) {
-                log.classList.add(isBlocked ? 'ring-2' : 'ring-2', isBlocked ? 'ring-emerald-400' : 'ring-rose-400');
-                setTimeout(() => {
-                    log.classList.remove('ring-2', 'ring-emerald-400', 'ring-rose-400');
-                }, 600);
-            }
-        };
-
-        // =================================================================
-        // 4. HSTS SSL-STRIP SIMULATOR
-        // =================================================================
-        window.simulateHsts = function(mode) {
-            const badge = document.getElementById('hsts-sim-badge');
-            const trace = document.getElementById('hsts-sim-trace');
-            const box = document.getElementById('hsts-sim-box');
-
-            const isProtected = mode !== 'without';
-
-            if (mode === 'without') {
-                badge.textContent = 'HSTS: DISABLED (Vulnerable to SSL-Strip)';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold';
-                trace.innerHTML = `
-                    <span class="text-rose-400 font-bold">1. Initial Connection:</span> User typed <code>bank.com</code> ➔ Browser sent cleartext <code>http://bank.com</code> on public airport WiFi.<br>
-                    <span class="text-rose-400 font-bold">2. Attacker Interception:</span> Attacker ARP-spoofed router, intercepted port 80 request.<br>
-                    <span class="text-rose-400 font-bold">3. SSL-Strip MITM:</span> Attacker connects to real bank via HTTPS, but answers user over cleartext HTTP.<br>
-                    <span class="text-rose-400 font-bold">🚨 Result:</span> Attacker sniffs user credentials in cleartext over the air!
-                `;
-            } else {
-                badge.textContent = 'HSTS: PRELOADED & ACTIVE (Protected)';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold';
-                trace.innerHTML = `
-                    <span class="text-emerald-400 font-bold">1. Internal Preload Check:</span> User typed <code>bank.com</code>. Browser checked hardcoded HSTS database in Chrome/Edge binary.<br>
-                    <span class="text-emerald-400 font-bold">2. Internal Upgrade:</span> Browser upgraded URL to <code>https://bank.com</code> <strong>internally before touching the physical network</strong>!<br>
-                    <span class="text-emerald-400 font-bold">3. Encrypted Pipe:</span> Direct TLS handshake on Port 443.<br>
-                    <span class="text-emerald-400 font-bold">🛡️ Result:</span> Zero cleartext HTTP packets ever entered the WiFi airwaves. SSL-strip MITM attack impossible!
-                `;
-            }
-
-            if (trace) {
-                trace.classList.add('ring-2', isProtected ? 'ring-emerald-400' : 'ring-rose-400');
-                setTimeout(() => {
-                    trace.classList.remove('ring-2', 'ring-emerald-400', 'ring-rose-400');
-                }, 600);
-            }
-        };
-
-        // =================================================================
-        // 5. REFERRER POLICY TESTER
-        // =================================================================
-        const refPolicies = {
-            'strict-origin-when-cross-origin': {
-                header: 'Referer: https://portal.site.com/',
-                explainer: 'Tokens and private paths stripped. Only the origin domain is shared with external cross-origin servers.'
-            },
-            'no-referrer': {
-                header: '(Header omitted: No Referer sent)',
-                explainer: 'Maximum privacy. Destination server receives zero information about where the user came from.'
-            },
-            'same-origin': {
-                header: '(Header omitted for cross-origin hosts)',
-                explainer: 'Referer is transmitted only when navigating within the same website. Completely blocked for third-party links.'
-            },
-            'unsafe-url': {
-                header: 'Referer: https://portal.site.com/inbox/order?token=auth9821',
-                explainer: '🚨 LEAK DETECTED! The complete URL, including private query token auth9821, was sent to the third-party server logs!'
-            }
-        };
-
-        window.testReferrerPolicy = function(val) {
-            const data = refPolicies[val];
-            if (!data) return;
-            const h = document.getElementById('ref-header-output');
-            const exp = document.getElementById('ref-policy-explainer');
-            h.textContent = data.header;
-            if (val === 'unsafe-url') {
-                h.className = 'text-rose-400 block font-bold text-xs ring-2 ring-rose-400 rounded p-1 transition-all';
-            } else {
-                h.className = 'text-emerald-400 block font-bold text-xs ring-2 ring-emerald-400 rounded p-1 transition-all';
-            }
-            exp.textContent = data.explainer;
-            setTimeout(() => {
-                if (val === 'unsafe-url') {
-                    h.className = 'text-rose-400 block font-bold text-xs transition-all';
-                } else {
-                    h.className = 'text-emerald-400 block font-bold text-xs transition-all';
-                }
-            }, 600);
-        };
-
-        // =================================================================
-        // 6. SECTION 5 QUIZ LOGIC (4 QUESTIONS)
-        // =================================================================
-        let sec5Score = [0, 0, 0, 0];
-
-        window.handleSec5QuizAnswer = function(qNum, chosenIdx) {
-            const fb = document.getElementById('quiz-sec5-fb-' + qNum);
-            const byteText = document.getElementById('byte-sec5-reaction-text');
-            const checkpointHost = document.getElementById('byte-sec5-checkpoint-mascot');
-            fb.classList.remove('hidden');
-
-            const btns = document.querySelectorAll('.quiz-sec5-btn-' + qNum);
-            btns.forEach(b => b.classList.remove('border-emerald-500', 'border-rose-500', 'bg-emerald-950/40', 'bg-rose-950/40'));
-
-            if (qNum === 1) {
-                if (chosenIdx === 0) {
-                    sec5Score[0] = 1;
-                    btns[0].classList.add('border-emerald-500', 'bg-emerald-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-emerald-950/40 border border-emerald-500/40 text-emerald-300';
-                    fb.innerHTML = '<strong>🎯 Correct!</strong> CSP restricts origins from which scripts, styles, and data can load, acting as an essential defense-in-depth against XSS.';
-                } else {
-                    sec5Score[0] = 0;
-                    btns[1].classList.add('border-rose-500', 'bg-rose-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-rose-950/40 border border-rose-500/40 text-rose-300';
-                    fb.innerHTML = '<strong>❌ Incorrect!</strong> Compression is handled by Content-Encoding (gzip/brotli). CSP is strictly a security execution boundary.';
-                }
-            } else if (qNum === 2) {
-                if (chosenIdx === 0) {
-                    sec5Score[1] = 1;
-                    btns[0].classList.add('border-emerald-500', 'bg-emerald-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-emerald-950/40 border border-emerald-500/40 text-emerald-300';
-                    fb.innerHTML = '<strong>🎯 Exactly!</strong> HSTS causes the browser to internally upgrade requests to HTTPS before transmitting any network packets, eliminating SSL-stripping windows.';
-                } else {
-                    sec5Score[1] = 0;
-                    btns[1].classList.add('border-rose-500', 'bg-rose-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-rose-950/40 border border-rose-500/40 text-rose-300';
-                    fb.innerHTML = '<strong>❌ Incorrect!</strong> HSTS does not encrypt passwords with quantum algorithms; it strictly enforces TLS/HTTPS transport in the browser.';
-                }
-            } else if (qNum === 3) {
-                if (chosenIdx === 0) {
-                    sec5Score[2] = 1;
-                    btns[0].classList.add('border-emerald-500', 'bg-emerald-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-emerald-950/40 border border-emerald-500/40 text-emerald-300';
-                    fb.innerHTML = '<strong>🎯 Spot on!</strong> "nosniff" forces the browser to obey the declared MIME type, preventing uploaded files with embedded scripts from being executed.';
-                } else {
-                    sec5Score[2] = 0;
-                    btns[1].classList.add('border-rose-500', 'bg-rose-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-rose-950/40 border border-rose-500/40 text-rose-300';
-                    fb.innerHTML = '<strong>❌ Incorrect!</strong> nosniff governs MIME-type parsing and prevents script execution; it has nothing to do with deleting PDF cookies.';
-                }
-            } else if (qNum === 4) {
-                if (chosenIdx === 0) {
-                    sec5Score[3] = 1;
-                    btns[0].classList.add('border-emerald-500', 'bg-emerald-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-emerald-950/40 border border-emerald-500/40 text-emerald-300';
-                    fb.innerHTML = '<strong>🎯 Brilliant!</strong> strict-origin-when-cross-origin protects user privacy by trimming path and query parameters, sending only the domain.';
-                } else {
-                    sec5Score[3] = 0;
-                    btns[1].classList.add('border-rose-500', 'bg-rose-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-rose-950/40 border border-rose-500/40 text-rose-300';
-                    fb.innerHTML = '<strong>❌ Incorrect!</strong> Browsers never transmit 24-hour history in Referer headers. Under strict-origin-when-cross-origin, only the current origin is sent.';
-                }
-            }
-
-            const total = sec5Score.reduce((a, b) => a + b, 0);
-            document.getElementById('quiz-sec5-score-badge').textContent = `Score: ${total} / 4`;
-
-            if (total === 4) {
-                document.getElementById('quiz-sec5-score-badge').className = 'px-2.5 py-1 rounded text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-                byteText.innerHTML = '<strong>🏆 Byte is cheering!</strong> "4 out of 4! You have completed the entire Web Fundamentals curriculum! You are now fully equipped to conquer PortSwigger Academy labs!"';
-                if (checkpointHost) {
-                    checkpointHost.innerHTML = renderCompanionSvg({ mood: 'solved', width: 44, height: 48, showCrown: true });
-                }
-            } else if (total >= 2) {
-                byteText.innerHTML = `<strong>⚡ Byte says:</strong> "Great work! ${total} out of 4. Double check the explanations above and switch your answer to hit 100%!"`;
-            } else {
-                byteText.innerHTML = '<strong>🤔 Byte says:</strong> "Take your time! Review the CSP and HSTS cards above and test again!"';
-                if (checkpointHost) {
-                    checkpointHost.innerHTML = renderCompanionSvg({ mood: 'blocked', width: 44, height: 48 });
-                }
-            }
-        };
+        // Animations and simulators
+        new ScenePlayer(document.getElementById('scene-csp'), cspScene);
+        new ScenePlayer(document.getElementById('scene-hsts'), hstsScene);
+        new CspSim(document.getElementById('csp-sim'));
+        new HstsSim(document.getElementById('hsts-sim'));
+        new NosniffSim(document.getElementById('nosniff-sim'));
+        new ReferrerSim(document.getElementById('referrer-sim'));
     </script>
 </body>
 

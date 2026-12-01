@@ -37,6 +37,18 @@ export const VFS_DIRECTORIES = [
     '/root/.ssh'
 ];
 
+// Files the simulated web server process can return. Root's private key is not readable by it.
+const SERVED_FILES = [
+    '/var/www/images/218.png',
+    '/var/www/html/index.php',
+    '/etc/passwd',
+    '/etc/hosts'
+];
+
+export function isServedFile(path) {
+    return SERVED_FILES.includes(path);
+}
+
 export const DEFAULT_VFS_TREE_NODES = [
     { path: '/', depth: 0, label: '/', isDir: true },
     { path: '/var/www/images', depth: 1, label: 'var/www/images/', isDir: true, base: true },

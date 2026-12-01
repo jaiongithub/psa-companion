@@ -476,7 +476,7 @@
                     </a>
                     <span class="text-[11px] font-mono text-emerald-400 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        All 5 Chapters Complete (5/5)
+                        <span id="foundations-progress">0 of 5 checkpoints passed</span>
                     </span>
                 </div>
             </div>
@@ -507,35 +507,30 @@
 
     <!-- DYNAMIC REGISTRY SCRIPT -->
     <script type="module">
-        import { getAllModules } from './src/modules/registry.js?v=20261128d';
+        import { StateManager } from './src/core/state-manager.js?v=20261201a';
+        import { FOUNDATION_CHAPTERS, getRemainingChapters } from './src/core/foundations-progress.js?v=20261201a';
+        import { getAllModules } from './src/modules/registry.js?v=20261201a';
 
         const modules = getAllModules();
         const container = document.getElementById('module-grid');
 
-        function getSavedProgress(slug, totalLabs) {
-            try {
-                const raw = localStorage.getItem(`psa_companion_v1_${slug}`);
-                if (!raw) return { ready: 0, pct: 0 };
-                const parsed = JSON.parse(raw);
-                const progress = parsed.progress || {};
-                let ready = 0;
-                Object.values(progress).forEach(p => {
-                    if (p.sandboxSolved) ready++;
-                });
-                return {
-                    ready,
-                    pct: totalLabs > 0 ? Math.round((ready / totalLabs) * 100) : 0
-                };
-            } catch (e) {
-                return { ready: 0, pct: 0 };
-            }
+        const passedChapters = FOUNDATION_CHAPTERS.length - getRemainingChapters().length;
+        document.getElementById('foundations-progress').textContent =
+            `${passedChapters} of ${FOUNDATION_CHAPTERS.length} checkpoints passed`;
+
+        // Same completion rule as the lab cockpit: sandbox solved and quiz passed.
+        function getSavedProgress(slug, labs) {
+            const stateManager = new StateManager(slug);
+            stateManager.load(labs);
+            const ready = labs.filter(lab => stateManager.isLabComplete(lab)).length;
+            return { ready, pct: Math.round((ready / labs.length) * 100) };
         }
 
         container.innerHTML = modules.map(mod => {
             const isAvailable = mod.status === 'available';
             const meta = mod.metadata;
             const learnHref = `${mod.learnPage || 'learn.html'}?module=${meta.slug}`;
-            const progress = isAvailable ? getSavedProgress(meta.slug, meta.labCount) : { ready: 0, pct: 0 };
+            const progress = isAvailable ? getSavedProgress(meta.slug, mod.labs) : { ready: 0, pct: 0 };
 
             const borderStyle = isAvailable
                 ? 'border-emerald-500/30 hover:border-emerald-500/60 shadow-lg shadow-emerald-500/5'

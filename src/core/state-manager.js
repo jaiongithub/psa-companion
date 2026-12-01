@@ -41,6 +41,39 @@ export class StateManager {
         return this.state.activeQuizIndices[lab.id];
     }
 
+    /**
+     * Restore each lab's saved question pair. Backups made before the pair was saved
+     * fall back to questions already answered correctly, so earned progress is kept.
+     */
+    restoreQuizSamples(labs, savedIndices) {
+        this.state.activeQuizIndices = {};
+        labs.forEach(lab => {
+            const poolLength = lab.quizPool.length;
+            const saved = savedIndices?.[lab.id];
+            const isValid = Array.isArray(saved) && saved.length === 2 && saved[0] !== saved[1] &&
+                saved.every(i => Number.isInteger(i) && i >= 0 && i < poolLength);
+
+            if (isValid) {
+                this.state.activeQuizIndices[lab.id] = saved;
+                return;
+            }
+
+            const answers = this.getLabProgress(lab.id).quizAnswers;
+            const correct = lab.quizPool.map((_, i) => i).filter(i => answers[i] === lab.quizPool[i].correctIndex);
+            const rest = this.pickRandomTwoIndices(poolLength).filter(i => !correct.includes(i));
+            const others = lab.quizPool.map((_, i) => i).filter(i => !correct.includes(i) && !rest.includes(i));
+            this.state.activeQuizIndices[lab.id] = [...correct, ...rest, ...others].slice(0, 2);
+        });
+        labs.forEach(lab => this.recordQuizPass(lab));
+    }
+
+    /** Once a quiz is passed it stays passed, even if the questions are later shuffled. */
+    recordQuizPass(lab) {
+        if (this.isLabQuizPassed(lab)) {
+            this.getLabProgress(lab.id).quizPassed = true;
+        }
+    }
+
     reshuffleLabQuiz(lab) {
         this.state.activeQuizIndices[lab.id] = this.pickRandomTwoIndices(lab.quizPool.length);
         const prog = this.getLabProgress(lab.id);
@@ -50,6 +83,7 @@ export class StateManager {
     }
 
     load(labs = []) {
+        let savedIndices = {};
         try {
             const saved = localStorage.getItem(this.storageKey);
             if (saved) {
@@ -57,15 +91,14 @@ export class StateManager {
                 this.state.progress = parsed.progress || {};
                 this.state.exploreMode = Boolean(parsed.exploreMode);
                 this.state.arenaProgress = parsed.arenaProgress || {};
+                savedIndices = parsed.activeQuizIndices;
             }
         } catch (e) {
             console.warn('Could not load saved state from localStorage:', e);
         }
 
         if (Array.isArray(labs) && labs.length > 0) {
-            labs.forEach(lab => {
-                this.state.activeQuizIndices[lab.id] = this.pickRandomTwoIndices(lab.quizPool.length);
-            });
+            this.restoreQuizSamples(labs, savedIndices);
         }
     }
 
@@ -74,7 +107,8 @@ export class StateManager {
             localStorage.setItem(this.storageKey, JSON.stringify({
                 progress: this.state.progress,
                 exploreMode: this.state.exploreMode,
-                arenaProgress: this.state.arenaProgress
+                arenaProgress: this.state.arenaProgress,
+                activeQuizIndices: this.state.activeQuizIndices
             }));
         } catch (e) {
             console.warn('Could not persist state to localStorage:', e);
@@ -85,6 +119,7 @@ export class StateManager {
         if (!this.state.progress[labId]) {
             this.state.progress[labId] = {
                 sandboxSolved: false,
+                quizPassed: false,
                 quizAnswers: {}
             };
         }
@@ -93,6 +128,7 @@ export class StateManager {
 
     isLabQuizPassed(lab) {
         const prog = this.getLabProgress(lab.id);
+        if (prog.quizPassed) return true;
         const sampled = this.ensureLabQuizSample(lab);
         return sampled.every(poolIdx => prog.quizAnswers[poolIdx] === lab.quizPool[poolIdx].correctIndex);
     }
@@ -123,9 +159,7 @@ export class StateManager {
         this.state.arenaProgress = {};
         this.state.exploreMode = false;
         if (Array.isArray(labs)) {
-            labs.forEach(lab => {
-                this.state.activeQuizIndices[lab.id] = this.pickRandomTwoIndices(lab.quizPool.length);
-            });
+            this.restoreQuizSamples(labs, {});
         }
         this.save();
     }
@@ -137,7 +171,8 @@ export class StateManager {
             data: {
                 progress: this.state.progress,
                 exploreMode: this.state.exploreMode,
-                arenaProgress: this.state.arenaProgress
+                arenaProgress: this.state.arenaProgress,
+                activeQuizIndices: this.state.activeQuizIndices
             }
         }, null, 2);
     }
@@ -150,9 +185,7 @@ export class StateManager {
             this.state.exploreMode = Boolean(data.exploreMode);
             this.state.arenaProgress = data.arenaProgress || {};
             if (Array.isArray(labs)) {
-                labs.forEach(lab => {
-                    this.state.activeQuizIndices[lab.id] = this.pickRandomTwoIndices(lab.quizPool.length);
-                });
+                this.restoreQuizSamples(labs, data.activeQuizIndices);
             }
             this.save();
             return { success: true };

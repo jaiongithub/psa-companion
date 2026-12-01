@@ -602,10 +602,10 @@
 
     <!-- DYNAMIC LOADER SCRIPT -->
     <script type="module">
-        import { MODULE_REGISTRY } from './src/modules/registry.js';
-        import { ConfinementBoundaryMotionGraphic } from './assets/motion-graphics/confinement-boundary.js';
-        import { CommandInjectionMotionGraphic } from './assets/motion-graphics/command-injection-boundary.js';
-        import { AccessControlMotionGraphic } from './assets/motion-graphics/access-control-boundary.js';
+        import { MODULE_REGISTRY } from './src/modules/registry.js?v=20261201a';
+        import { ConfinementBoundaryMotionGraphic } from './assets/motion-graphics/confinement-boundary.js?v=20261201a';
+        import { CommandInjectionMotionGraphic } from './assets/motion-graphics/command-injection-boundary.js?v=20261201a';
+        import { AccessControlMotionGraphic } from './assets/motion-graphics/access-control-boundary.js?v=20261201a';
 
         const params = new URLSearchParams(window.location.search);
         const moduleSlug = params.get('module') || 'path-traversal';

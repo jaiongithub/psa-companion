@@ -364,6 +364,14 @@
                             <!-- Populated dynamically -->
                         </div>
                     </div>
+
+                    <!-- Byte's reaction to the last request, next to where the learner is typing -->
+                    <div aria-live="polite">
+                        <div id="live-feedback" class="hidden">
+                            <div id="live-feedback-mascot" class="shrink-0" aria-hidden="true"></div>
+                            <p id="live-feedback-text" class="text-xs sm:text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Live 4-Node Mutating Packet Pipeline -->
@@ -524,7 +532,7 @@
                             <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
                                 <div class="flex items-center gap-2.5">
                                     <span id="gate-sandbox-icon" class="w-5 h-5 rounded-full border border-slate-700 flex items-center justify-center text-slate-600 text-xs font-mono">1</span>
-                                    <span id="gate-sandbox-desc" class="text-xs text-slate-300">Exfiltrate /etc/passwd in Sandbox</span>
+                                    <span id="gate-sandbox-desc" class="text-xs text-slate-300">Solve the lab objective</span>
                                 </div>
                                 <span id="gate-sandbox-state" class="text-[10px] font-mono text-slate-500 font-bold">PENDING</span>
                             </div>
@@ -687,12 +695,12 @@
 
     <!-- MODULE ENTRY SCRIPT -->
     <script type="module">
-        import { getModule } from './src/modules/registry.js?v=20261128d';
-        import { StateManager } from './src/core/state-manager.js?v=20261128c';
-        import { Router } from './src/core/router.js?v=20261128c';
-        import { PipelineTracer } from './src/core/pipeline-tracer.js?v=20261128d';
-        import { QuizEngine } from './src/core/quiz-engine.js?v=20261128c';
-        import { UIRenderer } from './src/core/ui-renderer.js?v=20261128d';
+        import { getModule } from './src/modules/registry.js?v=20261201a';
+        import { StateManager } from './src/core/state-manager.js?v=20261201a';
+        import { Router } from './src/core/router.js?v=20261201a';
+        import { PipelineTracer } from './src/core/pipeline-tracer.js?v=20261201a';
+        import { QuizEngine } from './src/core/quiz-engine.js?v=20261201a';
+        import { UIRenderer } from './src/core/ui-renderer.js?v=20261201a';
 
         const router = new Router();
         const route = router.getQueryParams();
@@ -700,7 +708,9 @@
         const targetModule = getModule(moduleSlug);
 
         if (!targetModule || !targetModule.labs) {
-            window.location.href = 'index.html';
+            window.location.replace('index.html');
+            // Stop here while the browser leaves the page; there is no module to render.
+            await new Promise(() => {});
         }
 
         const stateManager = new StateManager(moduleSlug);

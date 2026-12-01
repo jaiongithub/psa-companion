@@ -109,6 +109,7 @@ export const labs = [
         storyChapter: 'Act 1 · Chapter 1: The Unlocked Back Door',
         storyTitle: 'Security by Hiding: The Public Admin Route',
         objective: 'Find the hidden admin panel path disclosed in /robots.txt and delete user "carlos" via /administrator-panel/delete?username=carlos.',
+        sandboxGoal: 'Delete user carlos',
         storyBridge: 'Welcome to Act 1! Your first target is CyberShop. The developers built an admin dashboard to delete accounts, but instead of adding a login check, they simply removed the link from the homepage—and accidentally wrote the secret path down in a public crawler file.',
         defenderReaction: 'Dev Log: "Nobody can click a button that isn\'t on the navbar! Plus we told Google not to index it, so we\'re totally safe."',
         companionDialogue: {
@@ -316,6 +317,7 @@ export const labs = [
         storyChapter: 'Act 1 · Chapter 2: The Secret Door Painted on the Map',
         storyTitle: 'Unpredictable Path, Leaked in Plain Sight',
         objective: 'Inspect the homepage source (GET /) to extract the randomized admin path (/admin-dx9m2k) and delete "carlos" at /admin-dx9m2k/delete?username=carlos.',
+        sandboxGoal: 'Delete user carlos',
         storyBridge: 'After our Lab 01 breach, the devs deleted robots.txt and renamed the admin panel to an unguessable random string. Too bad their own frontend JavaScript ships that secret path to every visitor\'s browser!',
         defenderReaction: 'Dev Log: "Good luck guessing a random token like dx9m2k! And only admins see the link because if (isAdmin) hides it in JS!"',
         companionDialogue: {
@@ -509,6 +511,7 @@ export const labs = [
         storyChapter: 'Act 1 · Chapter 3: The Self-Written VIP Badge',
         storyTitle: 'Trusting the User\'s Own Cookie',
         objective: 'Change the client-controlled "Admin" cookie from Admin=false to Admin=true and send /admin/delete?username=carlos ; Cookie: Admin=true.',
+        sandboxGoal: 'Delete user carlos as an admin',
         storyBridge: 'After Lab 02, the devs finally added an authorization check on /admin! There\'s just one tiny problem: instead of checking their own database, they saved a plain "Admin=false" cookie in your browser and trusted whatever value your browser sends back.',
         defenderReaction: 'Dev Log: "We added an $isAdmin check! If $_COOKIE[\'Admin\'] isn\'t \'true\', it returns 401 Unauthorized. Locked down!"',
         companionDialogue: {
@@ -663,6 +666,7 @@ export const labs = [
         storyChapter: 'Act 1 · Chapter 4: Sneaking a Promotion Into the Form',
         storyTitle: 'Mass Assignment in Profile Updates',
         objective: 'Inject "roleid": 2 into the JSON profile update request to promote wiener to administrator (and delete carlos).',
+        sandboxGoal: 'Promote wiener to administrator',
         storyBridge: 'Okay, the devs stopped trusting the Admin cookie and moved roles into the database! But look at the Change Email API: it lazily copies EVERY JSON key you send straight into your database user record.',
         defenderReaction: 'Dev Log: "Role is in the database now! And the profile form only shows an email box, so users can only change their email."',
         companionDialogue: {
@@ -856,6 +860,7 @@ export const labs = [
         storyChapter: 'Act 1 · Chapter 5: Fooling the Front-Door Guard',
         storyTitle: 'Proxy vs. Backend Routing Discrepancy',
         objective: 'Bypass the front proxy\'s /admin block by sending GET /?username=carlos with "X-Original-URL: /admin/delete" (or GET / with "X-Original-URL: /admin/delete?username=carlos") so the backend executes the deletion.',
+        sandboxGoal: 'Delete user carlos past the front proxy',
         storyBridge: 'Panicked after Lab 04, ops slapped a reverse-proxy firewall in front of the app to block every request starting with /admin. Too bad the backend framework still obeys a special rewrite header!',
         defenderReaction: 'Dev Log: "Our front-end proxy denies all /admin requests with 403 Forbidden. Nobody can reach /admin from the internet now!"',
         companionDialogue: {
@@ -1072,6 +1077,7 @@ export const labs = [
         storyChapter: 'Act 1 · Chapter 6: Changing the Knock on the Door',
         storyTitle: 'Method-Specific Filter Bypass (POST → GET)',
         objective: 'Bypass the POST-only security rule on /admin-roles by switching the HTTP method from POST to GET (GET /admin-roles?username=wiener&action=upgrade) to promote wiener to Admin.',
+        sandboxGoal: 'Promote wiener to administrator',
         storyBridge: 'To close Act 1, the devs ripped out the proxy rule and wrote a Java security filter directly on POST /admin-roles. Problem is, they only locked the "POST" verb—while their servlet quietly handles BOTH POST and GET in the same method!',
         defenderReaction: 'Dev Log: "We locked down HttpMethod.POST on /admin-roles to ROLE_ADMIN! Normal form submissions use POST, so regular users are blocked with 401!"',
         companionDialogue: {
@@ -1295,6 +1301,7 @@ export const labs = [
         storyChapter: 'Act 2 · Chapter 7: Room 204 Opens Room 205',
         storyTitle: 'Horizontal IDOR via Predictable Username',
         objective: 'Change the "id" query parameter from wiener to carlos (/my-account?id=carlos) to steal Carlos\'s private API key.',
+        sandboxGoal: 'Read Carlos\'s API key',
         storyBridge: 'Welcome to Act 2! After locking down the Admin Panel, the devs relaxed—forgetting that regular users shouldn\'t see EACH OTHER\'S private pages either. On /my-account, the URL asks ?id=wiener to load your API key.',
         defenderReaction: 'Dev Log: "Regular users can\'t reach /admin anymore! And /my-account just shows their own profile when they click My Account."',
         companionDialogue: {
@@ -1445,6 +1452,7 @@ export const labs = [
         storyChapter: 'Act 2 · Chapter 8: The Long Random Locker Number',
         storyTitle: 'Random GUIDs Leaked in Public Blog Posts',
         objective: 'Find Carlos\'s hidden user GUID inside the public /blogs page, then load /my-account?id=8f29e194-a312-4211-9a73-98214bb31f90 to extract his API key.',
+        sandboxGoal: 'Read Carlos\'s API key',
         storyBridge: 'Busted in Lab 07! The devs replaced "id=carlos" with long, unguessable 36-character GUIDs. Great—except the public blog page prints every author\'s GUID right inside their profile link!',
         defenderReaction: 'Dev Log: "Nobody can guess a 128-bit GUID like 8f29e194-...! Now /my-account?id= is impossible to exploit!"',
         companionDialogue: {
@@ -1597,6 +1605,7 @@ export const labs = [
         storyChapter: 'Act 2 · Chapter 9: Slammed Door, Loud Whisper',
         storyTitle: '302 Redirect Body Leakage (Missing exit())',
         objective: 'Request ?id=carlos and inspect the raw HTTP 302 redirect response body (carlos [INSPECT 302 BODY]) before the browser auto-redirects to /login.',
+        sandboxGoal: 'Read Carlos\'s leaked account data',
         storyBridge: 'Finally! In Lab 09, the devs added an ownership check: if your session doesn\'t match ?id=, it redirects you with 302 Found to /login. Except they forgot exit() after header("Location: /login"), so PHP keeps running and dumps Carlos\'s API key right inside the 302 response body!',
         defenderReaction: 'Dev Log: "If someone requests another user\'s ID, we immediately send header(\'Location: /login\')! Users just land on the login page!"',
         companionDialogue: {
@@ -1770,6 +1779,7 @@ export const labs = [
         storyChapter: 'Act 2 · Chapter 10: Hidden Behind Dots, Plain in HTML',
         storyTitle: 'Pre-Filled Password Disclosure via IDOR',
         objective: 'Load ?id=administrator (or test ?id=carlos first) to read the administrator\'s pre-filled password from the HTML <input type="password" value="..."> source.',
+        sandboxGoal: 'Read the administrator\'s password',
         storyBridge: 'The devs fixed the 302 redirect, yet left an IDOR on the account settings form—and worse, that form pre-fills the user\'s current password inside an HTML <input type="password"> box!',
         defenderReaction: 'Dev Log: "Even if someone opens the form, type=\'password\' turns the password into harmless black dots on screen!"',
         companionDialogue: {
@@ -1939,6 +1949,7 @@ export const labs = [
         storyChapter: 'Act 2 · Chapter 11: File #2 Belongs to You, File #1 Belongs to Carlos',
         storyTitle: 'Static Chat Transcript IDOR',
         objective: 'Change the downloaded chat transcript filename from 2.txt to 1.txt (/download-transcript/1.txt) to read Carlos\'s chat log and password.',
+        sandboxGoal: 'Read Carlos\'s chat transcript',
         storyBridge: 'To close Act 2, the devs locked down /my-account—but left a brand-new Live Chat "View transcript" download button. Your chat saved as 2.txt. Guess what happened to chat #1 right before yours?',
         defenderReaction: 'Dev Log: "It\'s just static .txt logs in a folder! Nobody knows the other chat file names unless they click View transcript."',
         companionDialogue: {
@@ -2090,6 +2101,7 @@ export const labs = [
         storyChapter: 'Act 3 · Chapter 12: Guarding the Entrance, Leaving the Exit Open',
         storyTitle: 'Multi-Step Workflow State Skip',
         objective: 'Skip Step 1 (which blocks non-admins) and submit the Step 2 confirmation directly: username=wiener&action=upgrade&confirmed=true (or step=2&confirmed=true).',
+        sandboxGoal: 'Promote wiener without Step 1',
         storyBridge: 'Welcome to Act 3! The devs rebuilt role promotions as a two-step wizard: Step 1 asks "Are you an Admin?", then shows a Step 2 "Confirm?" button. They guarded Step 1—and forgot to re-check your role on Step 2!',
         defenderReaction: 'Dev Log: "Regular users get stopped with 401 at Step 1, so they can never reach the Step 2 confirmation button!"',
         companionDialogue: {
@@ -2265,6 +2277,7 @@ export const labs = [
         storyChapter: 'Act 3 · Chapter 13: The Finale — "Trust Me, I Came From /admin"',
         storyTitle: 'Referer Header Spoofing Bypass',
         objective: 'Bypass the /admin-roles header check by spoofing Referer: https://academy.net/admin alongside ?username=wiener&action=upgrade (or ?username=carlos&action=delete).',
+        sandboxGoal: 'Pass the Referer check on /admin-roles',
         storyBridge: 'Final boss! After we bypassed their multi-step wizard in Lab 12, the devs noticed normal users only reach /admin-roles by clicking a button on /admin. So they wrote a rule: "Allow /admin-roles if the HTTP Referer header says you came from /admin!" (Note: "Referer" is a famous historical HTTP spelling mistake with one "r".) Can you spoof that header?',
         defenderReaction: 'Dev Log: "Only an admin can load /admin, so if HTTP_REFERER contains /admin, the request MUST have come from a real admin!"',
         companionDialogue: {

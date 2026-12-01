@@ -2,7 +2,7 @@
  * Exploit Playground Configuration: Directory & Path Traversal
  * Practical mini exploit playground with 3 progressive targets requiring raw user-crafted input.
  */
-import { safeUrlDecode, resolvePosixPath } from '../../engines/posix-vfs-engine.js';
+import { safeUrlDecode, resolvePosixPath } from '../../engines/posix-vfs-engine.js?v=20261201a';
 
 export const arenaScenarios = [
     {

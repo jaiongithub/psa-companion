@@ -2,12 +2,13 @@
  * UIRenderer
  * Master UI coordinator connecting engines, motion graphics, and state management.
  */
-import { escapeHtml } from './quiz-engine.js';
-import { DEFAULT_VFS_TREE_NODES } from '../engines/posix-vfs-engine.js';
-import { ConfinementBoundaryMotionGraphic } from '../../assets/motion-graphics/confinement-boundary.js';
-import { CommandInjectionMotionGraphic } from '../../assets/motion-graphics/command-injection-boundary.js';
-import { AccessControlMotionGraphic } from '../../assets/motion-graphics/access-control-boundary.js?v=20261128d';
-import { renderCompanionSvg, launchCelebrationConfetti, stopCelebrationConfetti } from '../../assets/motion-graphics/cyber-companion.js';
+import { escapeHtml } from './quiz-engine.js?v=20261201a';
+import { resolveStatusCode } from './pipeline-tracer.js?v=20261201a';
+import { DEFAULT_VFS_TREE_NODES, VFS_DIRECTORIES, isServedFile } from '../engines/posix-vfs-engine.js?v=20261201a';
+import { ConfinementBoundaryMotionGraphic } from '../../assets/motion-graphics/confinement-boundary.js?v=20261201a';
+import { CommandInjectionMotionGraphic } from '../../assets/motion-graphics/command-injection-boundary.js?v=20261201a';
+import { AccessControlMotionGraphic } from '../../assets/motion-graphics/access-control-boundary.js?v=20261201a';
+import { renderCompanionSvg, launchCelebrationConfetti, stopCelebrationConfetti } from '../../assets/motion-graphics/cyber-companion.js?v=20261201a';
 
 export class UIRenderer {
     constructor({ moduleConfig, arenaConfig, stateManager, pipelineTracer, quizEngine, router }) {
@@ -22,6 +23,7 @@ export class UIRenderer {
         this.activeLabIndex = 0;
         this.activeArenaIndex = 0;
         this.currentView = 'lab'; // 'lab' | 'playground'
+        this.isReady = false; // true once the first view has rendered
     }
 
     init(initialLabIndex = 0, initialView = 'lab') {
@@ -61,6 +63,12 @@ export class UIRenderer {
 
         // Setup global event listeners
         this.bindEvents();
+        this.isReady = true;
+    }
+
+    /** Start each newly opened view at the top. Skipped on page load so a refresh keeps its place. */
+    scrollToViewTop() {
+        if (this.isReady) window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     bindEvents() {
@@ -311,6 +319,7 @@ export class UIRenderer {
         this.renderQuiz();
         this.executePayload(false); // Silent run
         this.updateReadinessUI();
+        this.scrollToViewTop();
     }
 
     showPlaygroundView() {
@@ -339,6 +348,7 @@ export class UIRenderer {
 
         this.renderSidebar();
         this.renderArena();
+        this.scrollToViewTop();
     }
 
     renderSidebar() {
@@ -619,23 +629,26 @@ export class UIRenderer {
         );
 
         // Update Interactive Companion Mascot Mood & Speech
-        if (isExploitHit) {
-            this.renderCompanionStory(lab, 'solved', result.companionMessage || null);
-        } else if (result.blocked || result.companionMood === 'blocked') {
-            this.renderCompanionStory(lab, 'blocked', result.companionMessage || null);
+        if (!userTriggered) {
+            // Silent baseline run: the learner has not tried anything yet, so just brief them.
+            this.renderCompanionStory(lab, prog.sandboxSolved ? 'solved' : 'briefing');
+            this.hideLiveFeedback();
         } else {
-            this.renderCompanionStory(lab, prog.sandboxSolved ? 'solved' : 'briefing', result.companionMessage || null);
+            let mood = 'probe';
+            if (isExploitHit) {
+                mood = 'solved';
+            } else if (result.blocked || result.companionMood === 'blocked') {
+                mood = 'blocked';
+            }
+            const message = result.companionMessage || (mood === 'probe' ? this.describeProbe(result) : null);
+            this.renderCompanionStory(lab, mood, message);
+            this.showLiveFeedback(mood);
         }
 
         if (isExploitHit && !prog.sandboxSolved) {
             prog.sandboxSolved = true;
             this.stateManager.save();
-            const slug = this.moduleConfig.moduleMetadata.slug;
-            const successMsg = slug === 'command-injection'
-                ? 'Target executed! Identified active OS identity. Answer the quiz to unlock the official lab!'
-                : slug === 'access-control'
-                    ? 'Access control bypassed! Answer the 2 quiz questions to unlock the official lab.'
-                    : 'Successfully read /etc/passwd. Answer the quiz to unlock the official lab!';
+            const successMsg = `Goal reached: ${this.getSandboxGoal(lab)}. Answer the 2 quiz questions to unlock the official lab!`;
             this.showToast('Target Executed!', successMsg, 'emerald');
             this.renderSidebar();
             this.updateReadinessUI();
@@ -793,7 +806,7 @@ export class UIRenderer {
                 }
             } else {
                 if (statusBadge) {
-                    statusBadge.textContent = '404 Not Found';
+                    statusBadge.textContent = resolveStatusCode(result);
                     statusBadge.className = 'px-2 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-300';
                 }
                 if (previewEl) {
@@ -815,6 +828,56 @@ export class UIRenderer {
         if (userTriggered) {
             this.pipelineTracer.animate({ rawInput, lab, result });
         }
+    }
+
+    getSandboxGoal(lab) {
+        return lab.sandboxGoal || 'Solve the lab objective';
+    }
+
+    /** Plain-English feedback for a request that was neither blocked nor the winning exploit. */
+    describeProbe(result) {
+        const path = result.canonicalPath;
+        if (!path) {
+            const verdict = result.verdictLabel || result.filterSummary;
+            return `That request went through, but it didn't reach the objective yet${verdict ? ` (server result: ${verdict})` : ''}. Open "Mutation Steps" below to see what the server did with your input, then adjust it.`;
+        }
+
+        const insideBase = path.startsWith('/var/www/images/');
+        if (isServedFile(path)) {
+            return insideBase
+                ? 'That is a normal request: the server returned the image it was meant to. Now change the input and watch how the path moves.'
+                : `Nice, you left the images folder and read ${path}! That proves you can escape. Now aim for the file in the objective.`;
+        }
+        if (VFS_DIRECTORIES.includes(path)) {
+            return `Your path landed on the folder ${path}, but the server needs a file. Keep going and add the rest of the path.`;
+        }
+        return insideBase
+            ? `The server looked for ${path} and found nothing. You are still inside the images folder, so think about how to get out of it.`
+            : `You moved out of the images folder, but the server has no readable file at ${path}. Compare that path with the one in the objective.`;
+    }
+
+    showLiveFeedback(mood) {
+        const box = document.getElementById('live-feedback');
+        const mascot = document.getElementById('live-feedback-mascot');
+        const text = document.getElementById('live-feedback-text');
+        const speech = document.getElementById('companion-speech-bubble');
+        if (!box || !mascot || !text || !speech) return;
+
+        const border = {
+            solved: 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200',
+            blocked: 'bg-rose-950/40 border-rose-500/40 text-rose-200',
+            probe: 'bg-cyan-950/40 border-cyan-500/40 text-cyan-100'
+        }[mood];
+        box.className = `flex items-center gap-3 p-3 rounded-xl border ${border}`;
+        mascot.innerHTML = renderCompanionSvg({ mood, width: 44, height: 48 });
+        text.textContent = speech.textContent;
+    }
+
+    hideLiveFeedback() {
+        const box = document.getElementById('live-feedback');
+        const text = document.getElementById('live-feedback-text');
+        if (box) box.className = 'hidden';
+        if (text) text.textContent = '';
     }
 
     renderProcessTree(lab, rawInput, result, isExploitHit) {
@@ -1279,9 +1342,7 @@ export class UIRenderer {
         // Checklist Statuses in Stage 4
         const sbDesc = document.getElementById('gate-sandbox-desc');
         if (sbDesc) {
-            sbDesc.textContent = this.moduleConfig.moduleMetadata.slug === 'command-injection'
-                ? 'Execute whoami / target probe'
-                : 'Exfiltrate /etc/passwd';
+            sbDesc.textContent = this.getSandboxGoal(lab);
         }
 
         const sbState = document.getElementById('gate-sandbox-state');
@@ -1749,6 +1810,12 @@ export class UIRenderer {
                 if (statusBadge) {
                     statusBadge.textContent = 'BYTE // DEFENSE DETECTED';
                     statusBadge.className = 'text-rose-400 font-bold';
+                }
+            } else if (mood === 'probe') {
+                speechBubble.textContent = customMessage || dialogue.briefing;
+                if (statusBadge) {
+                    statusBadge.textContent = 'BYTE // PROBE RESULT';
+                    statusBadge.className = 'text-cyan-300';
                 }
             } else {
                 speechBubble.textContent = customMessage || dialogue.briefing;

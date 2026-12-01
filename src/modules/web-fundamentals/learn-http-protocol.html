@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PSA Companion // Chapter 3: The HTTP Protocol &amp; Request-Response Engine</title>
+    <title>PSA Companion // Chapter 3: How Browsers and Servers Talk</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,11 +101,11 @@
                 </a>
 
                 <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
-                    <span class="text-slate-600">/</span>
-                    <a href="learn-web-app-overview.html" class="hover:text-slate-200 transition-colors">
+                    <span class="text-slate-600 hidden sm:inline">/</span>
+                    <a href="learn-web-app-overview.html" class="hidden sm:inline hover:text-slate-200 transition-colors">
                         Web Fundamentals
                     </a>
-                    <span class="text-slate-600">/</span>
+                    <span class="text-slate-600 hidden sm:inline">/</span>
                     <span class="text-purple-400 font-mono font-medium hidden sm:inline">Chapter 3: HTTP Protocol</span>
                 </div>
             </div>
@@ -113,13 +113,13 @@
             <!-- Chapter Navigation Controls -->
             <div class="flex items-center gap-2">
                 <a href="learn-url-anatomy.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-800 transition-colors flex items-center gap-1">
-                    <span>‹ Ch 2: URL</span>
+                    <span class="whitespace-nowrap"><span class="hidden sm:inline">‹ Ch 2: URL</span><span class="sm:hidden">‹ Ch 2</span></span>
                 </a>
-                <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold whitespace-nowrap bg-purple-500/20 text-purple-300 border border-purple-500/30">
                     3 of 5
                 </span>
                 <a href="learn-cookies-sessions.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-800 transition-colors flex items-center gap-1">
-                    <span>Ch 4: Cookies ›</span>
+                    <span class="whitespace-nowrap"><span class="hidden sm:inline">Ch 4: Cookies ›</span><span class="sm:hidden">Ch 4 ›</span></span>
                 </a>
             </div>
         </div>
@@ -130,930 +130,202 @@
 
         <!-- CHAPTER HERO SECTION -->
         <section class="space-y-4 text-center sm:text-left">
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/30">
-                    Chapter 03 · Core Foundation
-                </span>
-                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold uppercase tracking-wider bg-slate-900 border border-slate-700 text-slate-300">
-                    The Wire Language
-                </span>
-                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    Live Interactive Sandboxes
-                </span>
-            </div>
+            <div class="text-sm font-semibold text-purple-400">Chapter 3</div>
 
             <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
-                The HTTP Protocol &amp; Request-Response Engine
+                How Browsers and Servers Talk
             </h1>
 
             <p class="text-base sm:text-lg text-slate-400 max-w-3xl leading-relaxed">
-                Hypertext Transfer Protocol is the universal language connecting every client and server on Earth. Master the request-response cycle, the physical wire journey, action verbs (GET, POST, PUT, DELETE), status codes (200, 302, 401, 403, 500), body encodings, and interactive simulations of both static websites and dynamic web applications.
+                Browsers and servers talk by sending short written messages. The rules for those messages are called HTTP.
             </p>
         </section>
 
         <!-- BYTE COMPANION GREETING -->
-        <section class="p-5 rounded-2xl bg-gradient-to-r from-purple-950/40 via-slate-900 to-cyan-950/30 border border-purple-500/30 shadow-xl flex flex-col sm:flex-row items-center gap-5">
+        <section class="p-5 rounded-2xl bg-gradient-to-r from-purple-950/40 via-slate-900 to-slate-900 border border-purple-500/30 shadow-xl flex flex-col sm:flex-row items-center gap-5">
             <div id="byte-hero-host" class="shrink-0 flex items-center justify-center w-24 h-28">
                 <!-- Mounted dynamically from cyber-companion.js -->
             </div>
             <div class="space-y-1.5 text-center sm:text-left">
-                <div class="flex items-center justify-center sm:justify-start gap-2">
-                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-purple-400">Byte // Field Guide:</span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300">Chapter 3 Companion</span>
-                </div>
-                <h3 class="text-base font-bold text-white">"Every single click is a structured ASCII letter traveling over the wire!"</h3>
-                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    "This is the single most critical chapter in all of web foundations. When you understand exactly how HTTP requests and responses travel on the wire, web development, API engineering, and cybersecurity tools like Burp Suite become second nature. I've built live interactive simulators below—let's test real static websites and dynamic web applications side-by-side!"
+                <div class="text-sm font-semibold text-purple-400">Byte, your guide</div>
+                <div class="text-base font-bold text-white">Every click sends a message.</div>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Once you can read these messages, you can see what a website is really doing. Security testers spend most of their day reading and changing them.
                 </p>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 3.1: WHAT IS HTTP & THE STATELESS MODEL                 -->
-        <!-- ================================================================= -->
+        <!-- 3.1 -->
         <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
             <div class="flex items-center gap-3">
                 <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
                     3.1
                 </span>
                 <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                    What is HTTP? (The Client-Server Contract &amp; Stateless Model)
+                    What Is HTTP?
                 </h2>
             </div>
 
-            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                <p>
-                    <strong class="text-white">HTTP (Hypertext Transfer Protocol)</strong> is an application-layer network protocol created in 1989 by Sir Tim Berners-Lee at CERN. It defines the formal grammar that allows web browsers (clients) to request documents and servers to deliver them.
-                </p>
+            <div data-theory="3.1"></div>
 
-                <!-- Core Pillars -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Pillar 1 -->
-                    <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <div class="text-cyan-400 font-mono font-bold text-xs uppercase flex items-center gap-1.5">
-                            <span>🔄 1. The Strict Request-Response Cycle</span>
-                        </div>
-                        <p class="text-xs text-slate-300 leading-relaxed">
-                            Web servers are passive listeners. A server never contacts your browser unprompted. Communication <strong class="text-white">always begins with a client HTTP Request</strong>. The server processes the request and concludes the conversation by sending back an <strong class="text-white">HTTP Response</strong>.
-                        </p>
-                        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[11px] text-slate-400">
-                            Client: "Give me /index.html" ➔ Server: "Here is your 200 OK + HTML"
-                        </div>
-                    </div>
-
-                    <!-- Pillar 2 -->
-                    <div class="p-5 rounded-xl bg-slate-950 border border-purple-500/30 space-y-2">
-                        <div class="text-purple-400 font-mono font-bold text-xs uppercase flex items-center gap-1.5">
-                            <span>🧠 2. Complete Statelessness (Zero Native Memory)</span>
-                        </div>
-                        <p class="text-xs text-slate-300 leading-relaxed">
-                            HTTP has <strong class="text-white">zero built-in memory</strong>. Once the server sends a response, it immediately forgets who you are! If you send a second request one millisecond later, the server evaluates it in total isolation.
-                        </p>
-                        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[11px] text-purple-300">
-                            💡 The "Wristband" Fix: Web apps use <strong>Cookies &amp; Tokens</strong> so the client re-identifies itself on every single request.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Everyday Analogy -->
-                <div class="p-4 rounded-xl bg-purple-950/20 border border-purple-500/30 flex items-start gap-3">
-                    <span class="text-xl">🍽️</span>
-                    <div class="space-y-1 text-xs">
-                        <strong class="text-purple-300 font-mono uppercase">The Restaurant Analogy:</strong>
-                        <p class="text-slate-300 leading-relaxed">
-                            Think of HTTP like ordering food in a busy diner: You (the client) give an order ticket to the waiter (the request). The kitchen (the server) cooks the food and delivers your plate (the response). The moment the waiter drops off your food, the kitchen forgets you exist. If you want a coffee five minutes later, you must place an entirely new order ticket!
-                        </p>
-                    </div>
-                </div>
+            <div class="space-y-3">
+                <div id="scene-http"></div>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 3.2: MOTION GRAPHIC 3.1 — THE 6-STAGE PHYSICAL WIRE JOURNEY -->
-        <!-- ================================================================= -->
-        <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                        3.2
-                    </span>
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                            Motion Graphic 3.1: The 6-Stage Wire Transmission Engine
-                        </h2>
-                        <p class="text-xs text-slate-400">Step through what happens inside the browser, across the fiber optic wire, and on the server</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Wire Simulation Stage Container -->
-            <div class="p-6 rounded-xl bg-slate-950 border border-slate-800 space-y-6">
-                <!-- Visual Nodes & Pipeline -->
-                <div class="relative py-4">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-                        <!-- Node 1: Browser Client -->
-                        <div id="wg-node-client" class="p-4 rounded-xl bg-slate-900 border-2 border-cyan-500/50 shadow-lg shadow-cyan-500/10 text-center space-y-2 transition-all">
-                            <div class="text-2xl">💻</div>
-                            <div class="text-xs font-mono font-bold text-cyan-300 uppercase">1. Client Browser</div>
-                            <div class="text-[11px] text-slate-400 font-mono">Chrome / Edge / Safari</div>
-                            <div id="wg-client-state" class="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[10px] font-mono text-cyan-400">
-                                Ready to Send
-                            </div>
-                        </div>
-
-                        <!-- Node 2: Network / Wire Pipe -->
-                        <div id="wg-node-wire" class="relative p-4 rounded-xl bg-slate-900 border-2 border-slate-700 text-center space-y-2 transition-all overflow-hidden">
-                            <!-- Animated traveling beam -->
-                            <div id="wg-packet-beam" class="hidden absolute inset-0 bg-gradient-to-r from-transparent via-purple-500/30 to-transparent animate-pulse-beam pointer-events-none"></div>
-
-                            <div class="text-2xl">🌐</div>
-                            <div class="text-xs font-mono font-bold text-purple-300 uppercase">2. The Internet Wire</div>
-                            <div class="text-[11px] text-slate-400 font-mono">TCP / IP / TLS Encrypted</div>
-                            <div id="wg-wire-state" class="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[10px] font-mono text-slate-400">
-                                Line Idle
-                            </div>
-                        </div>
-
-                        <!-- Node 3: Server & Database -->
-                        <div id="wg-node-server" class="p-4 rounded-xl bg-slate-900 border-2 border-slate-700 text-center space-y-2 transition-all">
-                            <div class="text-2xl">🖧</div>
-                            <div class="text-xs font-mono font-bold text-emerald-300 uppercase">3. Origin Web Server</div>
-                            <div class="text-[11px] text-slate-400 font-mono">Nginx / Node / PostgreSQL</div>
-                            <div id="wg-server-state" class="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[10px] font-mono text-slate-400">
-                                Listening (Port 443)
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Stage Explainer Card -->
-                <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span id="wg-step-label" class="text-xs font-mono font-bold text-purple-400 uppercase">
-                            Stage 1 of 6: User Action &amp; Request Buffer Preparation
-                        </span>
-                        <span id="wg-step-badge" class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300">
-                            Client Memory
-                        </span>
-                    </div>
-                    <p id="wg-step-desc" class="text-xs text-slate-300 leading-relaxed">
-                        The user clicks a link or submits a form. The browser resolves the server's IP via DNS, opens a secure TLS socket connection over TCP, and serializes the HTTP request headers and payload into raw ASCII bytes in system memory.
-                    </p>
-                </div>
-
-                <!-- Interactive Scrubber Controls -->
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-                    <div class="flex items-center gap-2">
-                        <button id="wg-btn-prev" onclick="stepWireGraphic(-1)" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono transition-colors">
-                            ‹ Previous
-                        </button>
-                        <button id="wg-btn-play" onclick="togglePlayWireGraphic()" class="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-mono font-bold text-xs transition-colors shadow-md shadow-purple-500/20">
-                            ▶ Auto Play
-                        </button>
-                        <button id="wg-btn-next" onclick="stepWireGraphic(1)" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono transition-colors">
-                            Next ›
-                        </button>
-                    </div>
-
-                    <!-- Step Indicators -->
-                    <div class="flex items-center gap-1.5 font-mono text-[11px]">
-                        <span class="text-slate-500">Step:</span>
-                        <button onclick="setWireStep(0)" class="wg-step-indicator w-6 h-6 rounded bg-purple-600 text-white font-bold">1</button>
-                        <button onclick="setWireStep(1)" class="wg-step-indicator w-6 h-6 rounded bg-slate-800 text-slate-400 hover:text-white">2</button>
-                        <button onclick="setWireStep(2)" class="wg-step-indicator w-6 h-6 rounded bg-slate-800 text-slate-400 hover:text-white">3</button>
-                        <button onclick="setWireStep(3)" class="wg-step-indicator w-6 h-6 rounded bg-slate-800 text-slate-400 hover:text-white">4</button>
-                        <button onclick="setWireStep(4)" class="wg-step-indicator w-6 h-6 rounded bg-slate-800 text-slate-400 hover:text-white">5</button>
-                        <button onclick="setWireStep(5)" class="wg-step-indicator w-6 h-6 rounded bg-slate-800 text-slate-400 hover:text-white">6</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================================================================= -->
-        <!-- SUB-PART 3.3: INTERACTIVE SIMULATION 1 — SIMPLE STATIC WEBSITE    -->
-        <!-- ================================================================= -->
+        <!-- 3.2 -->
         <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
             <div class="flex items-center gap-3">
                 <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                    3.3
+                    3.2
                 </span>
-                <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                        Interactive Simulation 1: Real-World Simple Static Website
-                    </h2>
-                    <p class="text-xs text-slate-400">Experience how static websites fetch files from disk, handle multi-request asset cascades, and return 404s</p>
-                </div>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    A Simple Website
+                </h2>
             </div>
 
-            <!-- Conceptual Intro -->
-            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 leading-relaxed space-y-2">
-                <p>
-                    <strong class="text-cyan-400 font-mono">What is a Simple Static Website?</strong> In a static site (like a bakery portfolio, blog, or product documentation), every HTML page, CSS stylesheet, and JPEG image already exists as a static file on the server's hard disk.
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono text-[11px]">
-                    <div class="p-2 rounded bg-slate-900 border border-slate-800 text-slate-300">
-                        ⚡ <strong>Zero Code Execution:</strong> No Python, PHP, or Node running.
-                    </div>
-                    <div class="p-2 rounded bg-slate-900 border border-slate-800 text-slate-300">
-                        📁 <strong>Direct OS Disk Read:</strong> Server streams bytes straight from storage.
-                    </div>
-                    <div class="p-2 rounded bg-slate-900 border border-slate-800 text-slate-300">
-                        🌊 <strong>Multi-Request Cascades:</strong> HTML triggers CSS and image fetches!
-                    </div>
-                </div>
-            </div>
+            <div data-theory="3.2"></div>
 
-            <!-- SIMULATION PLAYGROUND -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- LEFT: Simulated Browser Viewport -->
-                <div class="lg:col-span-6 p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
-                            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
-                            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
-                            <span class="text-[11px] font-mono text-slate-400 font-bold ml-2">Simulated Browser Viewport</span>
-                        </div>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/20 text-cyan-300">Static Host</span>
-                    </div>
-
-                    <!-- Address Bar -->
-                    <div class="flex items-center gap-2 p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-mono">
-                        <span class="text-emerald-400">🔒</span>
-                        <span id="static-address-bar" class="text-cyan-300 truncate">https://nature-bakery.com/index.html</span>
-                    </div>
-
-                    <!-- Browser Screen Content -->
-                    <div id="static-screen-content" class="p-4 rounded-lg bg-slate-900 border border-slate-800 min-h-[240px] flex flex-col justify-between space-y-4">
-                        <!-- Rendered dynamically -->
-                    </div>
-
-                    <!-- User Clickable Actions Palette -->
-                    <div class="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 space-y-1.5">
-                        <span class="text-[10px] font-mono font-bold uppercase text-slate-400">Click a link to test static HTTP interaction:</span>
-                        <div class="flex flex-wrap gap-1.5 font-mono text-xs">
-                            <button onclick="loadStaticPage('home')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition-colors">
-                                🏠 Home (/index.html)
-                            </button>
-                            <button onclick="loadStaticPage('about')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition-colors">
-                                📖 About &amp; Image (/about.html)
-                            </button>
-                            <button onclick="loadStaticPage('menu')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition-colors">
-                                🥐 Daily Menu (/menu.html)
-                            </button>
-                            <button onclick="loadStaticPage('missing')" class="px-2.5 py-1 rounded bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/30 transition-colors">
-                                ⚠️ Broken Link (/secret-recipe.pdf)
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- RIGHT: Wire Inspector & Server Disk Visualizer -->
-                <div class="lg:col-span-6 p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
-                    <!-- Top Status -->
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <span class="text-[11px] font-mono text-slate-400 font-bold uppercase">🌐 Wire Inspection &amp; Disk Access</span>
-                        <span id="static-status-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300">
-                            HTTP/1.1 200 OK
-                        </span>
-                    </div>
-
-                    <!-- Server Disk Storage State -->
-                    <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
-                        <div class="flex items-center justify-between text-[10px] font-mono font-bold text-slate-400 uppercase">
-                            <span>📁 Server Disk (/var/www/html/):</span>
-                            <span id="static-disk-status" class="text-cyan-400">Streaming index.html (4,120 bytes)</span>
-                        </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono text-[10px]">
-                            <div id="disk-file-index" class="p-1.5 rounded bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-center">index.html</div>
-                            <div id="disk-file-about" class="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 text-center">about.html</div>
-                            <div id="disk-file-menu" class="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 text-center">menu.html</div>
-                            <div id="disk-file-img" class="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 text-center">baker.png</div>
-                        </div>
-                    </div>
-
-                    <!-- Multi-Request Cascade Explainer -->
-                    <div id="static-cascade-box" class="p-3 rounded-lg bg-cyan-950/20 border border-cyan-500/30 text-xs space-y-1">
-                        <div class="text-cyan-300 font-mono font-bold text-[11px] uppercase flex items-center gap-1.5">
-                            <span>💡 The Multi-Request Cascade:</span>
-                        </div>
-                        <p id="static-cascade-text" class="text-slate-300 text-[11px] leading-relaxed">
-                            Loading <code>/index.html</code> required 1 HTTP request for the HTML document.
-                        </p>
-                    </div>
-
-                    <!-- Raw Outbound Wire Request -->
-                    <div class="space-y-1">
-                        <div class="text-[10px] font-mono text-cyan-400 font-bold uppercase">1. Raw HTTP Request (Wire):</div>
-                        <pre id="static-wire-req" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[11px] text-slate-300 overflow-x-auto whitespace-pre"></pre>
-                    </div>
-
-                    <!-- Raw Inbound Wire Response -->
-                    <div class="space-y-1">
-                        <div class="text-[10px] font-mono text-emerald-400 font-bold uppercase">2. Raw HTTP Response (Wire):</div>
-                        <pre id="static-wire-res" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[11px] text-slate-300 overflow-x-auto whitespace-pre max-h-[130px]"></pre>
-                    </div>
-                </div>
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Count the Requests</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Open pages on this bakery site. The list shows every message, like the Network tab in your own browser. Click a row to read it. Open a page twice to see saved copies being used.</p>
+                <div id="bakery-sim"></div>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 3.4: INTERACTIVE SIMULATION 2 — DYNAMIC WEB APPLICATION  -->
-        <!-- ================================================================= -->
+        <!-- 3.3 -->
         <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
             <div class="flex items-center gap-3">
                 <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
-                    3.4
+                    3.3
                 </span>
-                <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                        Interactive Simulation 2: Real-World Dynamic Web Application (SPA &amp; API)
-                    </h2>
-                    <p class="text-xs text-slate-400">Witness AJAX/Fetch requests, user authentication, cookie assignment, SQL transactions, and access control</p>
-                </div>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    A Web App
+                </h2>
             </div>
 
-            <!-- Dynamic Concept Cards -->
-            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 leading-relaxed space-y-2">
-                <p>
-                    <strong class="text-purple-400 font-mono">What is a Dynamic Web Application?</strong> Unlike a static site, a dynamic app (like Amazon, Twitter, or Uber) executes application code (Node.js, Python, Go) on the server. When users click, the browser sends background JSON requests (<strong class="text-white">AJAX / Fetch API</strong>). The server queries a database, computes responses, and updates the screen without reloading the page!
-                </p>
-            </div>
+            <div data-theory="3.3"></div>
 
-            <!-- GUIDED OBSERVATION BANNER (DYNAMIC PER TAB) -->
-            <div id="dyn-guide-box" class="p-4 rounded-xl bg-gradient-to-r from-purple-950/40 via-slate-900 to-indigo-950/30 border border-purple-500/40 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-mono font-bold text-purple-300 uppercase flex items-center gap-1.5">
-                        <span>👀 Observation Guide: What to Notice in this Use Case</span>
-                    </span>
-                    <span id="dyn-guide-badge" class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300">
-                        Use Case 1: Search &amp; Filter
-                    </span>
-                </div>
-                <div id="dyn-guide-steps" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                        <div class="text-[10px] font-mono font-bold text-cyan-400 uppercase">1. Look at Screen (Left):</div>
-                        <p class="text-slate-300 text-[11px] leading-relaxed">
-                            Type "laptop" or "monitor". The cards change instantly <strong>without the browser tab reloading or screen flashing</strong>.
-                        </p>
-                    </div>
-                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                        <div class="text-[10px] font-mono font-bold text-purple-400 uppercase">2. Look at Wire (Right):</div>
-                        <p class="text-slate-300 text-[11px] leading-relaxed">
-                            A background <code>GET /api/products?q=...</code> packet travels over HTTP with <code>Accept: application/json</code>.
-                        </p>
-                    </div>
-                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                        <div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">3. Look at Database (Right):</div>
-                        <p class="text-slate-300 text-[11px] leading-relaxed">
-                            Server ran a live SQL query: <code>SELECT * FROM products WHERE name ILIKE '%...%'</code> and returned raw JSON.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Dynamic Use Case Switcher Tabs -->
-            <div class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2">
-                <button id="dyn-tab-search" onclick="switchDynamicUseCase('search')" class="px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-mono font-bold transition-all">
-                    Use Case 1: Search &amp; Filter (GET + AJAX)
-                </button>
-                <button id="dyn-tab-login" onclick="switchDynamicUseCase('login')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-mono font-bold transition-all">
-                    Use Case 2: Login &amp; Session Cookie (POST)
-                </button>
-                <button id="dyn-tab-cart" onclick="switchDynamicUseCase('cart')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-mono font-bold transition-all">
-                    Use Case 3: Cart Mutation &amp; SQL (POST)
-                </button>
-                <button id="dyn-tab-authz" onclick="switchDynamicUseCase('authz')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-mono font-bold transition-all">
-                    Use Case 4: Access Denied (DELETE 403)
-                </button>
-            </div>
-
-            <!-- DYNAMIC SIMULATION CONTAINER -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- LEFT: Dynamic Browser App Screen -->
-                <div class="lg:col-span-6 p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-mono font-bold text-white">TechMart Pro (SPA)</span>
-                            <span id="dyn-session-indicator" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400">
-                                Status: Guest (No Cookie)
-                            </span>
-                        </div>
-                        <div class="flex items-center gap-1.5 text-xs font-mono">
-                            <span>🛒 Cart:</span>
-                            <span id="dyn-cart-counter" class="px-1.5 py-0.5 rounded bg-purple-600 text-white font-bold">0</span>
-                        </div>
-                    </div>
-
-                    <!-- Dynamic Interactive UI Container -->
-                    <div id="dyn-screen-workspace" class="p-4 rounded-lg bg-slate-900 border border-slate-800 min-h-[260px] flex flex-col justify-between space-y-4">
-                        <!-- Loaded dynamically based on tab -->
-                    </div>
-                </div>
-
-                <!-- RIGHT: Live Backend Execution & SQL Trace -->
-                <div class="lg:col-span-6 p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <span class="text-[11px] font-mono text-slate-400 font-bold uppercase">⚙️ Backend Execution &amp; SQL Database</span>
-                        <span id="dyn-status-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300">
-                            HTTP/1.1 200 OK
-                        </span>
-                    </div>
-
-                    <!-- Server Execution Step Trace -->
-                    <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1 font-mono text-xs">
-                        <div class="text-[10px] text-amber-400 font-bold uppercase">Server Action &amp; SQL Query:</div>
-                        <div id="dyn-server-action" class="text-slate-300 leading-relaxed">
-                            Server idle. Awaiting user interaction.
-                        </div>
-                    </div>
-
-                    <!-- Wire Request (JSON / Cookie) -->
-                    <div class="space-y-1">
-                        <div class="text-[10px] font-mono text-cyan-400 font-bold uppercase">1. Wire Request (Headers + Body):</div>
-                        <pre id="dyn-wire-req" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[11px] text-slate-300 overflow-x-auto whitespace-pre"></pre>
-                    </div>
-
-                    <!-- Wire Response (Set-Cookie / JSON) -->
-                    <div class="space-y-1">
-                        <div class="text-[10px] font-mono text-emerald-400 font-bold uppercase">2. Wire Response (Status + JSON Payload):</div>
-                        <pre id="dyn-wire-res" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[11px] text-slate-300 overflow-x-auto whitespace-pre max-h-[120px]"></pre>
-                    </div>
-                </div>
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Use a Shop</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Work through the list. Watch the messages and the database as you go.</p>
+                <div id="shop-sim"></div>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 3.5: HTTP METHODS MATRIX & REST WORKBENCH               -->
-        <!-- ================================================================= -->
+        <!-- 3.4 -->
         <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
             <div class="flex items-center gap-3">
                 <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    3.5
+                    3.4
                 </span>
                 <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                    HTTP Methods: Safe vs. Idempotent Action Verbs
+                    Methods: What You Want to Do
                 </h2>
             </div>
 
-            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                <p>
-                    Every request begins with an action verb telling the server what operation to execute. Two critical invariants govern method design:
-                </p>
+            <div data-theory="3.4"></div>
 
-                <!-- Invariants -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-                        <div class="text-emerald-400 font-mono font-bold uppercase">🛡️ Safe Methods</div>
-                        <p class="text-slate-400 leading-relaxed">
-                            Calling a safe method <strong class="text-white">never modifies server state</strong>. It is read-only. Browsers and web crawlers can freely pre-fetch safe URLs without fear of accidentally deleting an account or buying an item. (<code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>).
-                        </p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-                        <div class="text-cyan-400 font-mono font-bold uppercase">🔁 Idempotent Methods</div>
-                        <p class="text-slate-400 leading-relaxed">
-                            Executing an idempotent method 1 time produces the <strong class="text-white">exact same server state</strong> as executing it 100 times. Like an elevator call button: pressing it 10 times doesn't summon 10 elevators. (<code>GET</code>, <code>PUT</code>, <code>DELETE</code>).
-                        </p>
-                    </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-emerald-400 font-bold text-sm">GET</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">Read something. It should never change anything.</p>
                 </div>
-
-                <!-- Methods Matrix -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-xs">
-                    <!-- GET -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2 py-0.5 rounded font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">GET</span>
-                            <span class="text-[10px] text-emerald-400 font-bold">Safe &amp; Idempotent</span>
-                        </div>
-                        <p class="text-slate-300 font-sans text-xs leading-relaxed">
-                            Retrieves a resource. Never carries a request body; parameters travel in the URL query string (<code>?q=shoes</code>). Heavily cached by browsers and CDN edge caches.
-                        </p>
-                    </div>
-
-                    <!-- POST -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2 py-0.5 rounded font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">POST</span>
-                            <span class="text-[10px] text-rose-400 font-bold">Neither Safe Nor Idempotent</span>
-                        </div>
-                        <p class="text-slate-300 font-sans text-xs leading-relaxed">
-                            Submits data to be processed (e.g., creating a new user, submitting a credit card payment). Payload travels in the <strong>Request Body</strong>. Submitting twice may create two charges!
-                        </p>
-                    </div>
-
-                    <!-- PUT -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2 py-0.5 rounded font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">PUT</span>
-                            <span class="text-[10px] text-cyan-400 font-bold">Idempotent (Full Replace)</span>
-                        </div>
-                        <p class="text-slate-300 font-sans text-xs leading-relaxed">
-                            Completely replaces the resource at the target URL with the provided body. If you PUT the same updated document 5 times, the final server state remains identical.
-                        </p>
-                    </div>
-
-                    <!-- DELETE -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2 py-0.5 rounded font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">DELETE</span>
-                            <span class="text-[10px] text-cyan-400 font-bold">Idempotent (Remove)</span>
-                        </div>
-                        <p class="text-slate-300 font-sans text-xs leading-relaxed">
-                            Removes the resource at the target URL. The first call deletes it (returning 200 or 204); subsequent calls leave it deleted (returning 404), with no further state change.
-                        </p>
-                    </div>
-
-                    <!-- HEAD & OPTIONS -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 md:col-span-2">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2 py-0.5 rounded font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30">HEAD &amp; OPTIONS</span>
-                            <span class="text-[10px] text-purple-400 font-bold">Inspection &amp; CORS Pre-flight</span>
-                        </div>
-                        <p class="text-slate-300 font-sans text-xs leading-relaxed">
-                            <code>HEAD</code> requests identical headers to a GET, but the server returns <strong>zero body bytes</strong> (used by download managers to check file size via <code>Content-Length</code>). <code>OPTIONS</code> queries the server for permitted HTTP methods and headers before making cross-origin API calls (CORS Pre-flight).
-                        </p>
-                    </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-blue-400 font-bold text-sm">POST</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">Send something new, such as an order. Sending it twice may create two.</p>
                 </div>
-
-                <!-- INTERACTIVE REST API METHOD WORKBENCH -->
-                <div class="space-y-3 pt-4 border-t border-slate-800">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">
-                            Interactive REST API Method Workbench
-                        </h3>
-                        <span class="text-[10px] font-mono text-slate-400">Test verbs on a simulated notes database</span>
-                    </div>
-
-                    <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-4">
-                        <!-- Method Bar -->
-                        <div class="flex flex-wrap items-center gap-2">
-                            <select id="wb-method-select" onchange="executeWorkbenchRequest(true)" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-emerald-400">
-                                <option value="GET">GET /api/notes/1</option>
-                                <option value="POST">POST /api/notes</option>
-                                <option value="PUT">PUT /api/notes/1</option>
-                                <option value="DELETE">DELETE /api/notes/1</option>
-                                <option value="HEAD">HEAD /api/notes/1</option>
-                                <option value="OPTIONS">OPTIONS /api/notes</option>
-                            </select>
-
-                            <button id="wb-send-btn" onclick="triggerWorkbenchSend()" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs transition-all shadow-md shadow-emerald-500/20 flex items-center gap-1.5 active:scale-95">
-                                <span id="wb-send-icon">⚡</span>
-                                <span id="wb-send-text">Send Request</span>
-                            </button>
-
-                            <span id="wb-status-tag" class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-slate-900 border border-slate-800 text-slate-400">
-                                Awaiting execution...
-                            </span>
-                        </div>
-
-                        <!-- Simulated Transmission Animation Beam -->
-                        <div id="wb-transmission-beam" class="hidden h-1 w-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-purple-500 rounded-full animate-pulse"></div>
-
-                        <!-- Request Payload & Server Response Display -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
-                            <div id="wb-req-box" class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1 transition-all">
-                                <div class="text-[10px] text-slate-400 font-bold uppercase flex items-center justify-between">
-                                    <span>1. Dispatched Request Packet (Wire):</span>
-                                    <span id="wb-req-badge" class="text-cyan-400 text-[10px]">Client ➔ Wire</span>
-                                </div>
-                                <pre id="wb-req-code" class="text-cyan-300 leading-relaxed whitespace-pre font-mono overflow-x-auto min-h-[90px]"></pre>
-                            </div>
-                            <div id="wb-res-box" class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1 transition-all">
-                                <div class="text-[10px] text-slate-400 font-bold uppercase flex items-center justify-between">
-                                    <span>2. Server Response &amp; Database State:</span>
-                                    <span id="wb-res-badge" class="text-emerald-400 text-[10px]">Wire ➔ Client</span>
-                                </div>
-                                <pre id="wb-res-code" class="text-emerald-300 leading-relaxed whitespace-pre font-mono overflow-x-auto min-h-[90px]"></pre>
-                            </div>
-                        </div>
-
-                        <!-- WHAT JUST HAPPENED & WHAT TO OBSERVE BREAKDOWN CARD -->
-                        <div id="wb-explainer-card" class="p-3.5 rounded-lg bg-emerald-950/20 border border-emerald-500/30 text-xs space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="font-mono font-bold text-emerald-300 uppercase text-[11px] flex items-center gap-1.5">
-                                    <span>💡 Wire Analysis: What Just Happened?</span>
-                                </span>
-                                <span id="wb-explainer-method-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300">
-                                    GET /api/notes/1
-                                </span>
-                            </div>
-                            <div id="wb-explainer-body" class="text-slate-300 text-xs leading-relaxed space-y-1">
-                                <!-- Populated dynamically on send -->
-                            </div>
-                        </div>
-                    </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-amber-400 font-bold text-sm">PUT</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">Replace something. Sending it twice leaves the same result.</p>
                 </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-rose-400 font-bold text-sm">DELETE</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">Remove something. Sending it twice still leaves it removed.</p>
+                </div>
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Send It Twice</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Here is a small notes service. Send each method twice and watch the notes.</p>
+                <div id="methods-sim"></div>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 3.6: ANATOMY OF HTTP PACKETS & BODY ENCODINGS           -->
-        <!-- ================================================================= -->
+        <!-- 3.5 -->
         <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
             <div class="flex items-center gap-3">
                 <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">
-                    3.6
+                    3.5
                 </span>
                 <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                    Anatomy of HTTP Packets: The CRLF Boundary &amp; 4 Body Encodings
+                    The Parts of a Message
                 </h2>
             </div>
 
-            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                <p>
-                    Every HTTP request and response is plain structured text over the wire. The most critical delimiter in web protocols is the <strong class="text-rose-400 font-mono">CRLF CRLF (\r\n\r\n)</strong> blank line:
-                </p>
+            <div data-theory="3.5"></div>
 
-                <!-- Wire Diagram -->
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs space-y-2">
-                    <div class="p-2 rounded bg-purple-950/40 border border-purple-500/40 text-purple-300">
-                        <strong>Line 1 (Request Line):</strong> <code>POST /api/register HTTP/1.1\r\n</code>
-                    </div>
-                    <div class="p-2 rounded bg-cyan-950/40 border border-cyan-500/40 text-cyan-300 space-y-1">
-                        <strong>Headers (Key-Value Metadata):</strong><br>
-                        <code>Host: api.site.com\r\n</code><br>
-                        <code>Content-Type: application/json\r\n</code><br>
-                        <code>Content-Length: 32\r\n</code>
-                    </div>
-                    <div class="p-2 rounded bg-rose-950/50 border-2 border-dashed border-rose-500 text-rose-300 flex items-center justify-between">
-                        <strong>⚡ THE CRITICAL DELIMITER (\r\n\r\n):</strong>
-                        <span class="text-[10px] bg-rose-500/20 px-2 py-0.5 rounded font-bold">Empty Blank Line</span>
-                    </div>
-                    <div class="p-2 rounded bg-emerald-950/40 border border-emerald-500/40 text-emerald-300">
-                        <strong>Body Bytes (The Payload):</strong> <code>{"username":"carlos","age":28}</code>
-                    </div>
-                </div>
-
-                <!-- Body Representation Types Switcher -->
-                <div class="space-y-3 pt-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-mono font-bold text-slate-300 uppercase">
-                            Interactive Body Encoding Comparison: Same Data in 4 Formats
-                        </span>
-                        <span class="text-[10px] font-mono text-slate-400">Click to compare wire formats</span>
-                    </div>
-
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
-                        <button onclick="switchBodyEncoding('urlencoded')" id="be-btn-urlencoded" class="p-2.5 rounded-lg bg-cyan-600 text-white font-bold transition-all text-center">
-                            1. Form URL-Encoded
-                        </button>
-                        <button onclick="switchBodyEncoding('json')" id="be-btn-json" class="p-2.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all text-center">
-                            2. JSON
-                        </button>
-                        <button onclick="switchBodyEncoding('multipart')" id="be-btn-multipart" class="p-2.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all text-center">
-                            3. Multipart Form
-                        </button>
-                        <button onclick="switchBodyEncoding('xml')" id="be-btn-xml" class="p-2.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all text-center">
-                            4. XML
-                        </button>
-                    </div>
-
-                    <!-- Encoding Preview Box -->
-                    <div id="be-preview-box" class="p-4 rounded-xl bg-slate-950 border border-cyan-500/40 space-y-2 font-mono text-xs">
-                        <div class="flex items-center justify-between">
-                            <span id="be-type-header" class="text-cyan-400 font-bold">Content-Type: application/x-www-form-urlencoded</span>
-                            <span id="be-use-case" class="text-[10px] text-slate-400">Standard HTML Form Submissions</span>
-                        </div>
-                        <pre id="be-wire-body" class="p-3 rounded bg-slate-900 border border-slate-800 text-slate-300 overflow-x-auto whitespace-pre"></pre>
-                        <p id="be-desc" class="text-xs text-slate-400 font-sans leading-relaxed"></p>
-                    </div>
-                </div>
+            <div class="space-y-3">
+                <h3 class="text-base font-bold text-white">Click a Part to See What It Does</h3>
+                <div id="message-explorer"></div>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 3.7: HTTP STATUS CODES IN DETAIL                        -->
-        <!-- ================================================================= -->
+        <!-- 3.6 -->
         <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
             <div class="flex items-center gap-3">
                 <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                    3.7
+                    3.6
                 </span>
                 <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                    HTTP Response Status Codes: The Universal Status Code Matrix
+                    Status Codes: How It Went
                 </h2>
             </div>
 
-            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                <p>
-                    Every response begins with a 3-digit status code. The first digit dictates the high-level category:
-                </p>
+            <div data-theory="3.6"></div>
 
-                <!-- Category Pills -->
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center font-mono text-xs">
-                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                        <div class="font-bold text-slate-400">1xx</div>
-                        <div class="text-[10px] text-slate-500">Informational (Hold on)</div>
-                    </div>
-                    <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/40">
-                        <div class="font-bold text-emerald-400">2xx</div>
-                        <div class="text-[10px] text-slate-400">Success (All good)</div>
-                    </div>
-                    <div class="p-2.5 rounded-lg bg-slate-950 border border-cyan-500/40">
-                        <div class="font-bold text-cyan-400">3xx</div>
-                        <div class="text-[10px] text-slate-400">Redirect (Go there)</div>
-                    </div>
-                    <div class="p-2.5 rounded-lg bg-slate-950 border border-amber-500/40">
-                        <div class="font-bold text-amber-400">4xx</div>
-                        <div class="text-[10px] text-slate-400">Client Error (You goofed)</div>
-                    </div>
-                    <div class="p-2.5 rounded-lg bg-slate-950 border border-rose-500/40 col-span-2 sm:col-span-1">
-                        <div class="font-bold text-rose-400">5xx</div>
-                        <div class="text-[10px] text-slate-400">Server Error (Server crashed)</div>
-                    </div>
-                </div>
-
-                <!-- Interactive Status Code Explorer -->
-                <div class="space-y-3 pt-2">
-                    <div class="text-xs font-mono font-bold text-slate-300 uppercase">
-                        Interactive Status Code Explorer (Click to see real-world triggers &amp; browser reactions):
-                    </div>
-
-                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 font-mono text-xs">
-                        <button onclick="inspectStatusCode('200')" id="sc-btn-200" class="p-2 rounded-lg bg-purple-600 text-white font-bold transition-all">200 OK</button>
-                        <button onclick="inspectStatusCode('201')" id="sc-btn-201" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all">201 Created</button>
-                        <button onclick="inspectStatusCode('302')" id="sc-btn-302" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all">302 Found</button>
-                        <button onclick="inspectStatusCode('401')" id="sc-btn-401" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all">401 Auth</button>
-                        <button onclick="inspectStatusCode('403')" id="sc-btn-403" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all">403 Denied</button>
-                        <button onclick="inspectStatusCode('404')" id="sc-btn-404" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all">404 Missing</button>
-                        <button onclick="inspectStatusCode('500')" id="sc-btn-500" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all">500 Crash</button>
-                        <button onclick="inspectStatusCode('502')" id="sc-btn-502" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all">502 Gateway</button>
-                    </div>
-
-                    <!-- Status Code Card -->
-                    <div id="status-code-card" class="p-5 rounded-xl bg-slate-950 border border-purple-500/40 space-y-2 transition-all">
-                        <div class="flex items-center justify-between">
-                            <span id="sc-title" class="text-sm font-mono font-bold text-purple-400">HTTP/1.1 200 OK</span>
-                            <span id="sc-category" class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300">Category: 2xx Success</span>
-                        </div>
-                        <p id="sc-desc" class="text-xs text-slate-300 leading-relaxed">
-                            Standard success response. The server successfully processed the request and provided the requested payload in the response body.
-                        </p>
-                        <div id="sc-browser-action" class="pt-2 text-[11px] font-mono text-slate-400 border-t border-slate-800">
-                            <strong>Browser Action:</strong> Renders HTML or processes JSON response data immediately.
-                        </div>
-                    </div>
-                </div>
+            <div class="space-y-3">
+                <h3 class="text-base font-bold text-white">Choose a Code</h3>
+                <div id="status-sim"></div>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 3.8: ESSENTIAL RESPONSE HEADERS                         -->
-        <!-- ================================================================= -->
+        <!-- 3.7 -->
         <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
             <div class="flex items-center gap-3">
                 <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-teal-500/15 text-teal-300 border border-teal-500/30">
-                    3.8
+                    3.7
                 </span>
                 <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                    Essential Response Headers: The Directives
+                    Useful Headers
                 </h2>
             </div>
 
-            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                <p>
-                    Response headers give the browser instructions on how to handle the payload. Here are the 4 most critical:
-                </p>
+            <div data-theory="3.7"></div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
-                    <!-- Set-Cookie -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                        <div class="text-teal-400 font-bold">Set-Cookie</div>
-                        <code class="text-slate-300 block">Set-Cookie: sid=abc123; HttpOnly; Secure</code>
-                        <p class="text-slate-400 font-sans text-xs leading-relaxed pt-1">
-                            Tells the browser to store a key-value token in its cookie jar. The browser will automatically attach this cookie on all future requests to prove identity.
-                        </p>
-                    </div>
-
-                    <!-- Location -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                        <div class="text-cyan-400 font-bold">Location</div>
-                        <code class="text-slate-300 block">Location: /dashboard.html</code>
-                        <p class="text-slate-400 font-sans text-xs leading-relaxed pt-1">
-                            Paired with <code>301</code> or <code>302</code> status codes. Tells the browser: <em>"Don't stay here—immediately make a new GET request to this new address!"</em>
-                        </p>
-                    </div>
-
-                    <!-- Cache-Control -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                        <div class="text-emerald-400 font-bold">Cache-Control</div>
-                        <code class="text-slate-300 block">Cache-Control: no-store, max-age=0</code>
-                        <p class="text-slate-400 font-sans text-xs leading-relaxed pt-1">
-                            Dictates whether intermediate proxies and browsers can store the response locally or must re-fetch from the origin server on every visit.
-                        </p>
-                    </div>
-
-                    <!-- Content-Type -->
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                        <div class="text-purple-400 font-bold">Content-Type</div>
-                        <code class="text-slate-300 block">Content-Type: application/json; charset=UTF-8</code>
-                        <p class="text-slate-400 font-sans text-xs leading-relaxed pt-1">
-                            Informs the browser what MIME type the body is so it knows whether to render pixels (<code>image/jpeg</code>), render HTML, or parse JSON in JavaScript.
-                        </p>
-                    </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-teal-400 font-bold text-sm">Set-Cookie</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">Please remember this and send it back next time. <code class="text-slate-300 font-mono">Set-Cookie: session=s7k2</code></p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-cyan-400 font-bold text-sm">Location</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">Go to this address instead. Used with codes such as 302. <code class="text-slate-300 font-mono">Location: /login</code></p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-emerald-400 font-bold text-sm">Cache-Control</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">Whether you may keep a copy, and for how long. <code class="text-slate-300 font-mono">Cache-Control: no-store</code> means do not keep one.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <div class="text-purple-400 font-bold text-sm">Content-Type</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">What kind of thing the body is. <code class="text-slate-300 font-mono">Content-Type: text/html</code></p>
                 </div>
             </div>
         </section>
 
-        <!-- ================================================================= -->
-        <!-- SUB-PART 3.9: BYTE'S CHECKPOINT (4 QUESTIONS)                    -->
-        <!-- ================================================================= -->
-        <section class="p-6 sm:p-8 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-purple-500/40 shadow-xl space-y-6">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div id="byte-sec3-checkpoint-mascot" class="w-12 h-12 flex items-center justify-center shrink-0">
-                        <!-- Populated dynamically via cyber-companion.js -->
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-white tracking-tight">
-                            Byte's Chapter 3 Checkpoint: Protocol Mastery
-                        </h3>
-                        <p class="text-xs text-slate-400">Lock in your understanding of the HTTP wire protocol, methods, and status codes</p>
-                    </div>
-                </div>
-                <span id="quiz-sec3-score-badge" class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
-                    Score: 0 / 4
-                </span>
-            </div>
-
-            <!-- Quiz Question 1 -->
-            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div class="text-xs font-mono text-purple-400 font-bold uppercase">Question 1 of 4: Method Safety</div>
-                <p class="text-sm text-slate-200">
-                    Which HTTP method is specifically intended to be safe and read-only (retrieving data without modifying any server or database state)?
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono pt-1">
-                    <button onclick="handleSec3QuizAnswer(1, 0)" class="quiz-sec3-btn-1 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        A) GET (retrieves resources without altering backend state).
-                    </button>
-                    <button onclick="handleSec3QuizAnswer(1, 1)" class="quiz-sec3-btn-1 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        B) POST (creates or modifies server state).
-                    </button>
-                </div>
-                <div id="quiz-sec3-fb-1" class="hidden p-3 rounded-lg text-xs leading-relaxed"></div>
-            </div>
-
-            <!-- Quiz Question 2 -->
-            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div class="text-xs font-mono text-cyan-400 font-bold uppercase">Question 2 of 4: Status Codes</div>
-                <p class="text-sm text-slate-200">
-                    What does a server mean when it responds with an HTTP <code class="text-amber-300 font-mono">403 Forbidden</code> status code?
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono pt-1">
-                    <button onclick="handleSec3QuizAnswer(2, 0)" class="quiz-sec3-btn-2 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        A) The server understands who you are, but policy prohibits granting you access to this specific resource.
-                    </button>
-                    <button onclick="handleSec3QuizAnswer(2, 1)" class="quiz-sec3-btn-2 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        B) The server crashed due to an unhandled exception in the database.
-                    </button>
-                </div>
-                <div id="quiz-sec3-fb-2" class="hidden p-3 rounded-lg text-xs leading-relaxed"></div>
-            </div>
-
-            <!-- Quiz Question 3 -->
-            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div class="text-xs font-mono text-emerald-400 font-bold uppercase">Question 3 of 4: Wire Parsing Delimiter</div>
-                <p class="text-sm text-slate-200">
-                    In raw HTTP wire messages, what exact sequence signals to the parser that the headers are finished and the body bytes begin?
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono pt-1">
-                    <button onclick="handleSec3QuizAnswer(3, 0)" class="quiz-sec3-btn-3 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        A) An empty blank line (\r\n\r\n CRLF delimiter).
-                    </button>
-                    <button onclick="handleSec3QuizAnswer(3, 1)" class="quiz-sec3-btn-3 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        B) A closing HTML tag (&lt;/html&gt;).
-                    </button>
-                </div>
-                <div id="quiz-sec3-fb-3" class="hidden p-3 rounded-lg text-xs leading-relaxed"></div>
-            </div>
-
-            <!-- Quiz Question 4 -->
-            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div class="text-xs font-mono text-amber-400 font-bold uppercase">Question 4 of 4: Multi-Request Cascade</div>
-                <p class="text-sm text-slate-200">
-                    When you type <code class="text-cyan-300 font-mono">https://site.com/about.html</code> and the HTML contains an image tag <code class="text-purple-300 font-mono">&lt;img src="hero.jpg"&gt;</code>, how many HTTP requests does the browser make?
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono pt-1">
-                    <button onclick="handleSec3QuizAnswer(4, 0)" class="quiz-sec3-btn-4 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        A) At least 2 requests: one for about.html, and a second request for hero.jpg.
-                    </button>
-                    <button onclick="handleSec3QuizAnswer(4, 1)" class="quiz-sec3-btn-4 p-3 rounded-lg bg-slate-900 hover:bg-slate-850 text-left text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors">
-                        B) Strictly 1 request: the server bundles all images inside the initial HTML response.
-                    </button>
-                </div>
-                <div id="quiz-sec3-fb-4" class="hidden p-3 rounded-lg text-xs leading-relaxed"></div>
-            </div>
-
-            <!-- Byte Reaction Box -->
-            <div id="byte-sec3-reaction" class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-3 text-xs text-slate-300">
-                <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0">
-                    💬
-                </div>
-                <div id="byte-sec3-reaction-text">
-                    Byte is ready for your answers! Click the options above to verify your HTTP Protocol mastery.
-                </div>
-            </div>
-        </section>
+        <!-- Filled from theory/ by chapter-kit.js -->
+        <section id="chapter-summary"></section>
+        <section id="chapter-quiz"></section>
 
         <!-- CHAPTER NAVIGATION FOOTER -->
         <div class="p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -1061,7 +333,7 @@
                 <span>‹ Chapter 2: URL Anatomy</span>
             </a>
             <a href="learn-cookies-sessions.html" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-slate-950 font-mono font-bold text-xs transition-all shadow-lg shadow-amber-500/20">
-                <span>Advance to Chapter 4: Cookies &amp; Session Management ›</span>
+                <span>Go to Chapter 4: Cookies &amp; Sessions ›</span>
             </a>
         </div>
 
@@ -1071,988 +343,27 @@
     <footer class="border-t border-slate-800/80 bg-slate-950/80 py-8 text-center text-xs text-slate-500 font-mono mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>PSA Companion &bull; Web Security Fundamentals</div>
-            <div class="text-[11px] text-slate-600">Chapter 03: The HTTP Protocol &amp; The Request/Response Engine</div>
+            <div class="text-[11px] text-slate-600">Chapter 3: HTTP Protocol</div>
         </div>
     </footer>
 
     <!-- INTERACTIVE SCRIPTS -->
     <script type="module">
-        import { renderCompanionSvg } from '../../../assets/motion-graphics/cyber-companion.js?v=20261128d';
-
-        // 1. Mount Canonical Byte in Hero Greeting
-        const heroHost = document.getElementById('byte-hero-host');
-        if (heroHost) {
-            heroHost.innerHTML = renderCompanionSvg({ mood: 'briefing', width: 90, height: 100 });
-        }
-
-        // 2. Mount Mini Byte in Quiz Checkpoint
-        const checkpointHost = document.getElementById('byte-sec3-checkpoint-mascot');
-        if (checkpointHost) {
-            checkpointHost.innerHTML = renderCompanionSvg({ mood: 'briefing', width: 44, height: 48 });
-        }
-
-        // Reading Progress Bar
-        window.addEventListener('scroll', () => {
-            const doc = document.documentElement;
-            const winScroll = doc.scrollTop || document.body.scrollTop;
-            const height = doc.scrollHeight - doc.clientHeight;
-            const scrolled = (winScroll / height) * 100;
-            document.getElementById('reading-progress-bar').style.width = scrolled + '%';
-        });
-
-        // =================================================================
-        // 3. MOTION GRAPHIC 3.1: 6-STAGE WIRE ENGINE
-        // =================================================================
-        let wireCurrentStep = 0;
-        let wireIsPlaying = false;
-        let wirePlayTimer = null;
-
-        const wireSteps = [
-            {
-                title: "Stage 1 of 6: User Action & Request Buffer Preparation",
-                badge: "Client Memory",
-                desc: "The user clicks a link or submits a form. The browser resolves the server's IP via DNS, opens a secure TLS socket connection over TCP, and serializes the HTTP request headers and payload into raw ASCII bytes in system memory.",
-                clientState: "Constructing Request Buffer",
-                wireState: "TLS Handshake Established",
-                serverState: "Listening (Port 443)",
-                clientBorder: "border-cyan-400",
-                wireBorder: "border-slate-700",
-                serverBorder: "border-slate-700",
-                beam: false
-            },
-            {
-                title: "Stage 2 of 6: Traveling Outbound Over The Wire",
-                badge: "Wire Flight",
-                desc: "The browser writes the ASCII request bytes into the operating system network card buffer. The packets are transmitted as light pulses across fiber-optic undersea cables and routers to the destination IP address.",
-                clientState: "Bytes Dispatched to Socket",
-                wireState: "Transmitting Packets (0.04 ms)",
-                serverState: "Awaiting Socket Read",
-                clientBorder: "border-slate-700",
-                wireBorder: "border-purple-400",
-                serverBorder: "border-slate-700",
-                beam: true
-            },
-            {
-                title: "Stage 3 of 6: Server Socket Ingestion & Parsing",
-                badge: "Server Entry",
-                desc: "The web server (Nginx/Node.js) receives the raw TCP packet stream. It parses the request line (Method, Path, HTTP Version) and evaluates headers until it reaches the empty blank line (\\r\\n\\r\\n).",
-                clientState: "Awaiting Response",
-                wireState: "Line Clear",
-                serverState: "Parsing Headers & Routing",
-                clientBorder: "border-slate-700",
-                wireBorder: "border-slate-700",
-                serverBorder: "border-emerald-400",
-                beam: false
-            },
-            {
-                title: "Stage 4 of 6: Server Compute & Database Execution",
-                badge: "Backend Processing",
-                desc: "The application runtime routes the request. If static, it reads the file from disk cache. If dynamic, it queries PostgreSQL, verifies user session tokens, executes business logic, and constructs the response body.",
-                clientState: "Awaiting Response",
-                wireState: "Line Clear",
-                serverState: "SQL Query Executed (2.1 ms)",
-                clientBorder: "border-slate-700",
-                wireBorder: "border-slate-700",
-                serverBorder: "border-emerald-400 shadow-lg shadow-emerald-500/20",
-                beam: false
-            },
-            {
-                title: "Stage 5 of 6: Response Packet Inbound Wire Flight",
-                badge: "Wire Flight Return",
-                desc: "The server constructs the HTTP response (Status Line: 200 OK + Response Headers + HTML/JSON Body) and transmits the packets back across the internet to the client's public IP.",
-                clientState: "Receiving Inbound Bytes",
-                wireState: "Streaming Response Packets",
-                serverState: "Socket Flush Complete",
-                clientBorder: "border-slate-700",
-                wireBorder: "border-purple-400",
-                serverBorder: "border-slate-700",
-                beam: true
-            },
-            {
-                title: "Stage 6 of 6: Client DOM Paint & Execution",
-                badge: "Client Render",
-                desc: "The browser network layer parses status code and headers (e.g. Set-Cookie). The rendering engine parses HTML, constructs the DOM tree, downloads referenced stylesheets and images, and executes JavaScript!",
-                clientState: "Page Rendered & Complete!",
-                wireState: "Connection Kept-Alive",
-                serverState: "Ready for Next Request",
-                clientBorder: "border-cyan-400 shadow-lg shadow-cyan-500/20",
-                wireBorder: "border-slate-700",
-                serverBorder: "border-slate-700",
-                beam: false
-            }
-        ];
-
-        window.setWireStep = function(stepIdx) {
-            wireCurrentStep = (stepIdx + wireSteps.length) % wireSteps.length;
-            const data = wireSteps[wireCurrentStep];
-
-            document.getElementById('wg-step-label').textContent = data.title;
-            document.getElementById('wg-step-badge').textContent = data.badge;
-            document.getElementById('wg-step-desc').textContent = data.desc;
-
-            document.getElementById('wg-client-state').textContent = data.clientState;
-            document.getElementById('wg-wire-state').textContent = data.wireState;
-            document.getElementById('wg-server-state').textContent = data.serverState;
-
-            const nClient = document.getElementById('wg-node-client');
-            const nWire = document.getElementById('wg-node-wire');
-            const nServer = document.getElementById('wg-node-server');
-            const beam = document.getElementById('wg-packet-beam');
-
-            nClient.className = `p-4 rounded-xl bg-slate-900 border-2 ${data.clientBorder} text-center space-y-2 transition-all`;
-            nWire.className = `relative p-4 rounded-xl bg-slate-900 border-2 ${data.wireBorder} text-center space-y-2 transition-all overflow-hidden`;
-            nServer.className = `p-4 rounded-xl bg-slate-900 border-2 ${data.serverBorder} text-center space-y-2 transition-all`;
-
-            if (data.beam) {
-                beam.classList.remove('hidden');
-            } else {
-                beam.classList.add('hidden');
-            }
-
-            const indicators = document.querySelectorAll('.wg-step-indicator');
-            indicators.forEach((btn, idx) => {
-                if (idx === wireCurrentStep) {
-                    btn.className = 'wg-step-indicator w-6 h-6 rounded bg-purple-600 text-white font-bold';
-                } else {
-                    btn.className = 'wg-step-indicator w-6 h-6 rounded bg-slate-800 text-slate-400 hover:text-white';
-                }
-            });
-        };
-
-        window.stepWireGraphic = function(delta) {
-            setWireStep(wireCurrentStep + delta);
-        };
-
-        window.togglePlayWireGraphic = function() {
-            const playBtn = document.getElementById('wg-btn-play');
-            if (wireIsPlaying) {
-                clearInterval(wirePlayTimer);
-                wireIsPlaying = false;
-                playBtn.textContent = '▶ Auto Play';
-                playBtn.className = 'px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-mono font-bold text-xs transition-colors shadow-md shadow-purple-500/20';
-            } else {
-                wireIsPlaying = true;
-                playBtn.textContent = '⏸ Pause';
-                playBtn.className = 'px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-mono font-bold text-xs transition-colors shadow-md shadow-amber-500/20';
-                wirePlayTimer = setInterval(() => {
-                    stepWireGraphic(1);
-                }, 2800);
-            }
-        };
-
-        // Initialize Step 1
-        setWireStep(0);
-
-        // =================================================================
-        // 4. INTERACTIVE SIMULATION 1: SIMPLE STATIC WEBSITE
-        // =================================================================
-        window.loadStaticPage = function(page) {
-            const addr = document.getElementById('static-address-bar');
-            const screen = document.getElementById('static-screen-content');
-            const badge = document.getElementById('static-status-badge');
-            const diskStatus = document.getElementById('static-disk-status');
-            const cascadeText = document.getElementById('static-cascade-text');
-            const wireReq = document.getElementById('static-wire-req');
-            const wireRes = document.getElementById('static-wire-res');
-
-            // Reset disk highlights
-            ['index', 'about', 'menu', 'img'].forEach(id => {
-                const el = document.getElementById('disk-file-' + id);
-                if (el) el.className = 'p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 text-center';
-            });
-
-            if (page === 'home') {
-                addr.textContent = 'https://nature-bakery.com/index.html';
-                badge.textContent = 'HTTP/1.1 200 OK';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300';
-                diskStatus.textContent = 'Streaming index.html (4,120 bytes) from OS cache';
-                document.getElementById('disk-file-index').className = 'p-1.5 rounded bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-center font-bold';
-
-                screen.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                            <span class="font-bold text-sm text-white">🌾 Nature Artisan Bakery</span>
-                            <span class="text-[10px] font-mono text-cyan-400">Open 7 AM - 6 PM</span>
-                        </div>
-                        <h3 class="text-base font-extrabold text-cyan-300">Fresh Bread Baked Every Sunrise</h3>
-                        <p class="text-xs text-slate-300 leading-relaxed">
-                            Welcome to Seattle's favorite organic sourdough bakery. Handcrafted with non-GMO flour, mountain spring water, and our 1920 starter yeast.
-                        </p>
-                    </div>
-                    <div class="text-[11px] font-mono text-slate-500 border-t border-slate-800 pt-2">
-                        Rendered purely from static HTML file. Zero database queries.
-                    </div>
-                `;
-
-                cascadeText.innerHTML = `Loading <code>/index.html</code> was a single HTTP request. The browser read the raw HTML text from Nginx and painted the viewport immediately.`;
-
-                wireReq.textContent = `GET /index.html HTTP/1.1\nHost: nature-bakery.com\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)\nAccept: text/html\n\n`;
-
-                wireRes.textContent = `HTTP/1.1 200 OK\nDate: Sun, 29 Nov 2026 12:00:00 GMT\nServer: nginx/1.24.0\nContent-Type: text/html; charset=UTF-8\nContent-Length: 4120\nLast-Modified: Sat, 28 Nov 2026 18:30:00 GMT\nETag: "6748-5fc98b1"\n\n<!DOCTYPE html>\n<html>\n  <head><title>Nature Bakery</title></head>\n  <body><h1>Fresh Bread...</h1></body>\n</html>`;
-
-            } else if (page === 'about') {
-                addr.textContent = 'https://nature-bakery.com/about.html';
-                badge.textContent = 'HTTP/1.1 200 OK (2 Requests)';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300';
-                diskStatus.textContent = 'Reading about.html (3,420B) + baker.png (48,200B)';
-                document.getElementById('disk-file-about').className = 'p-1.5 rounded bg-cyan-950/40 border border-cyan-500/40 text-cyan-300 text-center font-bold';
-                document.getElementById('disk-file-img').className = 'p-1.5 rounded bg-purple-950/40 border border-purple-500/40 text-purple-300 text-center font-bold';
-
-                screen.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                            <span class="font-bold text-sm text-white">📖 About Master Baker Julian</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300">Image Loaded!</span>
-                        </div>
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-950 border border-slate-800">
-                            <div class="w-12 h-12 rounded-lg bg-purple-900/60 border border-purple-500/40 flex items-center justify-center text-2xl">
-                                👨‍🍳
-                            </div>
-                            <div class="space-y-0.5">
-                                <div class="text-xs font-bold text-white">Julian Vance &bull; Head Baker</div>
-                                <div class="text-[11px] text-slate-400">30 years of artisanal fermentations</div>
-                            </div>
-                        </div>
-                        <p class="text-xs text-slate-300 leading-relaxed">
-                            "True sourdough requires 36 hours of cold fermentation. There are no shortcuts in our bakery."
-                        </p>
-                    </div>
-                    <div class="text-[11px] font-mono text-purple-400 border-t border-slate-800 pt-2">
-                        ✨ Eye-opener: Notice that downloading the image required a SECOND HTTP request!
-                    </div>
-                `;
-
-                cascadeText.innerHTML = `<strong>Cascade Revealed!</strong><br>1) <code>GET /about.html</code> returned HTML.<br>2) Browser parsed HTML, saw <code>&lt;img src="/images/baker.png"&gt;</code>.<br>3) Browser fired <code>GET /images/baker.png</code> to download the 48KB image bytes!`;
-
-                wireReq.textContent = `GET /images/baker.png HTTP/1.1\nHost: nature-bakery.com\nUser-Agent: Mozilla/5.0\nAccept: image/avif,image/webp,image/apng,image/svg+xml,image/*\nReferer: https://nature-bakery.com/about.html\n\n`;
-
-                wireRes.textContent = `HTTP/1.1 200 OK\nDate: Sun, 29 Nov 2026 12:00:00 GMT\nServer: nginx/1.24.0\nContent-Type: image/png\nContent-Length: 48200\nCache-Control: public, max-age=31536000\n\n[Raw Binary Image Bytes: 48.2 KB transmitted to browser image decoder]`;
-
-            } else if (page === 'menu') {
-                addr.textContent = 'https://nature-bakery.com/menu.html';
-                badge.textContent = 'HTTP/1.1 200 OK';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300';
-                diskStatus.textContent = 'Streaming menu.html (2,890 bytes)';
-                document.getElementById('disk-file-menu').className = 'p-1.5 rounded bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-center font-bold';
-
-                screen.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                            <span class="font-bold text-sm text-white">🥐 Daily Sourdough Menu</span>
-                            <span class="text-[10px] font-mono text-emerald-400">Baked Fresh</span>
-                        </div>
-                        <div class="space-y-1.5 text-xs font-mono">
-                            <div class="flex justify-between p-1.5 rounded bg-slate-950 border border-slate-800">
-                                <span>Rustic Country Sourdough</span>
-                                <span class="text-emerald-400 font-bold">$7.50</span>
-                            </div>
-                            <div class="flex justify-between p-1.5 rounded bg-slate-950 border border-slate-800">
-                                <span>Dark Rye Loaf (Caraway)</span>
-                                <span class="text-emerald-400 font-bold">$8.00</span>
-                            </div>
-                            <div class="flex justify-between p-1.5 rounded bg-slate-950 border border-slate-800">
-                                <span>Organic Butter Croissant</span>
-                                <span class="text-emerald-400 font-bold">$4.25</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="text-[11px] font-mono text-slate-500 border-t border-slate-800 pt-2">
-                        Static HTML file served directly from /var/www/html/menu.html
-                    </div>
-                `;
-
-                cascadeText.innerHTML = `Menu page loaded verbatim from disk. No dynamic database price lookups.`;
-
-                wireReq.textContent = `GET /menu.html HTTP/1.1\nHost: nature-bakery.com\nUser-Agent: Mozilla/5.0\nAccept: text/html\n\n`;
-
-                wireRes.textContent = `HTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\nContent-Length: 2890\nServer: nginx\n\n<!DOCTYPE html><html><body><h1>Daily Menu...</h1></body></html>`;
-
-            } else if (page === 'missing') {
-                addr.textContent = 'https://nature-bakery.com/secret-recipe.pdf';
-                badge.textContent = 'HTTP/1.1 404 Not Found';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300';
-                diskStatus.textContent = 'File Not Found: stat("/var/www/html/secret-recipe.pdf") returned ENOENT';
-
-                screen.innerHTML = `
-                    <div class="space-y-3 text-center py-4">
-                        <div class="text-3xl">🔍🚫</div>
-                        <h3 class="text-base font-extrabold text-rose-400">404 Not Found</h3>
-                        <p class="text-xs text-slate-300 leading-relaxed max-w-xs mx-auto">
-                            The requested URL <code>/secret-recipe.pdf</code> was not found on this server's hard disk.
-                        </p>
-                    </div>
-                    <div class="text-[11px] font-mono text-rose-400 border-t border-slate-800 pt-2 text-center">
-                        Nginx scanned /var/www/html/ and found no matching file.
-                    </div>
-                `;
-
-                cascadeText.innerHTML = `<strong>Real-World 404 Triggered!</strong> The web server looked for the file on disk, could not find it, and replied with status code <code>404 Not Found</code>.`;
-
-                wireReq.textContent = `GET /secret-recipe.pdf HTTP/1.1\nHost: nature-bakery.com\nUser-Agent: Mozilla/5.0\nAccept: application/pdf,*/*\n\n`;
-
-                wireRes.textContent = `HTTP/1.1 404 Not Found\nDate: Sun, 29 Nov 2026 12:00:00 GMT\nServer: nginx/1.24.0\nContent-Type: text/html; charset=UTF-8\nContent-Length: 162\n\n<html><head><title>404 Not Found</title></head><body><center><h1>404 Not Found</h1></center></body></html>`;
-            }
-        };
-
-        // Initialize Static simulator
-        loadStaticPage('home');
-
-        // =================================================================
-        // 5. INTERACTIVE SIMULATION 2: DYNAMIC WEB APPLICATION
-        // =================================================================
-        let dynCurrentTab = 'search';
-        let dynIsLoggedIn = false;
-        let dynCartCount = 0;
-
-        const dynGuides = {
-            'search': {
-                badge: 'Use Case 1: Search & Filter (GET + AJAX)',
-                step1: '<div class="text-[10px] font-mono font-bold text-cyan-400 uppercase">1. Look at Screen (Left):</div><p class="text-slate-300 text-[11px] leading-relaxed">Type "laptop", "monitor", or "keyboard". The product card updates dynamically <strong>without any full-page reload or screen flicker</strong>.</p>',
-                step2: '<div class="text-[10px] font-mono font-bold text-purple-400 uppercase">2. Look at Wire (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Browser dispatches background <code>GET /api/products?q=...</code> with <code>Accept: application/json</code> and <code>X-Requested-With: XMLHttpRequest</code>.</p>',
-                step3: '<div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">3. Look at Database (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Node.js executes SQL: <code>SELECT * FROM products WHERE name ILIKE \'%...%\'</code> and returns structured JSON array for client DOM injection.</p>'
-            },
-            'login': {
-                badge: 'Use Case 2: Login & Session Cookie (POST)',
-                step1: '<div class="text-[10px] font-mono font-bold text-cyan-400 uppercase">1. Look at Screen (Left):</div><p class="text-slate-300 text-[11px] leading-relaxed">Click "Sign In". The user state flips from <strong>Guest</strong> to <strong>carlos</strong>, unlocking authenticated privileges.</p>',
-                step2: '<div class="text-[10px] font-mono font-bold text-purple-400 uppercase">2. Look at Wire (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Sensitive credentials travel in the <strong>POST body</strong> (never in the URL). The server responds with <code>Set-Cookie: session=sess_98fa21ca; HttpOnly; SameSite=Lax</code>.</p>',
-                step3: '<div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">3. Look at Database (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Backend compares password hash via bcrypt, creates a persistent session record in Redis, and arms the browser cookie jar.</p>'
-            },
-            'cart': {
-                badge: 'Use Case 3: Cart Mutation & SQL Transaction (POST)',
-                step1: '<div class="text-[10px] font-mono font-bold text-cyan-400 uppercase">1. Look at Screen (Left):</div><p class="text-slate-300 text-[11px] leading-relaxed">Click "+ Add to Cart". The cart counter badge increments from <code>0</code> to <code>1</code> live on screen without page reload.</p>',
-                step2: '<div class="text-[10px] font-mono font-bold text-purple-400 uppercase">2. Look at Wire (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Browser automatically attaches Carlos\'s <code>Cookie: session=...</code> to prove identity, accompanied by JSON payload <code>{"itemId": 42, "qty": 1}</code>.</p>',
-                step3: '<div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">3. Look at Database (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Server runs an ACID SQL transaction: <code>BEGIN; UPDATE inventory SET stock = stock - 1; INSERT INTO cart_items ...; COMMIT;</code>.</p>'
-            },
-            'authz': {
-                badge: 'Use Case 4: Access Control Policy Denial (DELETE 403)',
-                step1: '<div class="text-[10px] font-mono font-bold text-cyan-400 uppercase">1. Look at Screen (Left):</div><p class="text-slate-300 text-[11px] leading-relaxed">Click "Attempt DELETE". Even though Carlos is logged in, the application safely halts the high-privilege action.</p>',
-                step2: '<div class="text-[10px] font-mono font-bold text-purple-400 uppercase">2. Look at Wire (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">Server returns HTTP status <code>403 Forbidden</code> along with JSON payload: <code>{"error": "Access Denied", "reason": "Requires role: admin"}</code>.</p>',
-                step3: '<div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">3. Look at Database (Right):</div><p class="text-slate-300 text-[11px] leading-relaxed">The policy guard <code>if (user.role !== \'admin\')</code> stopped execution in memory <strong>before any SQL DELETE statement could touch the database</strong>.</p>'
-            }
-        };
-
-        function flashElement(el, borderClass = 'ring-2 ring-purple-400 border-purple-400') {
-            if (!el) return;
-            const originalBorder = el.className;
-            el.className += ` ${borderClass} transition-all duration-300`;
-            setTimeout(() => {
-                el.className = originalBorder;
-            }, 800);
-        }
-
-        window.switchDynamicUseCase = function(tab) {
-            dynCurrentTab = tab;
-            const tSearch = document.getElementById('dyn-tab-search');
-            const tLogin = document.getElementById('dyn-tab-login');
-            const tCart = document.getElementById('dyn-tab-cart');
-            const tAuthz = document.getElementById('dyn-tab-authz');
-            const workspace = document.getElementById('dyn-screen-workspace');
-            const badge = document.getElementById('dyn-status-badge');
-            const sAction = document.getElementById('dyn-server-action');
-            const wireReq = document.getElementById('dyn-wire-req');
-            const wireRes = document.getElementById('dyn-wire-res');
-
-            // Update Observation Guide Card
-            const guide = dynGuides[tab];
-            if (guide) {
-                document.getElementById('dyn-guide-badge').textContent = guide.badge;
-                document.getElementById('dyn-guide-steps').innerHTML = `
-                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">${guide.step1}</div>
-                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">${guide.step2}</div>
-                    <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">${guide.step3}</div>
-                `;
-            }
-
-            // Reset tab styles
-            [tSearch, tLogin, tCart, tAuthz].forEach(t => {
-                t.className = 'px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-xs font-mono font-bold transition-all';
-            });
-
-            if (tab === 'search') {
-                tSearch.className = 'px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-mono font-bold transition-all';
-                badge.textContent = 'HTTP/1.1 200 OK';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300';
-
-                workspace.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="text-xs font-bold text-white flex items-center justify-between">
-                            <span>🔍 Instant Product Filter (No Page Reload)</span>
-                            <span class="text-[10px] font-mono text-purple-400">AJAX GET</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input id="dyn-search-input" type="text" placeholder="Type laptop, monitor, or keyboard..." value="laptop" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-200 focus:ring-2 focus:ring-purple-500" />
-                            <button id="dyn-search-btn" onclick="triggerDynSearch()" class="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-mono font-bold text-xs transition-all shadow-md shadow-purple-500/20 active:scale-95">
-                                Filter
-                            </button>
-                        </div>
-                        <div id="dyn-search-results" class="space-y-1.5 text-xs font-mono">
-                            <div class="p-2.5 rounded-lg bg-slate-950 border border-purple-500/30 flex justify-between items-center transition-all">
-                                <div>
-                                    <div class="font-bold text-white">Pro Laptop 16" (M-Max)</div>
-                                    <div class="text-[10px] text-emerald-400">Live Result (In Stock: 5 units)</div>
-                                </div>
-                                <span class="text-emerald-400 font-bold">$1,899</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="text-[11px] font-mono text-purple-300 border-t border-slate-800 pt-2 flex items-center gap-1.5">
-                        <span>✨ Try it:</span> Change the input above to "monitor" and click Filter!
-                    </div>
-                `;
-
-                sAction.innerHTML = `⚙️ <strong>Node.js Backend:</strong> Received <code>GET /api/products?q=laptop</code>.<br>Ran SQL: <code>SELECT id, name, price, stock FROM products WHERE name ILIKE '%laptop%';</code>.<br>Returned JSON array with 1 match (Query runtime: 1.8ms).`;
-
-                wireReq.textContent = `GET /api/products?q=laptop HTTP/1.1\nHost: api.techmart.io\nUser-Agent: Mozilla/5.0\nAccept: application/json\nX-Requested-With: XMLHttpRequest\n\n`;
-
-                wireRes.textContent = `HTTP/1.1 200 OK\nContent-Type: application/json; charset=UTF-8\nContent-Length: 68\n\n[\n  {"id": 1, "name": "Pro Laptop 16\\"", "price": 1899, "stock": 5}\n]`;
-
-            } else if (tab === 'login') {
-                tLogin.className = 'px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-mono font-bold transition-all';
-                badge.textContent = dynIsLoggedIn ? 'HTTP/1.1 200 OK' : 'Ready to Authenticate';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300';
-
-                workspace.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="text-xs font-bold text-white flex items-center justify-between">
-                            <span>🔐 User Authentication &amp; Cookie Creation</span>
-                            <span class="text-[10px] font-mono text-cyan-400">POST /api/auth/login</span>
-                        </div>
-                        <div class="space-y-2 text-xs font-mono">
-                            <div>
-                                <label class="text-[10px] text-slate-400">Username:</label>
-                                <input id="dyn-login-user" type="text" value="carlos" class="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-200" />
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-slate-400">Password:</label>
-                                <input id="dyn-login-pass" type="password" value="hunter2" class="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-200" />
-                            </div>
-                            <div class="flex items-center gap-2 pt-1">
-                                <button onclick="triggerDynLogin()" class="px-4 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-mono font-bold text-xs transition-colors shadow-md shadow-cyan-500/20 active:scale-95">
-                                    Sign In (Submit POST)
-                                </button>
-                                <button onclick="triggerDynLogout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs font-mono">
-                                    Logout
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="dyn-login-feedback" class="text-[11px] font-mono text-slate-400 border-t border-slate-800 pt-2">
-                        ${dynIsLoggedIn ? '✅ Active Session: session=sess_98fa21ca (User: carlos)' : 'Submit credentials to see the Set-Cookie header emitted!'}
-                    </div>
-                `;
-
-                sAction.innerHTML = dynIsLoggedIn
-                    ? `👤 <strong>Session Active:</strong> carlos logged in. Database session valid in Redis.`
-                    : `🔑 <strong>Awaiting POST /api/auth/login:</strong> Server will compare bcrypt password hash and generate cryptographic session token.`;
-
-                wireReq.textContent = dynIsLoggedIn
-                    ? `POST /api/auth/login HTTP/1.1\nHost: api.techmart.io\nContent-Type: application/json\nContent-Length: 38\n\n{"username":"carlos","password":"●●●●●●●"}`
-                    : `(Awaiting form submission...)`;
-
-                wireRes.textContent = dynIsLoggedIn
-                    ? `HTTP/1.1 200 OK\nSet-Cookie: session=sess_98fa21ca; Path=/; HttpOnly; SameSite=Lax\nContent-Type: application/json\n\n{"status":"authenticated","user":{"username":"carlos","role":"user"}}`
-                    : `(Awaiting server response...)`;
-
-            } else if (tab === 'cart') {
-                tCart.className = 'px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-mono font-bold transition-all';
-                badge.textContent = 'HTTP/1.1 201 Created';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300';
-
-                workspace.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="text-xs font-bold text-white flex items-center justify-between">
-                            <span>🛒 State Mutation: Add to Cart &amp; DB Transaction</span>
-                            <span class="text-[10px] font-mono text-emerald-400">POST /api/cart/items</span>
-                        </div>
-                        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
-                            <div class="space-y-0.5 text-xs">
-                                <div class="font-bold text-white">Mechanical Keyboard (RGB)</div>
-                                <div class="text-[10px] font-mono text-slate-400">$129.00 &bull; Item ID #42</div>
-                            </div>
-                            <button id="dyn-cart-btn" onclick="triggerDynAddToCart()" class="px-3.5 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs transition-all shadow-md shadow-emerald-500/20 active:scale-95">
-                                + Add to Cart
-                            </button>
-                        </div>
-                        <div id="dyn-cart-feedback" class="text-xs text-slate-300 p-2.5 rounded bg-slate-950 border border-slate-800">
-                            Cart currently holds: <strong class="text-purple-300">${dynCartCount} items</strong>. Click the button to dispatch a POST mutation!
-                        </div>
-                    </div>
-                    <div class="text-[11px] font-mono text-emerald-300 border-t border-slate-800 pt-2">
-                        💡 Notice: POST requests mutate server state by executing SQL updates!
-                    </div>
-                `;
-
-                sAction.innerHTML = `⚙️ <strong>Database Transaction:</strong><br><code>BEGIN;<br>UPDATE inventory SET stock = stock - 1 WHERE id = 42;<br>INSERT INTO cart_items (cart_id, item_id, qty) VALUES (102, 42, 1);<br>COMMIT;</code>`;
-
-                wireReq.textContent = `POST /api/cart/items HTTP/1.1\nHost: api.techmart.io\n${dynIsLoggedIn ? 'Cookie: session=sess_98fa21ca\n' : ''}Content-Type: application/json\nContent-Length: 26\n\n{"itemId": 42, "qty": 1}`;
-
-                wireRes.textContent = `HTTP/1.1 201 Created\nContent-Type: application/json\nContent-Length: 48\n\n{"success": true, "cartTotalItems": ${dynCartCount}, "item": "Keyboard"}`;
-
-            } else if (tab === 'authz') {
-                tAuthz.className = 'px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-mono font-bold transition-all';
-                badge.textContent = 'HTTP/1.1 403 Forbidden';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300';
-
-                workspace.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="text-xs font-bold text-white flex items-center justify-between">
-                            <span>🛡️ Access Control Denial: Policy Enforcement</span>
-                            <span class="text-[10px] font-mono text-amber-400">DELETE /api/products/42</span>
-                        </div>
-                        <div class="p-3 rounded-lg bg-slate-950 border border-rose-500/30 space-y-2">
-                            <div class="text-xs text-rose-300 font-bold">⚠️ High-Privilege Action: Delete Product Catalog Item</div>
-                            <p class="text-[11px] text-slate-300">
-                                Currently authenticated as: <code class="text-cyan-300">${dynIsLoggedIn ? 'carlos (Role: user)' : 'Anonymous Guest'}</code>
-                            </p>
-                            <button id="dyn-authz-btn" onclick="triggerDynDeleteAttempt()" class="px-3.5 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-mono font-bold text-xs transition-all shadow-md shadow-rose-500/20 active:scale-95">
-                                Attempt DELETE /api/products/42
-                            </button>
-                        </div>
-                        <div id="dyn-authz-feedback" class="text-[11px] font-mono text-amber-300 p-2.5 rounded bg-amber-950/30 border border-amber-500/30">
-                            Click button to test how the server halts processing when user lacks administrative role.
-                        </div>
-                    </div>
-                    <div class="text-[11px] font-mono text-slate-400 border-t border-slate-800 pt-2">
-                        Status 403 means: "I know who you are, but policy prohibits granting access to this resource!"
-                    </div>
-                `;
-
-                sAction.innerHTML = `🛡️ <strong>Authorization Check:</strong><br>Parsed cookie ➔ Found user: <code>carlos</code>.<br>Evaluated policy: <code>user.role === 'admin'</code> ➔ <strong>FALSE</strong>.<br>Halted pipeline before touching database. Returned <code>403 Forbidden</code>.`;
-
-                wireReq.textContent = `DELETE /api/products/42 HTTP/1.1\nHost: api.techmart.io\n${dynIsLoggedIn ? 'Cookie: session=sess_98fa21ca\n' : ''}Accept: application/json\n\n`;
-
-                wireRes.textContent = `HTTP/1.1 403 Forbidden\nContent-Type: application/json\nContent-Length: 54\n\n{"error": "Access Denied", "reason": "Requires role: admin"}`;
-            }
-        };
-
-        window.triggerDynSearch = function() {
-            const query = (document.getElementById('dyn-search-input').value || 'laptop').toLowerCase();
-            const resultsBox = document.getElementById('dyn-search-results');
-            const sAction = document.getElementById('dyn-server-action');
-            const wireReq = document.getElementById('dyn-wire-req');
-            const wireRes = document.getElementById('dyn-wire-res');
-
-            let itemName = 'Pro Laptop 16" (M-Max)';
-            let itemPrice = '$1,899';
-            if (query.includes('monitor')) {
-                itemName = '4K Ultra-Wide Monitor 34"';
-                itemPrice = '$649';
-            } else if (query.includes('keyboard')) {
-                itemName = 'RGB Mechanical Keyboard';
-                itemPrice = '$129';
-            } else {
-                itemName = `Custom Gadget matching "${query}"`;
-                itemPrice = '$49';
-            }
-
-            resultsBox.innerHTML = `
-                <div class="p-2.5 rounded-lg bg-purple-950/50 border-2 border-purple-400 flex justify-between items-center text-purple-200 transition-all ring-2 ring-purple-500/40 animate-pulse">
-                    <div>
-                        <div class="font-bold text-white">${itemName}</div>
-                        <div class="text-[10px] text-emerald-400 font-bold">✓ Fetched asynchronously in 1.4ms</div>
-                    </div>
-                    <span class="text-emerald-400 font-bold text-sm">${itemPrice}</span>
-                </div>
-            `;
-
-            sAction.innerHTML = `⚙️ <strong>Node.js Backend:</strong> Received <code>GET /api/products?q=${encodeURIComponent(query)}</code>.<br>SQL Query: <code>SELECT * FROM products WHERE name ILIKE '%${query}%';</code>.<br>DOM dynamically updated without page reload!`;
-
-            wireReq.textContent = `GET /api/products?q=${encodeURIComponent(query)} HTTP/1.1\nHost: api.techmart.io\nAccept: application/json\nX-Requested-With: XMLHttpRequest\n\n`;
-
-            wireRes.textContent = `HTTP/1.1 200 OK\nContent-Type: application/json\n\n[{"name": "${itemName}", "price": "${itemPrice}"}]`;
-
-            // Flash highlight
-            flashElement(document.getElementById('dyn-wire-req'), 'ring-2 ring-cyan-400 border-cyan-400');
-            flashElement(document.getElementById('dyn-wire-res'), 'ring-2 ring-emerald-400 border-emerald-400');
-        };
-
-        window.triggerDynLogin = function() {
-            dynIsLoggedIn = true;
-            const sessIndicator = document.getElementById('dyn-session-indicator');
-            sessIndicator.textContent = 'Status: carlos (session=sess_98fa21ca)';
-            sessIndicator.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 font-bold';
-            switchDynamicUseCase('login');
-            flashElement(sessIndicator, 'ring-2 ring-emerald-400 border-emerald-400');
-            flashElement(document.getElementById('dyn-wire-res'), 'ring-2 ring-emerald-400 border-emerald-400');
-        };
-
-        window.triggerDynLogout = function() {
-            dynIsLoggedIn = false;
-            const sessIndicator = document.getElementById('dyn-session-indicator');
-            sessIndicator.textContent = 'Status: Guest (No Cookie)';
-            sessIndicator.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400';
-            switchDynamicUseCase('login');
-        };
-
-        window.triggerDynAddToCart = function() {
-            dynCartCount++;
-            const counter = document.getElementById('dyn-cart-counter');
-            counter.textContent = dynCartCount;
-            switchDynamicUseCase('cart');
-            flashElement(counter, 'ring-2 ring-purple-400 border-purple-400');
-            flashElement(document.getElementById('dyn-server-action'), 'ring-2 ring-amber-400 border-amber-400');
-        };
-
-        window.triggerDynDeleteAttempt = function() {
-            switchDynamicUseCase('authz');
-            flashElement(document.getElementById('dyn-status-badge'), 'ring-2 ring-rose-400 border-rose-400');
-            flashElement(document.getElementById('dyn-authz-feedback'), 'ring-2 ring-rose-400 border-rose-400');
-        };
-
-        // Initialize Dynamic Simulator
-        switchDynamicUseCase('search');
-
-        // =================================================================
-        // 6. REST API WORKBENCH
-        // =================================================================
-        const wbScenarios = {
-            'GET': {
-                status: 'HTTP/1.1 200 OK',
-                statusClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-                req: `GET /api/notes/1 HTTP/1.1\nHost: api.notesapp.io\nAccept: application/json\n\n(No Body)`,
-                res: `HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "id": 1,\n  "title": "Grocery List",\n  "content": "Milk, Eggs, Bread",\n  "updatedAt": "2026-11-29T12:00:00Z"\n}`,
-                explainer: `
-                    <div><strong>Verbs &amp; Semantics:</strong> <code>GET</code> is <strong>safe &amp; idempotent</strong>. It only reads data and never modifies backend server state.</div>
-                    <div><strong>Wire Format:</strong> Notice that GET requests have <strong>no request body</strong>. All parameters travel in the URL query string.</div>
-                    <div><strong>Database Action:</strong> The server ran <code>SELECT * FROM notes WHERE id = 1;</code> and returned the document as JSON with <code>200 OK</code>.</div>
-                `
-            },
-            'POST': {
-                status: 'HTTP/1.1 201 Created',
-                statusClass: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
-                req: `POST /api/notes HTTP/1.1\nHost: api.notesapp.io\nContent-Type: application/json\nContent-Length: 54\n\n{\n  "title": "Meeting Agenda",\n  "content": "Discuss Q1 Roadmap"\n}`,
-                res: `HTTP/1.1 201 Created\nLocation: /api/notes/2\nContent-Type: application/json\n\n{\n  "id": 2,\n  "title": "Meeting Agenda",\n  "status": "created"\n}`,
-                explainer: `
-                    <div><strong>Verbs &amp; Semantics:</strong> <code>POST</code> is <strong>neither safe nor idempotent</strong>. Calling it multiple times creates multiple new records in the database!</div>
-                    <div><strong>Wire Format:</strong> Notice the JSON payload is carried in the <strong>Request Body</strong> after the empty blank line (\\r\\n\\r\\n).</div>
-                    <div><strong>Database Action:</strong> Server ran <code>INSERT INTO notes ...</code>, generated Note #2, and replied with <code>201 Created</code> and a <code>Location: /api/notes/2</code> header.</div>
-                `
-            },
-            'PUT': {
-                status: 'HTTP/1.1 200 OK',
-                statusClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-                req: `PUT /api/notes/1 HTTP/1.1\nHost: api.notesapp.io\nContent-Type: application/json\nContent-Length: 82\n\n{\n  "title": "Weekly Groceries",\n  "content": "Organic Milk, Brown Eggs, Sourdough Bread"\n}`,
-                res: `HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "id": 1,\n  "status": "entire_resource_replaced"\n}`,
-                explainer: `
-                    <div><strong>Verbs &amp; Semantics:</strong> <code>PUT</code> is <strong>idempotent</strong>. Calling it 1 time or 100 times with the same body leaves the database in the exact same state.</div>
-                    <div><strong>Wire Format:</strong> Carries the complete replacement document in the request body.</div>
-                    <div><strong>Database Action:</strong> Completely overwrote Note #1 in the database with the new title and contents.</div>
-                `
-            },
-            'DELETE': {
-                status: 'HTTP/1.1 204 No Content',
-                statusClass: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-                req: `DELETE /api/notes/1 HTTP/1.1\nHost: api.notesapp.io\n\n(No Body)`,
-                res: `HTTP/1.1 204 No Content\nDate: Sun, 29 Nov 2026 12:00:00 GMT\n\n(Zero Body Bytes Returned. Note #1 deleted from SQL database!)`,
-                explainer: `
-                    <div><strong>Verbs &amp; Semantics:</strong> <code>DELETE</code> is <strong>idempotent</strong>. It removes the target resource from storage.</div>
-                    <div><strong>Status Code 204:</strong> <code>204 No Content</code> tells the browser: <em>"The action succeeded, but there are zero body bytes to display."</em></div>
-                    <div><strong>Database Action:</strong> Server executed <code>DELETE FROM notes WHERE id = 1;</code>.</div>
-                `
-            },
-            'HEAD': {
-                status: 'HTTP/1.1 200 OK (Zero Body)',
-                statusClass: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
-                req: `HEAD /api/notes/1 HTTP/1.1\nHost: api.notesapp.io\n\n(No Body)`,
-                res: `HTTP/1.1 200 OK\nContent-Type: application/json\nContent-Length: 104\nLast-Modified: Sun, 29 Nov 2026 12:00:00 GMT\n\n(Headers only. Zero body bytes sent over wire!)`,
-                explainer: `
-                    <div><strong>Verbs &amp; Semantics:</strong> <code>HEAD</code> is identical to <code>GET</code>, except the server <strong>never sends the body bytes</strong>.</div>
-                    <div><strong>Why Use It?</strong> Download managers and web crawlers use HEAD to check file size (<code>Content-Length</code>) or modification date without downloading 100 megabytes of data.</div>
-                `
-            },
-            'OPTIONS': {
-                status: 'HTTP/1.1 204 No Content',
-                statusClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-                req: `OPTIONS /api/notes HTTP/1.1\nHost: api.notesapp.io\nOrigin: https://myapp.com\nAccess-Control-Request-Method: POST\n\n`,
-                res: `HTTP/1.1 204 No Content\nAllow: GET, POST, PUT, DELETE, OPTIONS\nAccess-Control-Allow-Origin: https://myapp.com\nAccess-Control-Allow-Methods: GET, POST, PUT, DELETE\nAccess-Control-Max-Age: 86400\n\n`,
-                explainer: `
-                    <div><strong>Verbs &amp; Semantics:</strong> <code>OPTIONS</code> queries the server for permitted methods and cross-origin policies (CORS).</div>
-                    <div><strong>CORS Pre-flight:</strong> Browsers automatically send an OPTIONS request before executing cross-domain POST or PUT requests to ask permission!</div>
-                `
-            }
-        };
-
-        window.executeWorkbenchRequest = function(isSelectChange = false) {
-            const method = document.getElementById('wb-method-select').value;
-            const data = wbScenarios[method];
-            if (!data) return;
-
-            const statusTag = document.getElementById('wb-status-tag');
-            statusTag.textContent = data.status;
-            statusTag.className = `px-2.5 py-1 rounded text-xs font-mono font-bold ${data.statusClass}`;
-
-            document.getElementById('wb-req-code').textContent = data.req;
-            document.getElementById('wb-res-code').textContent = data.res;
-
-            const badge = document.getElementById('wb-explainer-method-badge');
-            if (badge) badge.textContent = `${method} Method Selected`;
-
-            const body = document.getElementById('wb-explainer-body');
-            if (body && data.explainer) body.innerHTML = data.explainer;
-
-            if (isSelectChange) {
-                // Subtle flash on dropdown change
-                flashElement(document.getElementById('wb-req-box'), 'ring-1 ring-cyan-400');
-            }
-        };
-
-        window.triggerWorkbenchSend = function() {
-            const btn = document.getElementById('wb-send-btn');
-            const icon = document.getElementById('wb-send-icon');
-            const text = document.getElementById('wb-send-text');
-            const beam = document.getElementById('wb-transmission-beam');
-            const reqBox = document.getElementById('wb-req-box');
-            const resBox = document.getElementById('wb-res-box');
-            const statusTag = document.getElementById('wb-status-tag');
-            const method = document.getElementById('wb-method-select').value;
-            const data = wbScenarios[method];
-            if (!data) return;
-
-            // Visual feedback: Transmitting
-            btn.disabled = true;
-            btn.className = 'px-4 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-mono font-bold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-wait';
-            icon.textContent = '⏳';
-            text.textContent = `Transmitting ${method}...`;
-            beam.classList.remove('hidden');
-
-            statusTag.textContent = 'Transmitting packet over wire...';
-            statusTag.className = 'px-2.5 py-1 rounded text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse';
-
-            document.getElementById('wb-res-code').textContent = '(Awaiting response bytes from server...)';
-            resBox.classList.add('opacity-50');
-
-            setTimeout(() => {
-                // Return button to active state
-                btn.disabled = false;
-                btn.className = 'px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs transition-all shadow-md shadow-emerald-500/20 flex items-center gap-1.5 active:scale-95';
-                icon.textContent = '⚡';
-                text.textContent = 'Send Request';
-                beam.classList.add('hidden');
-                resBox.classList.remove('opacity-50');
-
-                // Update contents
-                executeWorkbenchRequest(false);
-
-                // Flash highlights on both boxes
-                reqBox.classList.add('ring-2', 'ring-cyan-400', 'border-cyan-400');
-                resBox.classList.add('ring-2', 'ring-emerald-400', 'border-emerald-400');
-                setTimeout(() => {
-                    reqBox.classList.remove('ring-2', 'ring-cyan-400', 'border-cyan-400');
-                    resBox.classList.remove('ring-2', 'ring-emerald-400', 'border-emerald-400');
-                }, 800);
-            }, 300);
-        };
-
-        // Initialize default workbench view
-        executeWorkbenchRequest(false);
-
-        // =================================================================
-        // 7. BODY ENCODINGS INTERACTION
-        // =================================================================
-        const encodings = {
-            'urlencoded': {
-                header: 'Content-Type: application/x-www-form-urlencoded',
-                useCase: 'Classic HTML Form Submissions',
-                body: `username=carlos&role=admin&preferences=dark_mode`,
-                desc: 'Keys and values are separated by & and encoded similarly to URL query parameters. Spaces become + or %20. Best for basic text form submissions.'
-            },
-            'json': {
-                header: 'Content-Type: application/json; charset=UTF-8',
-                useCase: 'Modern REST APIs & Single-Page Apps (React/Vue/Fetch)',
-                body: `{\n  "username": "carlos",\n  "role": "admin",\n  "preferences": "dark_mode"\n}`,
-                desc: 'Universal standard for web APIs. Supports nested objects, boolean types, arrays, numbers, and strings cleanly.'
-            },
-            'multipart': {
-                header: 'Content-Type: multipart/form-data; boundary=---------------------------974767299852498929531610575',
-                useCase: 'File Uploads & Mixed Binary Submissions',
-                body: `-----------------------------974767299852498929531610575\r\nContent-Disposition: form-data; name="username"\r\n\r\ncarlos\r\n-----------------------------974767299852498929531610575\r\nContent-Disposition: form-data; name="avatar"; filename="photo.png"\r\nContent-Type: image/png\r\n\r\n[Raw Binary Image Bytes]\r\n-----------------------------974767299852498929531610575--`,
-                desc: 'Separates every form field and uploaded binary file with a unique boundary delimiter string. Essential when uploading photos, PDFs, or audio.'
-            },
-            'xml': {
-                header: 'Content-Type: application/xml; charset=UTF-8',
-                useCase: 'Enterprise SOAP APIs & Legacy Microservices',
-                body: `<?xml version="1.0" encoding="UTF-8"?>\n<user>\n  <username>carlos</username>\n  <role>admin</role>\n  <preferences>dark_mode</preferences>\n</user>`,
-                desc: 'Strict XML document tree. Frequently targeted in cybersecurity by XXE (XML External Entity) attacks.'
-            }
-        };
-
-        window.switchBodyEncoding = function(type) {
-            const data = encodings[type];
-            if (!data) return;
-
-            ['urlencoded', 'json', 'multipart', 'xml'].forEach(t => {
-                const btn = document.getElementById('be-btn-' + t);
-                if (t === type) {
-                    btn.className = 'p-2.5 rounded-lg bg-cyan-600 text-white font-bold transition-all text-center';
-                } else {
-                    btn.className = 'p-2.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all text-center';
-                }
-            });
-
-            document.getElementById('be-type-header').textContent = data.header;
-            document.getElementById('be-use-case').textContent = data.useCase;
-            document.getElementById('be-wire-body').textContent = data.body;
-            document.getElementById('be-desc').textContent = data.desc;
-        };
-
-        switchBodyEncoding('urlencoded');
-
-        // =================================================================
-        // 8. STATUS CODE EXPLORER
-        // =================================================================
-        const statusCodeData = {
-            '200': {
-                title: 'HTTP/1.1 200 OK',
-                category: 'Category: 2xx Success',
-                desc: 'Standard success response. The server successfully processed the request and provided the requested payload in the response body.',
-                action: 'Renders HTML or processes JSON response data immediately.'
-            },
-            '201': {
-                title: 'HTTP/1.1 201 Created',
-                category: 'Category: 2xx Success',
-                desc: 'The request was fulfilled and resulted in one or more new resources being created on the server (e.g. creating a user account, submitting a new comment). Often accompanied by a "Location" header pointing to the new resource.',
-                action: 'Updates UI state to show newly created item.'
-            },
-            '302': {
-                title: 'HTTP/1.1 302 Found (Temporary Redirect)',
-                category: 'Category: 3xx Redirection',
-                desc: 'The requested resource temporarily resides under a different URI. The response contains a "Location: /new-url" header telling the browser where to go.',
-                action: 'Browser automatically issues a new GET request to the URL specified in the Location header.'
-            },
-            '401': {
-                title: 'HTTP/1.1 401 Unauthorized',
-                category: 'Category: 4xx Client Error',
-                desc: 'Authentication is required. The request lacks valid authentication credentials for the target resource.',
-                action: 'Prompts the user to log in or redirects to the login screen.'
-            },
-            '403': {
-                title: 'HTTP/1.1 403 Forbidden',
-                category: 'Category: 4xx Client Error',
-                desc: 'The server understood who you are, but policy prohibits granting you access to this specific resource.',
-                action: 'Displays an "Access Denied / Permission Insufficient" error screen.'
-            },
-            '404': {
-                title: 'HTTP/1.1 404 Not Found',
-                category: 'Category: 4xx Client Error',
-                desc: 'The server cannot find the requested resource. The path in the URL does not map to any file, database record, or route handler.',
-                action: 'Displays a "Page Not Found" screen.'
-            },
-            '500': {
-                title: 'HTTP/1.1 500 Internal Server Error',
-                category: 'Category: 5xx Server Error',
-                desc: 'The server encountered an unexpected condition that prevented it from fulfilling the request (e.g. unhandled code crash, database disconnection).',
-                action: 'Displays a generic server error screen; logs detailed stack trace to server logs.'
-            },
-            '502': {
-                title: 'HTTP/1.1 502 Bad Gateway',
-                category: 'Category: 5xx Server Error',
-                desc: 'The server, while acting as a gateway or reverse proxy (e.g. Nginx or Cloudflare), received an invalid response from the inbound backend server (e.g. Node.js or Gunicorn).',
-                action: 'Displays a "Bad Gateway" error indicating the upstream application is down or unreachable.'
-            }
-        };
-
-        window.inspectStatusCode = function(code) {
-            const data = statusCodeData[code];
-            if (!data) return;
-            document.getElementById('sc-title').textContent = data.title;
-            document.getElementById('sc-category').textContent = data.category;
-            document.getElementById('sc-desc').textContent = data.desc;
-            document.getElementById('sc-browser-action').innerHTML = `<strong>Browser Action:</strong> ${data.action}`;
-
-            ['200', '201', '302', '401', '403', '404', '500', '502'].forEach(c => {
-                const btn = document.getElementById('sc-btn-' + c);
-                if (btn) {
-                    if (c === code) {
-                        btn.className = 'p-2 rounded-lg bg-purple-600 text-white font-bold transition-all';
-                    } else {
-                        btn.className = 'p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition-all';
-                    }
-                }
-            });
-        };
-
-        // =================================================================
-        // 9. SECTION 3 QUIZ LOGIC (4 QUESTIONS)
-        // =================================================================
-        let sec3Score = [0, 0, 0, 0];
-
-        window.handleSec3QuizAnswer = function(qNum, chosenIdx) {
-            const fb = document.getElementById('quiz-sec3-fb-' + qNum);
-            const byteText = document.getElementById('byte-sec3-reaction-text');
-            const checkpointHost = document.getElementById('byte-sec3-checkpoint-mascot');
-            fb.classList.remove('hidden');
-
-            const btns = document.querySelectorAll('.quiz-sec3-btn-' + qNum);
-            btns.forEach(b => b.classList.remove('border-emerald-500', 'border-rose-500', 'bg-emerald-950/40', 'bg-rose-950/40'));
-
-            if (qNum === 1) {
-                if (chosenIdx === 0) {
-                    sec3Score[0] = 1;
-                    btns[0].classList.add('border-emerald-500', 'bg-emerald-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-emerald-950/40 border border-emerald-500/40 text-emerald-300';
-                    fb.innerHTML = '<strong>🎯 Correct!</strong> GET is designed to be safe and idempotent. It retrieves resources without modifying database or server state.';
-                } else {
-                    sec3Score[0] = 0;
-                    btns[1].classList.add('border-rose-500', 'bg-rose-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-rose-950/40 border border-rose-500/40 text-rose-300';
-                    fb.innerHTML = '<strong>❌ Incorrect!</strong> POST is used when submitting data that modifies server state (creating users, placing orders). GET is the read-only method.';
-                }
-            } else if (qNum === 2) {
-                if (chosenIdx === 0) {
-                    sec3Score[1] = 1;
-                    btns[0].classList.add('border-emerald-500', 'bg-emerald-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-emerald-950/40 border border-emerald-500/40 text-emerald-300';
-                    fb.innerHTML = '<strong>🎯 Spot on!</strong> 403 Forbidden means the server recognized your identity, but you lack authorization/permission for that resource.';
-                } else {
-                    sec3Score[1] = 0;
-                    btns[1].classList.add('border-rose-500', 'bg-rose-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-rose-950/40 border border-rose-500/40 text-rose-300';
-                    fb.innerHTML = '<strong>❌ Incorrect!</strong> A server crash is represented by 500 Internal Server Error. 403 Forbidden is an intentional policy denial.';
-                }
-            } else if (qNum === 3) {
-                if (chosenIdx === 0) {
-                    sec3Score[2] = 1;
-                    btns[0].classList.add('border-emerald-500', 'bg-emerald-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-emerald-950/40 border border-emerald-500/40 text-emerald-300';
-                    fb.innerHTML = '<strong>🎯 Exactly!</strong> The empty line (CRLF CRLF sequence \\r\\n\\r\\n) is the RFC standard delimiter that tells the server parser that headers have finished and body bytes begin.';
-                } else {
-                    sec3Score[2] = 0;
-                    btns[1].classList.add('border-rose-500', 'bg-rose-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-rose-950/40 border border-rose-500/40 text-rose-300';
-                    fb.innerHTML = '<strong>❌ Incorrect!</strong> HTTP is a protocol agnostic of HTML. Many HTTP payloads are JSON, images, or raw binary. The delimiter is strictly the empty blank line (\\r\\n\\r\\n).';
-                }
-            } else if (qNum === 4) {
-                if (chosenIdx === 0) {
-                    sec3Score[3] = 1;
-                    btns[0].classList.add('border-emerald-500', 'bg-emerald-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-emerald-950/40 border border-emerald-500/40 text-emerald-300';
-                    fb.innerHTML = '<strong>🎯 Brilliant!</strong> Loading a webpage triggers a cascade: the browser parses HTML, discovers external links (CSS, images, JS), and automatically sends separate HTTP requests for each asset!';
-                } else {
-                    sec3Score[3] = 0;
-                    btns[1].classList.add('border-rose-500', 'bg-rose-950/40');
-                    fb.className = 'p-3 rounded-lg text-xs leading-relaxed bg-rose-950/40 border border-rose-500/40 text-rose-300';
-                    fb.innerHTML = '<strong>❌ Incorrect!</strong> The HTML document only contains text tags like &lt;img src="hero.jpg"&gt;. The browser must issue a separate HTTP GET request over the network to download the image bytes.';
-                }
-            }
-
-            const total = sec3Score.reduce((a, b) => a + b, 0);
-            document.getElementById('quiz-sec3-score-badge').textContent = `Score: ${total} / 4`;
-
-            if (total === 4) {
-                document.getElementById('quiz-sec3-score-badge').className = 'px-2.5 py-1 rounded text-xs font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40';
-                byteText.innerHTML = '<strong>🏆 Byte is cheering!</strong> "4 out of 4! You have achieved complete HTTP Protocol mastery: from wire delimiters and asset cascades to dynamic SQL mutations and status codes. You are ready for Chapter 4: Cookies & Sessions!"';
-                if (checkpointHost) {
-                    checkpointHost.innerHTML = renderCompanionSvg({ mood: 'solved', width: 44, height: 48 });
-                }
-            } else if (total >= 2) {
-                byteText.innerHTML = `<strong>⚡ Byte says:</strong> "Great work! ${total} out of 4. Double check the explanations above and switch your answer to hit 100%!"`;
-            } else {
-                byteText.innerHTML = '<strong>🤔 Byte says:</strong> "Take your time! Review the status code, wire delimiter, and static vs dynamic simulators above and try again!"';
-                if (checkpointHost) {
-                    checkpointHost.innerHTML = renderCompanionSvg({ mood: 'blocked', width: 44, height: 48 });
-                }
-            }
-        };
+        import { ScenePlayer } from '../../../assets/motion-graphics/scene-player.js?v=20261201b';
+        import { httpScene } from '../../../assets/motion-graphics/http-scenes.js?v=20261201c';
+        import { BakerySim, ShopAppSim, MethodsSim, MessageExplorer, StatusCodeSim } from './http-sims.js?v=20261201c';
+        import { startChapter } from './chapter-kit.js?v=20261202a';
+        import { chapter } from './theory/chapter-3.js?v=20261202a';
+
+        startChapter(chapter);
+
+        // Animations and simulators
+        new ScenePlayer(document.getElementById('scene-http'), httpScene);
+        new BakerySim(document.getElementById('bakery-sim'));
+        new ShopAppSim(document.getElementById('shop-sim'));
+        new MethodsSim(document.getElementById('methods-sim'));
+        new MessageExplorer(document.getElementById('message-explorer'));
+        new StatusCodeSim(document.getElementById('status-sim'));
     </script>
 </body>
 

@@ -45,14 +45,13 @@ export class QuizEngine {
 
             const optionsHtml = q.options.map((opt, oIdx) => {
                 let btnClass = 'bg-slate-950 hover:bg-slate-800/80 border-slate-800 text-slate-300';
-                if (hasAnswered) {
-                    if (oIdx === q.correctIndex) {
-                        btnClass = 'bg-emerald-950/50 border-emerald-500/60 text-emerald-200 font-medium';
-                    } else if (oIdx === chosenIdx) {
-                        btnClass = 'bg-rose-950/50 border-rose-500/60 text-rose-200';
-                    } else {
-                        btnClass = 'bg-slate-950/50 border-slate-800/60 text-slate-500';
-                    }
+                if (isCorrect) {
+                    btnClass = oIdx === q.correctIndex
+                        ? 'bg-emerald-950/50 border-emerald-500/60 text-emerald-200 font-medium'
+                        : 'bg-slate-950/50 border-slate-800/60 text-slate-500';
+                } else if (hasAnswered && oIdx === chosenIdx) {
+                    // Mark only the wrong pick: the right answer stays hidden so a retry means something.
+                    btnClass = 'bg-rose-950/50 border-rose-500/60 text-rose-200';
                 }
 
                 return `
@@ -60,6 +59,7 @@ export class QuizEngine {
             type="button"
             data-pool-idx="${poolIdx}"
             data-option-idx="${oIdx}"
+            ${isCorrect ? 'disabled' : ''}
             class="quiz-option-btn w-full text-left p-2.5 rounded-lg border text-xs transition-all flex items-start gap-2.5 ${btnClass}"
           >
             <span class="font-mono font-bold text-slate-500 shrink-0">${String.fromCharCode(65 + oIdx)}.</span>
@@ -80,7 +80,7 @@ export class QuizEngine {
           </div>
           ${hasAnswered ? `
             <div class="mt-3 p-2.5 rounded-lg text-[11px] leading-relaxed ${isCorrect ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-300 border border-rose-500/20'}">
-              ${isCorrect ? q.explanation : 'Not quite — review the X-Ray trace above and try another option.'}
+              ${isCorrect ? q.explanation : 'Not quite. Re-read "The Vulnerability in this Lab" above, then try another option.'}
             </div>
           ` : ''}
         </div>
@@ -102,6 +102,7 @@ export class QuizEngine {
     recordAnswer(lab, poolIdx, optionIdx) {
         const prog = this.stateManager.getLabProgress(lab.id);
         prog.quizAnswers[poolIdx] = optionIdx;
+        this.stateManager.recordQuizPass(lab);
         this.stateManager.save();
         return this.stateManager.isLabQuizPassed(lab);
     }

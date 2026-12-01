@@ -4,6 +4,16 @@
  * Paced comfortably so learners can observe and read the payload mutation at each step.
  */
 
+import { isServedFile } from '../engines/posix-vfs-engine.js?v=20261201a';
+
+/** Single source of truth for a result's HTTP status, shared by the trace and the response panel. */
+export function resolveStatusCode(result) {
+    if (result.statusCode) return result.statusCode;
+    if (result.blocked) return '403 Forbidden';
+    if (result.output || !result.canonicalPath) return '200 OK';
+    return isServedFile(result.canonicalPath) ? '200 OK' : '404 Not Found';
+}
+
 export class PipelineTracer {
     constructor() {
         this.animationTimer = null;
@@ -24,8 +34,10 @@ export class PipelineTracer {
             result.steps?.some(s => s.isTarget)
         );
 
-        const shortCode = result.statusCode ? result.statusCode.split(' ')[0] : null;
-        const isNon200 = Boolean(shortCode && !shortCode.startsWith('200'));
+        const shortCode = resolveStatusCode(result).split(' ')[0];
+        const isNon200 = shortCode !== '200';
+        // Only an explicit status means a check raised it; a missing file still passed the filter.
+        const filterFlagged = Boolean(result.statusCode) && isNon200 && !isHit;
         const isProbeSkip = Boolean(result.verdictLabel && /PROBE|SKIPPED/i.test(result.verdictLabel));
 
         const node4Text = result.blocked
@@ -43,7 +55,7 @@ export class PipelineTracer {
             {
                 nodeId: 'pipe-node-2',
                 left: '37%',
-                tag: result.blocked ? '02 BLOCK' : (isProbeSkip ? '02 SKIP' : (isNon200 && !isHit ? '02 CHECK' : '02 CLEAN')),
+                tag: result.blocked ? '02 BLOCK' : (isProbeSkip ? '02 SKIP' : (filterFlagged ? '02 CHECK' : '02 CLEAN')),
                 text: result.blocked
                     ? (result.statusCode ? truncate(result.statusCode, 22) : '403 Rejected')
                     : truncate(result.steps?.[1]?.value || rawInput, 22),
@@ -64,8 +76,8 @@ export class PipelineTracer {
                 nodeId: 'pipe-node-4',
                 left: '89%',
                 tag: result.blocked
-                    ? (shortCode || '403')
-                    : (isHit ? (shortCode ? `${shortCode} HIT` : '200 HIT') : (shortCode || 'OS')),
+                    ? shortCode
+                    : (isHit ? `${shortCode} HIT` : shortCode),
                 text: result.blocked ? (result.statusCode ? truncate(result.statusCode, 22) : 'Blocked') : truncate(node4Text, 22),
                 style: result.blocked
                     ? 'border-rose-500 text-rose-300 bg-rose-950'
@@ -124,7 +136,7 @@ export class PipelineTracer {
         if (val2) val2.textContent = result.steps?.[1]?.value || 'Clean';
         if (val3) val3.textContent = result.joinedPath || result.executedCommand || rawInput;
         if (status4) {
-            const code = result.statusCode || '200 OK';
+            const code = resolveStatusCode(result);
             const is200 = code.startsWith('200');
             if (result.blocked) {
                 status4.textContent = result.statusCode || '403 Forbidden';
