@@ -6,9 +6,19 @@
 
 import { isServedFile } from '../engines/posix-vfs-engine.js?v=20261201a';
 
+const STATUS_TEXT = {
+    200: '200 OK',
+    400: '400 Bad Request',
+    403: '403 Forbidden',
+    404: '404 Not Found',
+    500: '500 Internal Server Error'
+};
+
 /** Single source of truth for a result's HTTP status, shared by the trace and the response panel. */
 export function resolveStatusCode(result) {
-    if (result.statusCode) return result.statusCode;
+    if (result.statusCode !== undefined && result.statusCode !== null) {
+        return STATUS_TEXT[result.statusCode] || String(result.statusCode);
+    }
     if (result.blocked) return '403 Forbidden';
     if (result.output || !result.canonicalPath) return '200 OK';
     return isServedFile(result.canonicalPath) ? '200 OK' : '404 Not Found';

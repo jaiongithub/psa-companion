@@ -17,13 +17,16 @@
 
 The audience consists of **absolute beginners**. Enforce **gradual cognitive load**—never overwhelm learners on first contact.
 
-### A. Dedicated Foundations Page (`learn.html`)
-* **Build Foundations First:** Everything a beginner needs to understand *before* attempting labs belongs cleanly organized on `learn.html` (dedicated to the active module).
-* **Plain English & Human Headings:** Avoid intimidating academic jargon (e.g., never *"Core Mental Models & Invariants"*). Start by explaining what the vulnerability actually is in simple, everyday words.
-* **Sequential Vertical Flow:** Present *"How the system works normally"* and *"What goes wrong (the vulnerability)"* as two separate sequential sections—never cram contrasting mechanics into dense 2-column boxes.
-* **Visuals Speak for Themselves:** Pair each concept with a dedicated motion graphic and interactive sandbox. Omit redundant *"How to read this diagram"* legend boxes when the SVG itself is self-explanatory.
-* **Conceptual Prevention + Inline Code Comments:** Teach defensive architecture conceptually (e.g., Safe Perimeter / Geofence) alongside clean code comparisons with clear inline comments inside the snippet—not disconnected line-by-line prose walls.
-* **No Premature Bypass Spoilers:** Do **not** dump advanced filter-bypass tricks on the general `learn.html` page; teach those just-in-time inside the exact lab where the student meets that filter.
+### Platform Objective
+* Teach the **concepts** behind each topic. PortSwigger's labs are the **reference** for our modules and simulations. A learner who finishes here should find the real labs easier on PortSwigger Academy, where they use real tools.
+
+### A. Dedicated Theory Page (`learn.html`)
+* **Background Knowledge Only:** Explain how things work normally: the concepts a beginner needs *before* the labs. No attack vectors, filter bypasses, security principles or prevention advice on this page. Those belong in the labs.
+* **Plain English & Human Headings:** Avoid intimidating academic jargon (e.g., never *"Core Mental Models & Invariants"*). Use simple, everyday words and harmless examples.
+* **Every Section Serves Both Kinds of Learner:** Before any animation or activity, give a short definition, a brief explanation and key terms, then one cue line (*"Watch for"* or *"The idea"*). Extra detail goes into a closed *"Go deeper"* box.
+* **Visuals Speak for Themselves:** Pair concepts with a self-explanatory, step-by-step animation or an interactive simulator. Omit *"How to read this diagram"* legends.
+* **Finish With Revision:** End with a printable summary and a quick check (shuffled options, feedback for each answer, no answer leaks).
+* **No Lab Spoilers:** Do not list lab titles or techniques that give away a solution.
 
 ### B. Lab Cockpit (`module.html`)
 * **Natural Vertical Scrolling:** Do not trap content inside `100vh`. Organize each lab cleanly into progressive vertical stages:
@@ -32,6 +35,8 @@ The audience consists of **absolute beginners**. Enforce **gradual cognitive loa
   3. **Stage 2: Interactive Exploit Sandbox, Live Packet Pipeline, System State Tree & HTTP Response**
   4. **Stage 3: 2-Question Randomized Concept Quiz & PortSwigger Launchpad**
 * **Scalable Unified Navigation:** Use ONE unified, searchable header Lab Picker dropdown (`[ ‹ Prev ] [ Lab XX ▾ ] [ Next › ]`) that scales cleanly to 30+ labs. Never add competing lab rails, dot steppers, or extra drawers.
+* **Concepts, Not Tools:** Do not tie the cockpit to Burp Suite or any other tool. Clarify the concept so that the learner can apply it with whatever tool they use on PortSwigger.
+* **Learners Solve It Themselves:** Objectives and briefings must not state the solution. Offer hints in steps.
 * **Narrative Continuity ("Defender vs. Attacker" Chronicles):** Bridge every lab as a continuous story (*"After you breached Lab 1, the devs panicked and added Filter X... they think they're safe, haha—let's see what they missed"*).
 * **Reactive Animated Companion ("Byte") & Explicit Lab Objective:** Include our animated cyber-robot companion with mood states (`briefing`, `solved`, `blocked`) that clearly states the lab's **`objective`** upfront (`🎯 OBJECTIVE:`), reacts to learner probes, and never falls back to identical constant text across labs.
 * **Module Completion Celebration:** Clearing all labs triggers a joyful celebration modal with canvas confetti, crowned companion animation, and mastery metrics.

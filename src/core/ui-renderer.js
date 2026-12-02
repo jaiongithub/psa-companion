@@ -3,12 +3,13 @@
  * Master UI coordinator connecting engines, motion graphics, and state management.
  */
 import { escapeHtml } from './quiz-engine.js?v=20261201a';
-import { resolveStatusCode } from './pipeline-tracer.js?v=20261201a';
+import { resolveStatusCode } from './pipeline-tracer.js?v=20261204c';
 import { DEFAULT_VFS_TREE_NODES, VFS_DIRECTORIES, isServedFile } from '../engines/posix-vfs-engine.js?v=20261201a';
 import { ConfinementBoundaryMotionGraphic } from '../../assets/motion-graphics/confinement-boundary.js?v=20261201a';
 import { CommandInjectionMotionGraphic } from '../../assets/motion-graphics/command-injection-boundary.js?v=20261201a';
 import { AccessControlMotionGraphic } from '../../assets/motion-graphics/access-control-boundary.js?v=20261201a';
 import { renderCompanionSvg, launchCelebrationConfetti, stopCelebrationConfetti } from '../../assets/motion-graphics/cyber-companion.js?v=20261201a';
+import { ScenePlayer } from '../../assets/motion-graphics/scene-player.js?v=20261201b';
 
 export class UIRenderer {
     constructor({ moduleConfig, arenaConfig, stateManager, pipelineTracer, quizEngine, router }) {
@@ -20,6 +21,8 @@ export class UIRenderer {
         this.router = router;
 
         this.motionGraphic = null;
+        this.activeScenePlayer = null;
+        this.hintStep = 0;
         this.activeLabIndex = 0;
         this.activeArenaIndex = 0;
         this.currentView = 'lab'; // 'lab' | 'playground'
@@ -261,17 +264,33 @@ export class UIRenderer {
       `).join('');
         }
 
-        // Tactical Hint
-        const hintText = document.getElementById('hint-text');
-        if (hintText) hintText.textContent = lab.hint;
+        // Stepped Hints: reset when switching labs
+        this.hintStep = 0;
+        this.stateManager.state.hintVisible = false;
+        this.renderHintBox(lab);
 
-        // Reset Hint Box Visibility
-        const hintBox = document.getElementById('hint-box');
-        const hintBtnText = document.getElementById('hint-toggle-btn')?.querySelector('span');
-        if (hintBox && hintBtnText) {
-            hintBox.classList.add('hidden');
-            hintBtnText.textContent = 'Show Tactical Hint';
-            this.stateManager.state.hintVisible = false;
+        // Per-Lab Step-by-Step ScenePlayer Motion Graphic
+        if (this.activeScenePlayer) {
+            this.activeScenePlayer.pause();
+            this.activeScenePlayer = null;
+        }
+        const sceneSection = document.getElementById('lab-scene-section');
+        const sceneCueEl = document.getElementById('lab-scene-cue');
+        const sceneHost = document.getElementById('lab-scene-host');
+        if (sceneSection && sceneHost) {
+            if (lab.scene) {
+                sceneSection.classList.remove('hidden');
+                if (sceneCueEl) {
+                    sceneCueEl.innerHTML = lab.sceneCue
+                        ? `<strong class="text-cyan-300">Watch for:</strong> ${escapeHtml(lab.sceneCue)}`
+                        : '';
+                }
+                sceneHost.innerHTML = '';
+                this.activeScenePlayer = new ScenePlayer(sceneHost, lab.scene);
+            } else {
+                sceneSection.classList.add('hidden');
+                sceneHost.innerHTML = '';
+            }
         }
 
         // Stage 3: Dynamic Request Builder Bar
@@ -324,6 +343,9 @@ export class UIRenderer {
 
     showPlaygroundView() {
         this.currentView = 'playground';
+        if (this.activeScenePlayer) {
+            this.activeScenePlayer.pause();
+        }
 
         // Close sidebar drawer if open
         const sidebarDrawer = document.getElementById('sidebar-drawer');
@@ -429,7 +451,7 @@ export class UIRenderer {
           <div class="text-xs font-bold text-slate-100 flex items-center gap-1.5">
             <span>🎯 Exploit Playground</span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">3 unassisted targets to test practical knowledge</p>
+          <p class="text-[11px] text-slate-400 mt-1">${this.arenaConfig.length} unassisted targets to test practical knowledge</p>
         </button>
       </div>
     `;
@@ -898,8 +920,8 @@ export class UIRenderer {
             'process-spawn': { title: 'OS Shell Process Tree', subtitle: 'Visible Stdout' },
             'time-delay': { title: 'Process & Response Stopwatch', subtitle: 'Blind Timing Channel' },
             'webroot-drop': { title: 'Web Root File Drop Monitor', subtitle: 'Writable /var/www/images/' },
-            'dns-listener': { title: 'Out-of-Band DNS Listener', subtitle: 'Burp Collaborator' },
-            'dns-exfil': { title: 'OAST Subshell & DNS Decoder', subtitle: 'Collaborator Exfiltration' }
+            'dns-listener': { title: 'Out-of-Band DNS Listener', subtitle: 'External DNS Listener' },
+            'dns-exfil': { title: 'OAST Subshell & DNS Decoder', subtitle: 'DNS Exfiltration' }
         };
         const hdr = headers[mode] || { title: 'OS Shell Process Tree', subtitle: 'Live Process Spawner' };
 
@@ -1117,7 +1139,7 @@ export class UIRenderer {
                       Server → UDP:53 DNS Query → ${escapeHtml(oastDomain)}
                     </div>
                   ` : `
-                    <div class="text-[10px] text-slate-500 italic">No outbound DNS queries captured by Collaborator.</div>
+                    <div class="text-[10px] text-slate-500 italic">No outbound DNS queries captured by the external listener.</div>
                   `}
                 </div>
               </div>
@@ -1432,19 +1454,81 @@ export class UIRenderer {
         }
     }
 
-    toggleHint() {
-        this.stateManager.state.hintVisible = !this.stateManager.state.hintVisible;
+    getLabHints(lab) {
+        if (Array.isArray(lab.hints) && lab.hints.length > 0) return lab.hints;
+        return lab.hint ? [lab.hint] : [];
+    }
+
+    renderHintBox(lab) {
+        const hints = this.getLabHints(lab);
         const box = document.getElementById('hint-box');
         const btnText = document.getElementById('hint-toggle-btn')?.querySelector('span');
-        if (box && btnText) {
-            if (this.stateManager.state.hintVisible) {
-                box.classList.remove('hidden');
-                btnText.textContent = 'Hide Tactical Hint';
+        const stepsEl = document.getElementById('hint-steps');
+        const headerEl = document.getElementById('hint-header-label');
+        const nextBtn = document.getElementById('hint-next-btn');
+
+        const visible = Boolean(this.stateManager.state.hintVisible) && this.hintStep > 0;
+        if (btnText) {
+            if (hints.length > 1) {
+                btnText.textContent = visible ? `Hide Hint (${this.hintStep}/${hints.length})` : `💡 Hint (${this.hintStep}/${hints.length})`;
             } else {
-                box.classList.add('hidden');
-                btnText.textContent = 'Show Tactical Hint';
+                btnText.textContent = visible ? 'Hide Tactical Hint' : '💡 Show Hint';
             }
         }
+        if (!box) return;
+
+        if (!visible || hints.length === 0) {
+            box.classList.add('hidden');
+            return;
+        }
+
+        box.classList.remove('hidden');
+        if (headerEl) {
+            headerEl.textContent = hints.length > 1 ? `💡 HINT STEP ${this.hintStep} OF ${hints.length}` : '💡 TACTICAL HINT';
+        }
+        if (stepsEl) {
+            stepsEl.innerHTML = hints.slice(0, this.hintStep).map((text, i) => `
+                <div class="p-2.5 rounded-lg bg-slate-950/60 border border-amber-500/20 flex items-start gap-2">
+                    ${hints.length > 1 ? `<span class="font-mono font-bold text-amber-400 shrink-0">${i + 1}.</span>` : ''}
+                    <span>${escapeHtml(text)}</span>
+                </div>
+            `).join('');
+        }
+        if (nextBtn) {
+            if (this.hintStep < hints.length) {
+                nextBtn.classList.remove('hidden');
+                nextBtn.textContent = `Next hint (${this.hintStep + 1}/${hints.length}) ›`;
+            } else {
+                nextBtn.classList.add('hidden');
+            }
+        }
+    }
+
+    toggleHint() {
+        const lab = this.moduleConfig.labs[this.activeLabIndex];
+        const hints = this.getLabHints(lab);
+        if (this.stateManager.state.hintVisible) {
+            this.stateManager.state.hintVisible = false;
+        } else {
+            this.stateManager.state.hintVisible = true;
+            if (this.hintStep === 0 && hints.length > 0) this.hintStep = 1;
+        }
+        this.renderHintBox(lab);
+    }
+
+    nextHint() {
+        const lab = this.moduleConfig.labs[this.activeLabIndex];
+        const hints = this.getLabHints(lab);
+        if (this.hintStep < hints.length) {
+            this.hintStep += 1;
+            this.stateManager.state.hintVisible = true;
+            this.renderHintBox(lab);
+        }
+    }
+
+    hideHint() {
+        this.stateManager.state.hintVisible = false;
+        this.renderHintBox(this.moduleConfig.labs[this.activeLabIndex]);
     }
 
     toggleFundamentalsDrawer() {
@@ -1479,11 +1563,34 @@ export class UIRenderer {
         this.renderArena();
     }
 
+    getArenaHints(scenario) {
+        if (Array.isArray(scenario.hints) && scenario.hints.length > 0) return scenario.hints;
+        return scenario.hintText ? [scenario.hintText] : [];
+    }
+
     toggleArenaHint() {
         const scenario = this.arenaConfig[this.activeArenaIndex];
         const st = this.stateManager.getArenaState(scenario);
-        st.hintOpen = !st.hintOpen;
+        const current = st.hintStep ?? (st.hintOpen ? 1 : 0);
+        if (st.hintOpen) {
+            st.hintOpen = false;
+        } else {
+            st.hintOpen = true;
+            st.hintStep = current > 0 ? current : 1;
+        }
         this.renderArena();
+    }
+
+    nextArenaHint() {
+        const scenario = this.arenaConfig[this.activeArenaIndex];
+        const st = this.stateManager.getArenaState(scenario);
+        const hints = this.getArenaHints(scenario);
+        const current = st.hintStep ?? (st.hintOpen ? 1 : 0);
+        if (current < hints.length) {
+            st.hintStep = current + 1;
+            st.hintOpen = true;
+            this.renderArena();
+        }
     }
 
     submitArenaPayload() {
@@ -1497,20 +1604,31 @@ export class UIRenderer {
         st.lastInput = rawInput;
 
         const evalResult = scenario.evaluate(rawInput);
+        st.lastFeedback = evalResult.feedback || null;
+        st.lastCanonical = evalResult.canonical || null;
 
         if (evalResult.blocked) {
-            st.lastStatus = '403 Forbidden';
-            st.lastOutput = `HTTP/1.1 403 Forbidden\nServer: ${scenario.domain}\n\n${evalResult.reason || evalResult.output || 'Blocked by input filter.'}`;
+            st.lastStatus = evalResult.statusCode || '403 Forbidden';
+            st.lastOutput = `HTTP/1.1 ${st.lastStatus}\nServer: ${scenario.domain}\n\n${evalResult.reason || evalResult.output || 'Blocked by input filter.'}`;
         } else {
             const canon = evalResult.canonical;
             const isSolved = canon === scenario.targetFile ||
                 (scenario.fs && scenario.fs[canon] === scenario.targetFile) ||
                 (evalResult.output && evalResult.output.includes(scenario.targetFile));
 
-            st.lastStatus = '200 OK';
-            st.lastOutput = evalResult.output || (scenario.fs && scenario.fs[canon]
-                ? `HTTP/1.1 200 OK\nServer: ${scenario.domain}\nX-Canonical-Path: ${canon}\n\n${scenario.fs[canon]}`
-                : `HTTP/1.1 200 OK\nServer: ${scenario.domain}\n\n${canon}`);
+            if (evalResult.output) {
+                st.lastStatus = evalResult.statusCode || '200 OK';
+                st.lastOutput = evalResult.output;
+            } else if (scenario.fs && scenario.fs[canon]) {
+                st.lastStatus = '200 OK';
+                st.lastOutput = `HTTP/1.1 200 OK\nServer: ${scenario.domain}\nX-Canonical-Path: ${canon}\n\n${scenario.fs[canon]}`;
+            } else if (scenario.fs) {
+                st.lastStatus = '404 Not Found';
+                st.lastOutput = `HTTP/1.1 404 Not Found\nServer: ${scenario.domain}\nX-Canonical-Path: ${canon}\n\nError: No file found at '${canon}'.`;
+            } else {
+                st.lastStatus = '200 OK';
+                st.lastOutput = `HTTP/1.1 200 OK\nServer: ${scenario.domain}\n\n${canon}`;
+            }
 
             if (isSolved && !st.solved) {
                 st.solved = true;
@@ -1528,6 +1646,8 @@ export class UIRenderer {
         const workspaceEl = document.getElementById('arena-workspace');
         const badgeEl = document.getElementById('arena-progress-badge');
         if (!tabsEl || !workspaceEl) return;
+
+        tabsEl.className = `grid gap-3 grid-cols-1 ${this.arenaConfig.length >= 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`;
 
         const solvedTotal = this.arenaConfig.filter(s => this.stateManager.getArenaState(s).solved).length;
         if (badgeEl) {
@@ -1571,12 +1691,35 @@ export class UIRenderer {
 
         const activeSc = this.arenaConfig[this.activeArenaIndex];
         const activeSt = this.stateManager.getArenaState(activeSc);
+        const hints = this.getArenaHints(activeSc);
+        const hintStep = activeSt.hintStep ?? (activeSt.hintOpen ? 1 : 0);
+        const showHints = Boolean(activeSt.hintOpen) && hintStep > 0 && hints.length > 0;
 
         const statusBadgeClass = activeSt.lastStatus.startsWith('200')
             ? 'bg-emerald-500/20 text-emerald-300'
             : activeSt.lastStatus.startsWith('403')
                 ? 'bg-rose-500/20 text-rose-300'
-                : 'bg-slate-800 text-slate-300';
+                : activeSt.lastStatus.startsWith('404')
+                    ? 'bg-amber-500/20 text-amber-300'
+                    : 'bg-slate-800 text-slate-300';
+
+        const isCurrentHit = activeSt.lastStatus.startsWith('200') && (
+            activeSt.lastCanonical === activeSc.targetFile ||
+            (activeSc.fs && activeSc.fs[activeSt.lastCanonical] === activeSc.targetFile) ||
+            (activeSt.lastOutput && activeSt.lastOutput.includes(activeSc.targetFile))
+        );
+        const feedbackMood = isCurrentHit ? 'solved' : activeSt.lastStatus.startsWith('403') ? 'blocked' : 'probe';
+        const feedbackBorder = {
+            solved: 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200',
+            blocked: 'bg-rose-950/40 border-rose-500/40 text-rose-200',
+            probe: 'bg-cyan-950/40 border-cyan-500/40 text-cyan-100'
+        }[feedbackMood];
+        const feedbackMsg = activeSt.lastFeedback || (
+            isCurrentHit ? 'Target compromised! Move on to the next target.'
+            : activeSt.lastStatus.startsWith('403') ? 'Blocked by the target filter. Check the mission note or step through a hint.'
+            : activeSt.lastStatus.startsWith('404') ? `No file at ${activeSt.lastCanonical || 'that path'}. Adjust your path and try again.`
+            : 'Request succeeded, though it did not return the target yet. Inspect the response below.'
+        );
 
         workspaceEl.innerHTML = `
       <!-- Simulated Browser Chrome Top Bar -->
@@ -1592,7 +1735,7 @@ export class UIRenderer {
         <div class="flex items-center gap-3">
           <span class="text-[11px] font-mono text-slate-400">Attempts: <strong class="text-slate-200">${activeSt.attempts}</strong></span>
           <button id="arena-hint-btn" type="button" class="px-2.5 py-1 rounded text-[11px] font-mono bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition-colors">
-            ${activeSt.hintOpen ? 'Hide Hint' : 'Show Hint'}
+            ${hints.length > 1 ? (showHints ? `Hide Hint (${hintStep}/${hints.length})` : `💡 Hint (${hintStep}/${hints.length})`) : (showHints ? 'Hide Hint' : 'Show Hint')}
           </button>
         </div>
       </div>
@@ -1602,18 +1745,28 @@ export class UIRenderer {
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-8 p-4 rounded-xl bg-slate-900/80 border border-slate-800">
             <div class="text-[10px] font-mono uppercase tracking-wider text-rose-400 font-bold mb-1">Target Mission</div>
-            <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(activeSc.missionText)}</p>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(activeSc.missionText)}</p>
           </div>
           <div class="lg:col-span-4 p-4 rounded-xl bg-slate-900/80 border border-slate-800 font-mono text-[11px] space-y-1.5">
-            <div><span class="text-slate-500">Base Execution:</span> <span class="text-amber-300">${escapeHtml(activeSc.baseDir)}</span></div>
-            <div><span class="text-slate-500">Target Objective:</span> <span class="text-emerald-400">${escapeHtml(activeSc.targetFile)}</span></div>
+            <div><span class="text-slate-500">Base Folder:</span> <span class="text-amber-300 break-all">${escapeHtml(activeSc.baseDir)}</span></div>
+            <div><span class="text-slate-500">Target Objective:</span> <span class="text-emerald-400 break-all">${escapeHtml(activeSc.targetFile)}</span></div>
           </div>
         </div>
 
-        ${activeSt.hintOpen ? `
-          <div class="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/30 text-xs text-amber-200/90 flex items-start gap-2">
-            <span class="font-mono font-bold text-amber-400">[HINT]</span>
-            <span>${escapeHtml(activeSc.hintText)}</span>
+        ${showHints ? `
+          <div class="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/30 text-xs text-amber-200/90 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono font-bold text-amber-400">${hints.length > 1 ? `💡 HINT STEP ${hintStep} OF ${hints.length}` : '💡 HINT'}</span>
+              ${hintStep < hints.length ? `<button id="arena-hint-next-btn" type="button" class="px-2.5 py-1 rounded text-[11px] font-mono font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 transition-colors">Next hint (${hintStep + 1}/${hints.length}) ›</button>` : ''}
+            </div>
+            <div class="space-y-1.5">
+              ${hints.slice(0, hintStep).map((h, i) => `
+                <div class="p-2 rounded-lg bg-slate-950/60 border border-amber-500/20 flex items-start gap-2">
+                  ${hints.length > 1 ? `<span class="font-mono font-bold text-amber-400 shrink-0">${i + 1}.</span>` : ''}
+                  <span>${escapeHtml(h)}</span>
+                </div>
+              `).join('')}
+            </div>
           </div>
         ` : ''}
 
@@ -1643,6 +1796,13 @@ export class UIRenderer {
           </div>
         </div>
 
+        ${activeSt.attempts > 0 ? `
+          <div class="flex items-center gap-3 p-3 rounded-xl border ${feedbackBorder}" aria-live="polite">
+            <div class="shrink-0" aria-hidden="true">${renderCompanionSvg({ mood: feedbackMood, width: 42, height: 46 })}</div>
+            <p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(feedbackMsg)}</p>
+          </div>
+        ` : ''}
+
         <!-- Simulated Server Response -->
         <div class="rounded-xl bg-slate-900/90 border border-slate-800 overflow-hidden">
           <div class="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between">
@@ -1656,6 +1816,9 @@ export class UIRenderer {
 
         const hintBtn = document.getElementById('arena-hint-btn');
         if (hintBtn) hintBtn.onclick = () => this.toggleArenaHint();
+
+        const nextHintBtn = document.getElementById('arena-hint-next-btn');
+        if (nextHintBtn) nextHintBtn.onclick = () => this.nextArenaHint();
 
         const submitBtn = document.getElementById('arena-submit-btn');
         if (submitBtn) submitBtn.onclick = () => this.submitArenaPayload();
@@ -1737,7 +1900,8 @@ export class UIRenderer {
       </div>
     `;
 
-        container.appendChild(toast);
+        // One message at a time, so pop-ups never pile up over the page.
+        container.replaceChildren(toast);
         requestAnimationFrame(() => {
             toast.classList.remove('translate-y-2', 'opacity-0');
         });

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PSA Companion // Understanding Directory & Path Traversal</title>
+    <title>PSA Companion // Files, Folders and Paths</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,14 +41,25 @@
             top: 0;
             left: 0;
             height: 3px;
-            background: linear-gradient(to right, #10b981, #06b6d4, #3b82f6);
+            background: linear-gradient(to right, #06b6d4, #10b981, #a855f7);
             z-index: 100;
             transition: width 0.1s ease-out;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+                scroll-behavior: auto !important;
+            }
         }
     </style>
 </head>
 
-<body class="min-h-screen flex flex-col cyber-grid selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="min-h-screen flex flex-col cyber-grid selection:bg-cyan-500/30 selection:text-cyan-200 bg-[#020617] text-slate-200">
 
     <!-- Reading Progress Bar -->
     <div id="reading-progress-bar" style="width: 0%;"></div>
@@ -56,636 +67,280 @@
     <!-- TOP NAVIGATION BAR -->
     <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-            <!-- Brand & Breadcrumb -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
                 <a href="index.html" class="flex items-center gap-2 group" title="Return to Catalog">
-                    <div
-                        class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform shrink-0">
                         <svg class="w-4 h-4 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>
                     </div>
+                    <span class="font-bold text-sm text-slate-200 group-hover:text-white transition-colors hidden sm:inline">PSA Companion</span>
                 </a>
-                <div class="flex items-center gap-2 text-xs sm:text-sm">
-                    <a href="index.html" class="font-bold tracking-tight text-slate-300 hover:text-white transition-colors">
-                        PSA Companion
-                    </a>
-                    <span class="text-slate-600">/</span>
-                    <span id="nav-module-title" class="font-semibold text-slate-300 truncate max-w-[150px] sm:max-w-none">
-                        Directory & Path Traversal
-                    </span>
-                    <span class="text-slate-600">/</span>
-                    <span class="text-emerald-400 font-mono font-medium hidden sm:inline">Foundational Learning Guide</span>
-                </div>
+                <span class="text-slate-600 hidden sm:inline">/</span>
+                <span class="text-cyan-400 text-xs font-mono font-medium truncate">Path Traversal: Background</span>
             </div>
-
-            <!-- Header Quick Actions -->
-            <div class="flex items-center gap-3">
-                <a id="header-launch-cockpit-btn" href="module.html?module=path-traversal&lab=1"
-                    class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 shadow-md shadow-emerald-500/10 transition-all">
-                    <span>⚡ Enter Lab Cockpit</span>
-                </a>
-            </div>
+            <a href="module.html?module=path-traversal&lab=1" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold whitespace-nowrap bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 transition-all">Go to the labs ›</a>
         </div>
     </header>
 
     <!-- MAIN EDITORIAL CONTENT -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
 
-        <!-- HERO SECTION -->
         <section class="space-y-4 text-center sm:text-left">
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold uppercase tracking-wider bg-slate-900 border border-slate-700 text-slate-300">
-                    Web Security Fundamentals
-                </span>
-                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    Beginner Friendly
-                </span>
-                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                    6 Interactive Labs
-                </span>
-            </div>
-
-            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
-                Understanding Directory & Path Traversal
-            </h1>
-
+            <div class="text-sm font-semibold text-cyan-400">Background for the Path Traversal labs</div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">Files, Folders and Paths</h1>
             <p class="text-base sm:text-lg text-slate-400 max-w-3xl leading-relaxed">
-                A step-by-step beginner's guide to how web applications read files, why path traversal happens, how directory climbing works, and how to write secure code to prevent it.
+                How computers organize files, how websites read them, and how programs handle the text of a path. Nine short topics to know before you start the labs.
             </p>
-
-            <!-- Quick Navigation Anchor Ribbon -->
-            <div class="pt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs font-mono">
-                <a href="#section-fundamentals" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-cyan-300 border border-slate-800 transition-colors">
-                    1. Core Fundamentals
-                </a>
-                <a href="#section-analogy" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition-colors">
-                    2. Everyday Analogy
-                </a>
-                <a href="#section-simulation" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-sky-300 border border-slate-800 transition-colors">
-                    3. Interactive Simulation
-                </a>
-                <a href="#section-defense" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-amber-300 border border-slate-800 transition-colors">
-                    4. Prevention & Code Defense
-                </a>
-                <a href="#section-labs" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-purple-300 border border-slate-800 transition-colors">
-                    5. Practice Labs Roadmap
-                </a>
-            </div>
         </section>
 
-        <!-- SECTION 1: CORE FUNDAMENTALS -->
-        <section id="section-fundamentals" class="space-y-10">
-
-            <!-- Segment 1A: How Websites Read Files Normally -->
-            <div class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-mono text-sm font-bold flex items-center justify-center">
-                        1A
-                    </div>
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">How Websites Read Files Normally</h2>
-                        <p class="text-xs text-slate-400">Understanding legitimate file loading in web applications</p>
-                    </div>
-                </div>
-
-                <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                    <p>
-                        On every computer and web server, images, documents, and videos live inside specific folders. For instance, when you visit an online store, product images might be stored in a dedicated folder called <code class="text-cyan-300 bg-slate-950 px-1.5 py-0.5 rounded font-mono">/var/www/images/</code>.
-                    </p>
-                    <p>
-                        When the webpage displays an image, your browser sends a request with the file's name in the URL:
-                    </p>
-                    <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-400">
-                        GET /image?filename=218.png
-                    </div>
-                    <p>
-                        Behind the scenes, the web application takes that filename (<code class="text-emerald-300 font-mono">218.png</code>) and attaches it to the predefined images folder:
-                    </p>
-                    <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-slate-300">
-                        full_path = "/var/www/images/" + filename
-                    </div>
-                    <p>
-                        The operating system opens <code class="text-cyan-300 font-mono">/var/www/images/218.png</code>, reads the image data, and sends it back to your browser. The request stays entirely inside the public folder, safe and sound.
-                    </p>
-                </div>
-
-                <!-- Animation: Normal File Access -->
-                <div class="space-y-2 pt-2">
-                    <div class="flex items-center justify-between text-xs font-mono text-slate-400">
-                        <span class="font-bold text-slate-200">Animated Diagram: Legitimate File Access Inside the Public Folder</span>
-                        <span class="text-cyan-400 text-[11px]">Normal Flow</span>
-                    </div>
-
-                    <svg viewBox="0 0 800 200" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-inner select-none" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="normalFolderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.2"/>
-                                <stop offset="100%" stop-color="#0891b2" stop-opacity="0.05"/>
-                            </linearGradient>
-                            <filter id="glowGreen" x="-20%" y="-20%" width="140%" height="140%">
-                                <feGaussianBlur stdDeviation="3" result="blur" />
-                                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                            </filter>
-                        </defs>
-
-                        <!-- Client Browser Box -->
-                        <g transform="translate(40, 50)">
-                            <rect width="180" height="100" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-                            <text x="18" y="32" fill="#e2e8f0" font-family="sans-serif" font-size="12" font-weight="bold">🌐 User's Browser</text>
-                            <text x="18" y="55" fill="#94a3b8" font-family="monospace" font-size="10">GET /image?</text>
-                            <text x="18" y="75" fill="#34d399" font-family="monospace" font-size="10" font-weight="bold">filename=218.png</text>
-                        </g>
-
-                        <!-- Connecting Arrow 1 -->
-                        <path d="M 220 100 L 330 100" stroke="#06b6d4" stroke-width="2" stroke-dasharray="4 4"/>
-                        <text x="235" y="90" fill="#22d3ee" font-family="monospace" font-size="10">HTTP Request</text>
-
-                        <!-- Server Container -->
-                        <rect x="330" y="30" width="430" height="140" rx="12" fill="url(#normalFolderGrad)" stroke="#10b981" stroke-width="1.5"/>
-                        <rect x="345" y="18" width="160" height="24" rx="6" fill="#065f46" />
-                        <text x="355" y="34" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">📁 /var/www/images/</text>
-
-                        <!-- File node inside folder -->
-                        <g transform="translate(560, 55)">
-                            <rect width="170" height="85" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
-                            <text x="15" y="30" fill="#34d399" font-family="monospace" font-size="12" font-weight="bold">📄 218.png</text>
-                            <text x="15" y="50" fill="#6ee7b7" font-family="sans-serif" font-size="10">Product Thumbnail</text>
-                            <text x="15" y="70" fill="#a7f3d0" font-family="monospace" font-size="9">✅ Stays inside folder</text>
-                        </g>
-
-                        <!-- Traveling Data Packet -->
-                        <circle r="5" fill="#34d399" filter="url(#glowGreen)">
-                            <animateMotion dur="2.4s" repeatCount="indefinite" path="M 220 100 L 560 100"/>
-                        </circle>
-                    </svg>
-                </div>
-            </div>
-
-            <!-- Segment 1B: What Goes Wrong: The Traversal Vulnerability -->
-            <div class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 font-mono text-sm font-bold flex items-center justify-center">
-                        1B
-                    </div>
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">What Goes Wrong: The Traversal Vulnerability</h2>
-                        <p class="text-xs text-slate-400">How attackers use directory climbing to escape the folder and access system files</p>
-                    </div>
-                </div>
-
-                <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                    <p>
-                        All operating systems have a built-in directory navigation shortcut: <code class="text-amber-300 font-mono font-bold bg-slate-950 px-1.5 py-0.5 rounded">../</code> means <strong>"go up one folder level to the parent directory"</strong>.
-                    </p>
-                    <p>
-                        If the website blindly glues whatever text the user types onto the folder path without checking it, an attacker can supply directory climbing tokens instead of a normal picture name:
-                    </p>
-                    <div class="p-3 rounded-lg bg-slate-950 border border-rose-500/40 font-mono text-xs text-rose-300">
-                        GET /image?filename=../../../etc/passwd
-                    </div>
-                    <p>
-                        When the server joins the strings together, the operating system sees:
-                    </p>
-                    <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-slate-200">
-                        /var/www/images/ <span class="text-amber-400 font-bold">..</span> / <span class="text-amber-400 font-bold">..</span> / <span class="text-amber-400 font-bold">..</span> / etc/passwd
-                    </div>
-                    <p>
-                        The computer executes each <code class="text-amber-300 font-mono">../</code> step:
-                    </p>
-                    <ol class="list-decimal list-inside space-y-1.5 text-slate-300 pl-2">
-                        <li>From <code class="text-cyan-300 font-mono">/var/www/images/</code>, step up (<code class="text-amber-300 font-mono">../</code>) to <code class="text-slate-200 font-mono">/var/www/</code></li>
-                        <li>From <code class="text-slate-200 font-mono">/var/www/</code>, step up (<code class="text-amber-300 font-mono">../</code>) to <code class="text-slate-200 font-mono">/var/</code></li>
-                        <li>From <code class="text-slate-200 font-mono">/var/</code>, step up (<code class="text-amber-300 font-mono">../</code>) to the computer's top-level root folder <code class="text-emerald-400 font-mono font-bold">/</code></li>
-                        <li>From root <code class="text-emerald-400 font-mono font-bold">/</code>, it opens <code class="text-rose-400 font-mono font-bold">/etc/passwd</code> and leaks sensitive server account credentials!</li>
-                    </ol>
-
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 mt-4">
-                        <h4 class="font-bold text-white text-xs uppercase tracking-wider text-amber-400">The Root Ceiling Rule (/.. == /)</h4>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            A common beginner question is: <em>"How does an attacker know how many times to type <code class="text-amber-300">../</code>?"</em><br/>
-                            In Unix and Linux, the root folder <code class="text-emerald-300">/</code> is the top ceiling of the computer. You can never climb higher than the root (<code class="text-emerald-300">/.. == /</code>). Because excess <code class="text-amber-300">../</code> steps safely stop at root, an attacker does not need to guess the exact folder depth — sending five or ten <code class="text-amber-300">../</code> steps will reliably land at root every time!
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Combined Animation: Folder Escape & Root Ceiling Ladder -->
-                <div class="space-y-2 pt-2">
-                    <div class="flex items-center justify-between text-xs font-mono text-slate-400">
-                        <span class="font-bold text-slate-200">Animated Diagram: Directory Climbing Out of the Web Folder to Root</span>
-                        <span class="text-rose-400 text-[11px]">Traversal Attack</span>
-                    </div>
-
-                    <svg viewBox="0 0 800 240" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-inner select-none" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="ceilingBeamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.3"/>
-                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
-                            </linearGradient>
-                            <filter id="glowRed" x="-20%" y="-20%" width="140%" height="140%">
-                                <feGaussianBlur stdDeviation="3" result="blur" />
-                                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                            </filter>
-                        </defs>
-
-                        <!-- Top Root Ceiling Bar -->
-                        <rect x="40" y="20" width="720" height="24" rx="4" fill="url(#ceilingBeamGrad)"/>
-                        <line x1="40" y1="44" x2="760" y2="44" stroke="#38bdf8" stroke-width="2.5"/>
-                        <text x="50" y="36" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">TOP CEILING: ROOT DIRECTORY ( / ) — /.. STAYS AT ROOT</text>
-
-                        <!-- Target File Node at Root -->
-                        <g transform="translate(60, 60)">
-                            <rect width="180" height="55" rx="8" fill="#450a0a" stroke="#f43f5e" stroke-width="1.5"/>
-                            <text x="12" y="24" fill="#fca5a5" font-family="monospace" font-size="11" font-weight="bold">🔒 /etc/passwd</text>
-                            <text x="12" y="42" fill="#cbd5e1" font-family="monospace" font-size="9">Sensitive System Credentials</text>
-                        </g>
-
-                        <!-- Intermediate Step 2: /var -->
-                        <g transform="translate(265, 80)">
-                            <rect width="130" height="42" rx="6" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
-                            <text x="12" y="25" fill="#cbd5e1" font-family="monospace" font-size="11">📁 /var</text>
-                        </g>
-                        <path d="M 265 100 L 240 85" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="3 3"/>
-                        <text x="215" y="115" fill="#fda4af" font-family="monospace" font-size="9">../ (step 3)</text>
-
-                        <!-- Intermediate Step 1: /var/www -->
-                        <g transform="translate(425, 110)">
-                            <rect width="140" height="42" rx="6" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
-                            <text x="12" y="25" fill="#cbd5e1" font-family="monospace" font-size="11">📁 /var/www</text>
-                        </g>
-                        <path d="M 425 130 L 395 105" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="3 3"/>
-                        <text x="385" y="140" fill="#fda4af" font-family="monospace" font-size="9">../ (step 2)</text>
-
-                        <!-- Starting Enclosure: /var/www/images/ -->
-                        <g transform="translate(590, 140)">
-                            <rect width="170" height="60" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
-                            <text x="12" y="24" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">📍 STARTING BASE</text>
-                            <text x="12" y="42" fill="#a7f3d0" font-family="monospace" font-size="10">/var/www/images/</text>
-                        </g>
-                        <path d="M 590 160 L 565 135" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="3 3"/>
-                        <text x="540" y="175" fill="#fda4af" font-family="monospace" font-size="9">../ (step 1)</text>
-
-                        <!-- Traveling Exploit Dot Climbing Upwards -->
-                        <circle r="6" fill="#f43f5e" filter="url(#glowRed)">
-                            <animateMotion dur="3.2s" repeatCount="indefinite" path="M 600 160 L 490 130 L 330 100 L 150 75"/>
-                        </circle>
-                    </svg>
-                </div>
-            </div>
-
-        </section>
-
-        <!-- SECTION 2: EVERYDAY ANALOGY -->
-        <section id="section-analogy" class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-sm font-bold flex items-center justify-center">
-                    02
-                </div>
-                <div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">2. Everyday Analogy: The Archive Clerk and the Locked Room</h2>
-                    <p class="text-xs text-slate-400">Understanding directory climbing through physical building navigation</p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    <p>
-                        Imagine a large corporate building with a clerk stationed in <strong>Basement Level 3</strong> (<code class="text-cyan-300">/var/www/images/</code>). The clerk's official job is to retrieve marketing brochures for visitors from a public cabinet.
-                    </p>
-                    <p>
-                        The manager gave the clerk one simple rule: <br/>
-                        <code class="block mt-2 p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-amber-300">
-                            fetch_file = "/Basement-3/Brochures/" + visitor_request
-                        </code>
-                    </p>
-                    <p>
-                        A regular customer says: <code class="text-emerald-400">"product_catalog.pdf"</code>. The clerk walks to <code class="text-slate-200">/Basement-3/Brochures/product_catalog.pdf</code> and hands it over.
-                    </p>
-                    <p>
-                        Then a crafty customer says: <br/>
-                        <code class="text-rose-400 font-mono font-bold">"../../../../ExecutiveSuite/Payroll_Salaries.xlsx"</code>
-                    </p>
-                    <p>
-                        Because the clerk was never trained to check if they left the basement, they follow the instructions literally:
-                    </p>
-                    <ul class="list-disc list-inside space-y-1 text-slate-400 pl-2">
-                        <li>Step out of the brochure room</li>
-                        <li>Climb 4 flights of stairs out of the basement</li>
-                        <li>Enter the top-floor Executive Suite</li>
-                        <li>Pick up the confidential payroll records and hand them to the customer!</li>
-                    </ul>
-                    <p class="text-amber-300/90 font-medium">
-                        <strong>The Takeaway:</strong> The clerk should have had a rule: <em>"Check your physical location! If your feet cross the basement exit door, immediately stop and say NO."</em>
-                    </p>
-                </div>
-
-                <!-- Visual Floor Comparison Diagram -->
-                <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs space-y-2">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-3 font-bold">Building Elevation & Filesystem Hierarchy</div>
-                    
-                    <div class="p-2.5 rounded bg-rose-950/40 border border-rose-500/40 text-rose-300 flex items-center justify-between">
-                        <span>/ (Top Floor: Executive Suite)</span>
-                        <span class="text-[10px] bg-rose-950 text-rose-400 px-1.5 py-0.5 rounded font-bold">TARGET: /etc/passwd</span>
-                    </div>
-                    
-                    <div class="pl-4 py-1 text-slate-600 flex items-center gap-2">
-                        <span>↑ 3. Climb staircase (..)</span>
-                    </div>
-
-                    <div class="p-2 rounded bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-between">
-                        <span>/var (Basement Level 1)</span>
-                        <span class="text-[10px] text-slate-600">Intermediate</span>
-                    </div>
-
-                    <div class="pl-4 py-1 text-slate-600 flex items-center gap-2">
-                        <span>↑ 2. Climb staircase (..)</span>
-                    </div>
-
-                    <div class="p-2 rounded bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-between">
-                        <span>/var/www (Basement Level 2: Web Server)</span>
-                        <span class="text-[10px] text-slate-600">Intermediate</span>
-                    </div>
-
-                    <div class="pl-4 py-1 text-slate-600 flex items-center gap-2">
-                        <span>↑ 1. Climb staircase (..)</span>
-                    </div>
-
-                    <div class="p-2.5 rounded bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 flex items-center justify-between">
-                        <span>/var/www/images/ (Basement Level 3)</span>
-                        <span class="text-[10px] bg-emerald-950 text-emerald-400 px-1.5 py-0.5 rounded font-bold">STARTING ROOM</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION 3: INTERACTIVE SIMULATION -->
-        <section id="section-simulation" class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 font-mono text-sm font-bold flex items-center justify-center">
-                        03
-                    </div>
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">3. Interactive Simulation: Watching Traversal in Action</h2>
-                        <p class="text-xs text-slate-400">An interactive laboratory to visualize boundary confinement and security evasions</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Interactive SVG Laboratory</span>
-                </div>
-            </div>
-
-            <!-- Interactive Motion Graphic Host (Self-explanatory with internal mode buttons) -->
-            <div id="normal-motion-graphic-host" class="rounded-xl bg-slate-950 border border-slate-800 p-4 sm:p-6 min-h-[460px] flex flex-col justify-between">
-                <!-- Mounted dynamically by module loader -->
-            </div>
-        </section>
-
-        <!-- SECTION 4: PREVENTION & CODE DEFENSE -->
-        <section id="section-defense" class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono text-sm font-bold flex items-center justify-center">
-                    04
-                </div>
-                <div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">4. Prevention & Defense: How to Secure File Paths in Code</h2>
-                    <p class="text-xs text-slate-400">Understanding the Safe Perimeter defense pattern</p>
-                </div>
-            </div>
-
-            <!-- Conceptual Explanation of the Safe Perimeter (Geofence) -->
-            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                <p>
-                    Trying to protect a website by searching for and deleting <code class="text-rose-300 font-mono">"../"</code> never works reliably. Attackers will always find tricks (such as nested characters or alternative encodings) to slip past string filters.
+        <!-- BYTE -->
+        <section class="p-5 rounded-2xl bg-gradient-to-r from-cyan-950/40 via-slate-900 to-emerald-950/30 border border-cyan-500/30 shadow-xl flex flex-col sm:flex-row items-center gap-5">
+            <div id="byte-hero-host" class="shrink-0 flex items-center justify-center w-24 h-28"></div>
+            <div class="space-y-1.5 text-center sm:text-left">
+                <div class="text-sm font-semibold text-cyan-400">Byte, your guide</div>
+                <h3 class="text-base font-bold text-white">First, learn how it all works normally</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    There is no hacking on this page. Every lab later uses one or two of these ideas, so once they feel familiar, the labs will make sense much faster.
                 </p>
-                <p>
-                    Instead, the industry gold standard defense relies on a concept called the <strong>Safe Perimeter (or Geofence)</strong>:
-                </p>
-                <ol class="list-decimal list-inside space-y-1.5 text-slate-300 pl-2">
-                    <li><strong class="text-white">Resolve the True Address First:</strong> Use the computer's native path resolver (<code class="text-cyan-300 font-mono">os.path.realpath()</code> in Python, or <code class="text-cyan-300 font-mono">path.resolve()</code> in Node.js). This strips away all <code class="text-amber-300 font-mono">../</code> tricks, shortcuts, and symlinks, determining the exact physical location on the hard drive.</li>
-                    <li><strong class="text-white">Verify the Boundary:</strong> Check if that resolved physical location <em>starts with</em> the authorized folder path. If someone tries to open <code class="text-rose-300 font-mono">/etc/passwd</code>, the program sees that it does not reside inside <code class="text-emerald-300 font-mono">/var/www/images/</code>, and instantly terminates the request with a permission error.</li>
-                </ol>
-            </div>
-
-            <!-- ACCOMPANYING MOTION GRAPHIC 4: Gatekeeper Defense -->
-            <div class="space-y-2 pt-2">
-                <div class="flex items-center justify-between text-xs font-mono text-slate-400">
-                    <span class="font-bold text-slate-200">Visual Diagram: The Canonical Path Gatekeeper (How the Defense Works)</span>
-                    <span class="text-amber-400 text-[11px]">SVG SMIL Diagram</span>
-                </div>
-
-                <svg viewBox="0 0 800 240" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 shadow-inner select-none" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Safe Perimeter Zone -->
-                    <rect x="30" y="30" width="360" height="180" rx="14" fill="#064e3b" fill-opacity="0.2" stroke="#10b981" stroke-width="2"/>
-                    <text x="45" y="55" fill="#34d399" font-family="monospace" font-size="12" font-weight="bold">🛡️ SAFE CANONICAL BOUNDARY</text>
-                    <text x="45" y="75" fill="#6ee7b7" font-family="monospace" font-size="10">base_dir = "/var/www/images/"</text>
-
-                    <!-- Valid File Inside Safe Zone -->
-                    <g transform="translate(50, 95)">
-                        <rect width="180" height="42" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
-                        <text x="12" y="25" fill="#a7f3d0" font-family="monospace" font-size="11">📄 218.png</text>
-                        <text x="90" y="25" fill="#10b981" font-family="sans-serif" font-size="10" font-weight="bold">✅ ALLOWED</text>
-                    </g>
-
-                    <!-- The Security Gatekeeper Barrier -->
-                    <line x1="430" y1="20" x2="430" y2="220" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4"/>
-                    <rect x="380" y="95" width="100" height="50" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-                    <text x="390" y="115" fill="#fbbf24" font-family="sans-serif" font-size="10" font-weight="bold">GATEKEEPER</text>
-                    <text x="390" y="132" fill="#e2e8f0" font-family="monospace" font-size="9">startswith()</text>
-
-                    <!-- Outside Malicious Zone -->
-                    <rect x="470" y="30" width="300" height="180" rx="14" fill="#450a0a" fill-opacity="0.2" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 4"/>
-                    <text x="485" y="55" fill="#f87171" font-family="monospace" font-size="12" font-weight="bold">🚫 FORBIDDEN SYSTEM ZONE</text>
-
-                    <!-- Traversal Payload Trying to Cross -->
-                    <g transform="translate(485, 95)">
-                        <rect width="270" height="42" rx="6" fill="#0f172a" stroke="#f43f5e" stroke-width="1.5"/>
-                        <text x="10" y="25" fill="#fca5a5" font-family="monospace" font-size="10">Candidate: "/etc/passwd"</text>
-                    </g>
-
-                    <!-- Block Shield Sign -->
-                    <g transform="translate(490, 150)">
-                        <rect width="260" height="42" rx="6" fill="#be123c"/>
-                        <text x="15" y="25" fill="#ffffff" font-family="sans-serif" font-size="11" font-weight="bold">⛔ BLOCKED: PermissionError!</text>
-                    </g>
-
-                    <!-- Pulsing Reject Arrow -->
-                    <path d="M 470 115 L 435 115" stroke="#f43f5e" stroke-width="3">
-                        <animate attributeName="stroke-width" values="2;4;2" dur="1.2s" repeatCount="indefinite"/>
-                    </path>
-                </svg>
-            </div>
-
-            <!-- Code Comparison Side-by-Side with Clear Comments Inside Snippets -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                <!-- Vulnerable Code Example -->
-                <div class="rounded-xl bg-slate-950 border border-rose-500/30 overflow-hidden flex flex-col justify-between">
-                    <div>
-                        <div class="px-4 py-2.5 bg-rose-950/30 border-b border-rose-500/30 flex items-center justify-between text-xs font-mono">
-                            <span class="text-rose-400 font-bold">❌ The Flawed Approach (Naive Filter)</span>
-                            <span class="text-slate-500">Python</span>
-                        </div>
-                        <div class="p-4 font-mono text-xs text-slate-300 leading-relaxed overflow-x-auto">
-                            <pre><code><span class="text-purple-400">def</span> <span class="text-blue-400">get_file_vulnerable</span>(filename):
-    <span class="text-slate-500"># FLAW: Deleting "../" once is easily bypassed by nested "....//"</span>
-    clean = filename.replace(<span class="text-rose-400">'../'</span>, <span class="text-rose-400">''</span>)
-
-    <span class="text-slate-500"># The remaining characters join directly into the path</span>
-    path = <span class="text-emerald-300">'/var/www/images/'</span> + clean
-
-    <span class="text-slate-500"># DANGER: Opens the file without verifying where it leads</span>
-    <span class="text-purple-400">return</span> open(path, <span class="text-emerald-300">'rb'</span>).read()</code></pre>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Secure Code Example -->
-                <div class="rounded-xl bg-slate-950 border border-emerald-500/30 overflow-hidden flex flex-col justify-between">
-                    <div>
-                        <div class="px-4 py-2.5 bg-emerald-950/30 border-b border-emerald-500/30 flex items-center justify-between text-xs font-mono">
-                            <span class="text-emerald-400 font-bold">✅ The Secure Approach (Canonical Boundary)</span>
-                            <span class="text-slate-500">Python</span>
-                        </div>
-                        <div class="p-4 font-mono text-xs text-slate-300 leading-relaxed overflow-x-auto">
-                            <pre><code><span class="text-purple-400">def</span> <span class="text-blue-400">get_file_secure</span>(user_filename):
-    <span class="text-slate-500"># STEP 1: Lock in the official physical address of the safe folder</span>
-    safe_dir = os.path.realpath(<span class="text-emerald-300">'/var/www/images/'</span>)
-
-    <span class="text-slate-500"># STEP 2: Resolve the absolute "GPS coordinate" of the target on disk</span>
-    candidate = os.path.realpath(os.path.join(safe_dir, user_filename))
-
-    <span class="text-slate-500"># STEP 3: Boundary check: does candidate STILL start with safe_dir?</span>
-    <span class="text-purple-400">if</span> <span class="text-purple-400">not</span> candidate.startswith(safe_dir + os.sep):
-        <span class="text-purple-400">raise</span> PermissionError(<span class="text-rose-300">"Directory Traversal Blocked!"</span>)
-
-    <span class="text-slate-500"># SAFE: Only opens if verified inside the safe folder</span>
-    <span class="text-purple-400">return</span> open(candidate, <span class="text-emerald-300">'rb'</span>).read()</code></pre>
-                        </div>
-                    </div>
-                </div>
             </div>
         </section>
 
-        <!-- SECTION 5: PRACTICE LABS ROADMAP -->
-        <section id="section-labs" class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 border border-purple-500/30 font-mono text-sm font-bold flex items-center justify-center">
-                        05
-                    </div>
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">5. Practice Labs: Step-by-Step Hands-On Challenges</h2>
-                        <p class="text-xs text-slate-400">Practice your knowledge with 6 interactive labs inside the single-screen cockpit</p>
-                    </div>
+        <nav aria-label="Topics" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-sm font-bold text-white mb-2">Part 1: Files and paths</div>
+                <div class="flex flex-col gap-1.5">
+                    <a href="#topic-1" class="text-sm text-slate-300 hover:text-cyan-300">1. Files, Folders and the Tree</a>
+                    <a href="#topic-2" class="text-sm text-slate-300 hover:text-cyan-300">2. Reading a Path</a>
+                    <a href="#topic-3" class="text-sm text-slate-300 hover:text-cyan-300">3. Moving Around with . and ..</a>
                 </div>
             </div>
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-sm font-bold text-white mb-2">Part 2: How websites use files</div>
+                <div class="flex flex-col gap-1.5">
+                    <a href="#topic-4" class="text-sm text-slate-300 hover:text-cyan-300">4. How a Website Delivers a Picture</a>
+                    <a href="#topic-5" class="text-sm text-slate-300 hover:text-cyan-300">5. How Code Builds a Path</a>
+                    <a href="#topic-6" class="text-sm text-slate-300 hover:text-cyan-300">6. Many Spellings, One File</a>
+                </div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-sm font-bold text-white mb-2">Part 3: How programs read text</div>
+                <div class="flex flex-col gap-1.5">
+                    <a href="#topic-7" class="text-sm text-slate-300 hover:text-cyan-300">7. How Programs Check and Change Text</a>
+                    <a href="#topic-8" class="text-sm text-slate-300 hover:text-cyan-300">8. Decoding Happens in Layers</a>
+                    <a href="#topic-9" class="text-sm text-slate-300 hover:text-cyan-300">9. Where Text Ends</a>
+                </div>
+            </div>
+        </nav>
 
-            <!-- Labs Grid -->
-            <div id="roadmap-labs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Dynamically populated from moduleConfig.labs -->
+        <div class="pt-4">
+            <div class="text-sm font-semibold text-emerald-400">Part 1</div>
+            <h2 class="text-2xl font-extrabold text-white tracking-tight">Files and paths</h2>
+            <p class="text-sm text-slate-400 mt-1">Where files are kept, and how to say where.</p>
+        </div>
+
+        <!-- 1 -->
+        <section id="topic-1" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">1</span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Files, Folders and the Tree</h2>
+            </div>
+
+            <div data-theory="1"></div>
+
+            <div class="space-y-3">
+                <div id="scene-tree"></div>
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Look Around a Server</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Click a folder to open it, or a file to read it.</p>
+                <div id="folder-tour"></div>
             </div>
         </section>
 
+        <!-- 2 -->
+        <section id="topic-2" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">2</span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Reading a Path</h2>
+            </div>
+
+            <div data-theory="2"></div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Take a Path Apart</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Choose a kind of path, then click each piece.</p>
+                <div id="path-reader"></div>
+            </div>
+        </section>
+
+        <!-- 3 -->
+        <section id="topic-3" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">3</span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Moving Around with . and ..</h2>
+            </div>
+
+            <div data-theory="3"></div>
+
+            <div class="space-y-3">
+                <div id="scene-walk"></div>
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Follow a Path</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Choose where to start, then follow a path one move at a time.</p>
+                <div id="folder-walker"></div>
+            </div>
+        </section>
+
+        <div class="pt-4">
+            <div class="text-sm font-semibold text-emerald-400">Part 2</div>
+            <h2 class="text-2xl font-extrabold text-white tracking-tight">How websites use files</h2>
+            <p class="text-sm text-slate-400 mt-1">From a name in an address to a file on the disk.</p>
+        </div>
+
+        <!-- 4 -->
+        <section id="topic-4" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">4</span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">How a Website Delivers a Picture</h2>
+            </div>
+
+            <div data-theory="4"></div>
+
+            <div class="space-y-3">
+                <div id="scene-image"></div>
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Follow a Picture</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Pick a product and watch the request, the code and the response.</p>
+                <div id="picture-shop"></div>
+            </div>
+        </section>
+
+        <!-- 5 -->
+        <section id="topic-5" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">5</span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">How Code Builds a Path</h2>
+            </div>
+
+            <div data-theory="5"></div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Join Two Parts</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Change the name and compare four ways of building the path.</p>
+                <div id="join-sim"></div>
+            </div>
+        </section>
+
+        <!-- 6 -->
+        <section id="topic-6" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">6</span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Many Spellings, One File</h2>
+            </div>
+
+            <div data-theory="6"></div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Same File or Not?</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Compare two paths in three ways.</p>
+                <div id="spelling-sim"></div>
+            </div>
+        </section>
+
+        <div class="pt-4">
+            <div class="text-sm font-semibold text-emerald-400">Part 3</div>
+            <h2 class="text-2xl font-extrabold text-white tracking-tight">How programs read text</h2>
+            <p class="text-sm text-slate-400 mt-1">A path is text, and programs treat text by simple rules.</p>
+        </div>
+
+        <!-- 7 -->
+        <section id="topic-7" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">7</span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">How Programs Check and Change Text</h2>
+            </div>
+
+            <div data-theory="7"></div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Text Functions</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Bright characters are the ones the function looks at.</p>
+                <div id="text-tools"></div>
+            </div>
+        </section>
+
+        <!-- 8 -->
+        <section id="topic-8" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">8</span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Decoding Happens in Layers</h2>
+            </div>
+
+            <div data-theory="8"></div>
+
+            <div class="space-y-3">
+                <div id="scene-decode"></div>
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Decode Layer by Layer</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Decode a text once, then again, and compare.</p>
+                <div id="decode-sim"></div>
+            </div>
+        </section>
+
+        <!-- 9 -->
+        <section id="topic-9" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">9</span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Where Text Ends</h2>
+            </div>
+
+            <div data-theory="9"></div>
+
+            <div class="space-y-3">
+                <div id="scene-memory"></div>
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Two Readers</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Put something between two words and see what each reader gets.</p>
+                <div id="text-end"></div>
+            </div>
+        </section>
+
+        <!-- Filled from theory.js by chapter-kit.js -->
+        <section id="chapter-summary"></section>
+        <section id="chapter-quiz"></section>
+
+        <div class="p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <a href="index.html" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700 transition-colors">‹ All modules</a>
+            <a href="module.html?module=path-traversal&lab=1" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-mono font-bold text-xs transition-all">Start the Path Traversal labs ›</a>
+        </div>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-8 text-center text-xs text-slate-500 font-mono mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>PSA Companion &bull; Foundational Learning Studio</div>
-            <a id="footer-cockpit-link" href="module.html?module=path-traversal&lab=1" class="text-emerald-400 hover:text-emerald-300 transition-colors">
-                Launch Single-Screen Lab Cockpit →
-            </a>
-        </div>
-    </footer>
+    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-8 text-center text-xs text-slate-500 font-mono mt-12">PSA Companion &bull; Path Traversal: Background</footer>
 
-    <!-- DYNAMIC LOADER SCRIPT -->
     <script type="module">
-        import { MODULE_REGISTRY } from './src/modules/registry.js?v=20261201a';
-        import { ConfinementBoundaryMotionGraphic } from './assets/motion-graphics/confinement-boundary.js?v=20261201a';
-        import { CommandInjectionMotionGraphic } from './assets/motion-graphics/command-injection-boundary.js?v=20261201a';
-        import { AccessControlMotionGraphic } from './assets/motion-graphics/access-control-boundary.js?v=20261201a';
+        import { ScenePlayer } from './assets/motion-graphics/scene-player.js?v=20261201b';
+        import { treeScene, walkScene, imageScene, decodeScene, memoryScene } from './assets/motion-graphics/path-scenes.js?v=20261203a';
+        import { FolderTour, PathReader, FolderWalker, PictureShop, JoinSim, SpellingSim, TextTools, DecodeSim, TextEndSim } from './src/modules/path-traversal/path-sims.js?v=20261203a';
+        import { startChapter } from './src/modules/web-fundamentals/chapter-kit.js?v=20261203a';
+        import { chapter } from './src/modules/path-traversal/theory.js?v=20261203a';
 
-        const params = new URLSearchParams(window.location.search);
-        const moduleSlug = params.get('module') || 'path-traversal';
-        const mod = MODULE_REGISTRY[moduleSlug] || MODULE_REGISTRY['path-traversal'];
+        startChapter(chapter);
 
-        const meta = mod.metadata;
-        const labs = mod.labs || [];
+        const scenes = { 'scene-tree': treeScene, 'scene-walk': walkScene, 'scene-image': imageScene, 'scene-decode': decodeScene, 'scene-memory': memoryScene };
+        Object.entries(scenes).forEach(([id, scene]) => new ScenePlayer(document.getElementById(id), scene));
 
-        // Update Nav & Head Titles
-        document.title = `PSA Companion // Understanding ${meta.name}`;
-        const navTitle = document.getElementById('nav-module-title');
-        if (navTitle) navTitle.textContent = meta.name;
-
-        // Update Cockpit Bridge Links
-        const cockpitUrl = `module.html?module=${moduleSlug}&lab=1`;
-        const headCockpitBtn = document.getElementById('header-launch-cockpit-btn');
-        const footCockpitBtn = document.getElementById('footer-cockpit-link');
-        if (headCockpitBtn) headCockpitBtn.href = cockpitUrl;
-        if (footCockpitBtn) footCockpitBtn.href = cockpitUrl;
-
-        // Mount Motion Graphic Component
-        const motionHostId = 'normal-motion-graphic-host';
-        let motionGraphic = null;
-        if (mod.motionGraphicType === 'command-injection-boundary') {
-            motionGraphic = new CommandInjectionMotionGraphic(motionHostId);
-        } else if (mod.motionGraphicType === 'access-control-boundary') {
-            motionGraphic = new AccessControlMotionGraphic(motionHostId);
-        } else {
-            motionGraphic = new ConfinementBoundaryMotionGraphic(motionHostId, {
-                trustedRoot: '/var/www/images/',
-                targetFile: '/etc/passwd',
-                normalFile: '218.png'
-            });
-        }
-        motionGraphic.render();
-
-        // Render Lab Roadmap Matrix
-        const matrixContainer = document.getElementById('roadmap-labs-grid');
-        if (matrixContainer && labs.length > 0) {
-            matrixContainer.innerHTML = labs.map((lab, idx) => {
-                const labCockpitUrl = `module.html?module=${moduleSlug}&lab=${idx + 1}`;
-                const levelColor = lab.level === 'APPRENTICE' 
-                    ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30' 
-                    : 'bg-purple-500/10 text-purple-400 border-purple-500/30';
-
-                return `
-                    <div class="p-5 rounded-xl bg-slate-950 border border-slate-800/90 hover:border-slate-700 flex flex-col justify-between transition-all group">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-2.5">
-                                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${levelColor}">
-                                    ${lab.level}
-                                </span>
-                                <span class="text-xs font-mono text-slate-500">LAB ${lab.number}</span>
-                            </div>
-                            <h3 class="text-sm font-bold text-slate-100 group-hover:text-emerald-400 transition-colors mb-2">
-                                ${lab.title}
-                            </h3>
-                            <div class="mb-4">
-                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300/90">
-                                    Filter: ${lab.filterBadge || 'Filter Bypass'}
-                                </span>
-                            </div>
-                        </div>
-
-                        <a href="${labCockpitUrl}"
-                            class="w-full py-2 px-3 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-emerald-500 text-slate-300 hover:text-slate-950 border border-slate-800 hover:border-emerald-500 transition-all">
-                            <span>Open in Cockpit →</span>
-                        </a>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Reading Progress Bar Tracker
-        window.addEventListener('scroll', () => {
-            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const progress = (window.scrollY / docHeight) * 100;
-            const bar = document.getElementById('reading-progress-bar');
-            if (bar) bar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
-        });
+        const sims = { 'folder-tour': FolderTour, 'path-reader': PathReader, 'folder-walker': FolderWalker, 'picture-shop': PictureShop, 'join-sim': JoinSim, 'spelling-sim': SpellingSim, 'text-tools': TextTools, 'decode-sim': DecodeSim, 'text-end': TextEndSim };
+        Object.entries(sims).forEach(([id, Sim]) => new Sim(document.getElementById(id)));
     </script>
 </body>
 

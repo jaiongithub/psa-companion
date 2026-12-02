@@ -16,6 +16,21 @@ export function escapeHtml(str) {
 export class QuizEngine {
     constructor(stateManager) {
         this.stateManager = stateManager;
+        this.optionOrders = {};
+    }
+
+    /** Shuffled once per question and kept while the page is open, so options do not jump around. */
+    getOptionOrder(lab, poolIdx) {
+        const key = `${lab.id}:${poolIdx}`;
+        if (!this.optionOrders[key]) {
+            const order = lab.quizPool[poolIdx].options.map((_, i) => i);
+            for (let i = order.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [order[i], order[j]] = [order[j], order[i]];
+            }
+            this.optionOrders[key] = order;
+        }
+        return this.optionOrders[key];
     }
 
     render(containerId, scoreLabelId, lab, onAnswer) {
@@ -43,7 +58,8 @@ export class QuizEngine {
             const hasAnswered = chosenIdx !== undefined;
             const isCorrect = chosenIdx === q.correctIndex;
 
-            const optionsHtml = q.options.map((opt, oIdx) => {
+            const optionsHtml = this.getOptionOrder(lab, poolIdx).map((oIdx, shownAt) => {
+                const opt = q.options[oIdx];
                 let btnClass = 'bg-slate-950 hover:bg-slate-800/80 border-slate-800 text-slate-300';
                 if (isCorrect) {
                     btnClass = oIdx === q.correctIndex
@@ -62,7 +78,7 @@ export class QuizEngine {
             ${isCorrect ? 'disabled' : ''}
             class="quiz-option-btn w-full text-left p-2.5 rounded-lg border text-xs transition-all flex items-start gap-2.5 ${btnClass}"
           >
-            <span class="font-mono font-bold text-slate-500 shrink-0">${String.fromCharCode(65 + oIdx)}.</span>
+            <span class="font-mono font-bold text-slate-500 shrink-0">${String.fromCharCode(65 + shownAt)}.</span>
             <span>${escapeHtml(opt)}</span>
           </button>
         `;

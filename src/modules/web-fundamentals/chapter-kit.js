@@ -1,6 +1,6 @@
 /**
  * Chapter Kit
- * Turns a chapter's content file (theory/chapter-N.js) into the parts every chapter shares:
+ * Turns a page's content file (such as theory/chapter-N.js) into the parts every chapter shares:
  * definitions and explanations, "Go deeper" notes, a printable summary and the quick check.
  * Content files are written by us, so their text may contain simple HTML such as <code>.
  */
@@ -11,6 +11,9 @@ const BADGE_ID = 'chapter-quiz-badge';
 const SCORE_LOOK = 'px-2.5 py-1 rounded text-xs font-mono font-bold whitespace-nowrap bg-slate-800 text-slate-300 border border-slate-700';
 const CODE_LOOK = '[&_code]:font-mono [&_code]:text-cyan-300 [&_code]:break-words';
 const PASSED_LOOK = 'px-2.5 py-1 rounded text-xs font-mono font-bold whitespace-nowrap bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+/** chapter.number is optional: pages outside Web Fundamentals have only a title. */
+const fullTitle = chapter => (chapter.number ? `Chapter ${chapter.number}: ${chapter.title}` : chapter.title);
 
 export function startChapter(chapter, { onPass = () => {} } = {}) {
     document.getElementById('byte-hero-host').innerHTML = renderCompanionSvg({ mood: 'briefing', width: 90, height: 100 });
@@ -76,7 +79,7 @@ function renderSummary(host, chapter) {
     host.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Chapter Summary</h2>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">${chapter.number ? 'Chapter Summary' : 'Summary'}</h2>
                 <p class="text-sm text-slate-400 mt-1">Every definition and key term in one place, for revision.</p>
             </div>
             <button type="button" data-print class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white">Print this summary</button>
@@ -97,9 +100,9 @@ function printSummary(chapter) {
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;width:0;height:0;border:0';
     frame.title = 'Printable summary';
-    frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Chapter ${chapter.number}: ${chapter.title}</title>
+    frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${fullTitle(chapter)}</title>
         <style>body{font:11pt/1.45 sans-serif;margin:1.5cm;color:#000}h1{font-size:18pt}h2{font-size:12.5pt;margin:14pt 0 3pt}p,ul{margin:3pt 0}section{break-inside:avoid}</style></head>
-        <body><h1>Chapter ${chapter.number}: ${chapter.title}</h1>
+        <body><h1>${fullTitle(chapter)}</h1>
         ${Object.entries(chapter.sections).map(([id, s]) => `<section><h2>${id} ${s.title}</h2><p>${s.definition}</p>${s.terms ? `<ul>${s.terms.map(([t, m]) => `<li><b>${t}</b>: ${m}</li>`).join('')}</ul>` : ''}</section>`).join('')}
         </body></html>`;
     frame.onload = () => {
@@ -146,7 +149,7 @@ class ChapterQuiz {
                     <div data-mascot class="w-12 h-12 flex items-center justify-center shrink-0"></div>
                     <div>
                         <h2 class="text-lg font-bold text-white tracking-tight">Quick Check</h2>
-                        <p class="text-sm text-slate-400">Get all ${this.questions.length} right to pass this chapter. You can change your answers.</p>
+                        <p class="text-sm text-slate-400">Get all ${this.questions.length} right to pass${this.chapter.number ? ' this chapter' : ''}. You can change your answers.</p>
                     </div>
                 </div>
                 <span id="${BADGE_ID}" class="${SCORE_LOOK}">Score: 0 / ${this.questions.length}</span>

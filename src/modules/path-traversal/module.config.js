@@ -1,47 +1,56 @@
 /**
  * Path Traversal Module Configuration
  * Domain: Directory & Path Traversal
- * Contains 6 sequentially numbered PortSwigger Academy labs with illustrative backend models and quiz questions.
+ * 6 progressive labs aligned with PortSwigger Academy, pairing plain-English explanations,
+ * step-by-step ScenePlayer motion graphics, non-spoiler exploration probes, and stepped hints.
  */
 import { safeUrlDecode, resolvePosixPath } from '../../engines/posix-vfs-engine.js?v=20261201a';
+import {
+    lab1DirectJoinScene,
+    lab2AbsoluteBypassScene,
+    lab3SinglePassStripScene,
+    lab4DoubleDecodeScene,
+    lab5PrefixCheckScene,
+    lab6NullByteScene
+} from '../../../assets/motion-graphics/path-cockpit-scenes.js?v=20261204a';
 
 export const moduleMetadata = {
     slug: 'path-traversal',
     name: 'Directory & Path Traversal',
-    tagline: 'Arbitrary filesystem access vulnerabilities & path canonicalization flaws',
+    tagline: 'Reading files outside a website\'s intended folder when paths are not checked safely',
     category: 'Server-Side Vulnerabilities',
     difficulty: 'PRACTITIONER',
     labCount: 6,
     commonMission: {
         title: 'Common Mission Objective',
         badge: 'ALL LABS',
-        description: 'Escape the confined web root <code class="text-amber-300 bg-slate-950 px-1.5 py-0.5 rounded">/var/www/images/</code> and read the target POSIX file:',
+        description: 'Escape the web images folder <code class="text-amber-300 bg-slate-950 px-1.5 py-0.5 rounded">/var/www/images/</code> and read:',
         targetPath: '/etc/passwd',
-        targetLabel: 'POSIX TARGET'
+        targetLabel: 'TARGET FILE'
     }
 };
 
 export const fundamentals = {
-    title: 'Fundamentals & Normal Behavior',
-    subtitle: 'Core concepts, POSIX filesystem invariants, and real-world analogies',
+    title: 'How Paths Work',
+    subtitle: 'Core ideas you met on the Background page',
     pillars: [
         {
             number: '01',
-            title: 'Why Path Traversal Occurs',
+            title: 'Text Gluing vs. Real Folders',
             color: 'text-sky-400',
-            description: 'Path traversal arises from an <strong>impedance mismatch</strong>: application code performs lexical string concatenation (e.g. <code>base + filename</code>), but the operating system resolves semantic filesystem inodes. An input like <code>../../../etc/passwd</code> textually begins with the base directory, yet semantically climbs directly to system root.'
+            description: 'Apps often glue a folder name and user text together (for example <code>/var/www/images/</code> + your input). The operating system then walks each <code>..</code> move step by step, even if those moves walk out of the starting folder.'
         },
         {
             number: '02',
-            title: 'The Corporate Archive Analogy',
+            title: 'The Archive Clerk Analogy',
             color: 'text-emerald-400',
-            description: 'Imagine asking an archivist stationed in the basement <em>Public Brochure Archive</em> (<code>/var/www/images/</code>) for a file. If you request <em>"Exit room, walk up 3 flights, open HR Payroll"</em> (<code>../../../etc/passwd</code>), a careless clerk follows the directional parent steps literally, walks out of the basement, and hands you confidential executive records.'
+            description: 'Imagine asking a clerk in a basement brochure room for a file, but writing "go up three flights of stairs, then open the staff office" on the slip. A careless clerk follows the directions literally instead of checking whether the file belongs in the basement.'
         },
         {
             number: '03',
-            title: 'POSIX Root Ceiling Invariance',
+            title: 'Stopping at the Root',
             color: 'text-amber-400',
-            description: 'In Unix/POSIX filesystems, the root directory <code>/</code> is its own parent: <code>/.. == /</code>. Climbing above root safely halts at root. Because excessive <code>../</code> tokens simply clamp at <code>/</code>, attackers can reliably reach system configuration files without knowing the exact folder depth of the web root.'
+            description: 'On Linux, <code>/</code> is the top folder with nothing above it. Stepping up with <code>..</code> while already at <code>/</code> stays right at <code>/</code> without an error, so extra <code>../</code> steps reliably land at the top.'
         }
     ]
 };
@@ -55,35 +64,42 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-simple',
         filterBadge: 'NO FILTER',
         backendFile: 'image_loader.py',
-        storyChapter: 'Chapter 1: The Careless Developer & The Open Door',
-        storyTitle: 'Zero Defenses: Direct String Concatenation',
-        objective: 'Escape the /var/www/images/ folder using "../" directory climbing sequences to read "/etc/passwd".',
+        storyChapter: 'Chapter 1: The Open Back Door',
+        storyTitle: 'Direct Gluing With Zero Checks',
+        objective: 'Read /etc/passwd even though the shop only expects a picture name inside /var/www/images/.',
         sandboxGoal: 'Read /etc/passwd',
-        storyBridge: 'Welcome aboard, security researcher! Our target is an internal image delivery service. The developers were in a hurry to launch and assumed users would only ever request legitimate image filenames like 218.png. They simply glued whatever filename we pass directly onto /var/www/images/ without a single check! Let\'s show them why trusting user input is fatal by walking straight into /etc/passwd.',
-        defenderReaction: 'Dev Log: "Why would anyone type anything except a filename? It works on my machine!"',
+        storyBridge: 'An online shop loads product photos using ?filename=218.png. To keep things simple, the developer glued whatever text arrives straight onto /var/www/images/ without checking where the final path ends up. Watch the step-by-step animation below, try a few small probes, and see how far you can climb.',
+        defenderReaction: 'Dev Note: "The page only asks for filenames like 218.png. Why add extra checks?"',
         companionDialogue: {
-            briefing: 'Welcome, operative! The developers left the front door wide open. Stack three "../" tokens to climb out of the basement folder into /etc/passwd!',
-            solved: 'Boom! Direct hit! /etc/passwd exfiltrated. The developers have no idea what just hit them. Answer the quiz to claim your readiness badge!',
-            blocked: 'Wait! This lab has no filters. If you didn\'t reach /etc/passwd, double check your climb depth!'
+            briefing: 'The app glues your input straight onto /var/www/images/. Check the folder tree on the left and figure out how many steps up reach /etc/passwd.',
+            solved: 'Nice work! You climbed straight out of /var/www/images/ and read /etc/passwd. Now try the 2 quick questions below.',
+            blocked: 'There are no filters here—if you did not reach /etc/passwd, check the Mutation Steps tab to see where your path landed!'
         },
-        vulnerabilitySummary: 'The application appends the user-supplied filename directly to the base directory path without any validation or filtering. By inserting parent directory tokens (../../../), an attacker can escape the web folder and read sensitive operating system files like /etc/passwd.',
-        labAnalogy: 'Asking an archive clerk stationed in a basement brochure room for documents, but including instructions to climb the stairs out of the room into the executive suite.',
+        vulnerabilitySummary: 'The app glues the user-supplied filename straight onto /var/www/images/ and opens the result. It never checks whether parent-folder moves (..) walk out of the images folder.',
+        labAnalogy: 'Handing a basement clerk a slip that says "walk out the door, go upstairs, and open the staff list" instead of giving a brochure name.',
         bullets: [
-            'The server appends the user-supplied <code>filename</code> directly onto <code>/var/www/images/</code> without any filtering.',
-            'In operating systems, <code>../</code> tells the filesystem to step up one directory level.',
-            'Repeating <code>../</code> three times climbs out of <code>/var/www/images/</code> to the root <code>/</code>, granting access to <code>/etc/passwd</code>.'
+            'The server glues <code>filename</code> directly onto <code>/var/www/images/</code>.',
+            'Each <code>../</code> tells the operating system to move up one parent folder.',
+            'Look at how many folders deep <code>/var/www/images/</code> sits below <code>/</code> before aiming for your target.'
         ],
-        hint: 'The web folder is 3 levels deep (/var/www/images/). Supply three "../" segments to reach the root, then specify etc/passwd.',
+        scene: lab1DirectJoinScene,
+        sceneCue: 'how gluing ../ onto /var/www/images/ lets the server walk out of the images folder into another one.',
+        hints: [
+            'Click the "../html/index.php" probe first to watch the tree marker step up out of "images" into "www" and over into "html".',
+            'Count the folders between /var/www/images/ and the root /: images (1), www (2), var (3).',
+            'Climb up three levels from /var/www/images/ to reach /, then add etc/passwd.'
+        ],
+        hint: 'Count the folders between /var/www/images/ and /, climb up with "../", then enter etc/passwd.',
         probes: [
             { label: '218.png', value: '218.png' },
             { label: '../', value: '../' },
             { label: '../html/index.php', value: '../html/index.php' },
-            { label: '⚡ ../../../etc/passwd', value: '../../../etc/passwd', isExploit: true }
+            { label: 'missing.png', value: 'missing.png' }
         ],
         codeLines: [
             { num: 1, code: 'def get_image(request):', active: true },
             { num: 2, code: '    filename = url_decode(request.args.get("filename"))', active: true },
-            { num: 3, code: '    # Direct string concatenation without path verification', active: false, comment: true },
+            { num: 3, code: '    # Glues input onto the folder with zero path checks', active: false, comment: true },
             { num: 4, code: '    full_path = "/var/www/images/" + filename', active: true },
             { num: 5, code: '    return os_read_file(full_path)', active: true }
         ],
@@ -96,8 +112,8 @@ export const labs = [
                 steps: [
                     { label: '1. Decoded Input', value: decoded, highlight: decoded !== rawInput },
                     { label: '2. Filter Check', value: 'None (Direct pass-through)', status: 'bypassed' },
-                    { label: '3. Concatenated Path', value: joined, highlight: true },
-                    { label: '4. Canonical OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
+                    { label: '3. Glued Path', value: joined, highlight: true },
+                    { label: '4. Final OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
                 ],
                 filterSummary: 'NO FILTER',
                 joinedPath: joined,
@@ -109,54 +125,54 @@ export const labs = [
         },
         quizPool: [
             {
-                question: 'Why does /var/www/images/../../../etc/passwd resolve to /etc/passwd?',
+                question: 'Why does /var/www/images/../../../etc/passwd open /etc/passwd?',
                 options: [
-                    'The web server automatically redirects unknown images to /etc/',
-                    'Each "../" steps up one directory (images -> www -> var -> /)',
-                    'The plus (+) operator strips /var/www/images/ when a dot is present'
+                    'The server redirects unknown images to /etc/',
+                    'Each "../" steps up one folder (images → www → var → /)',
+                    'A dot makes the server ignore /var/www/images/'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Three "../" segments step up out of images, www, and var, landing directly at the root directory "/".'
+                explanation: 'Three "../" steps climb out of images, www, and var to reach the root "/", then enter etc/passwd.'
             },
             {
-                question: 'What happens in POSIX if you include extra "../" segments beyond root (e.g., 6 levels up)?',
+                question: 'What happens on Linux if you include extra "../" steps past the root (such as 6 instead of 3)?',
                 options: [
-                    'The OS throws a segmentation fault and crashes',
-                    'The request is rejected with HTTP 400 Bad Request',
-                    'Root "/" is its own parent, so extra "../" safely stay at "/"'
+                    'The server crashes immediately',
+                    'The browser rejects the URL with 400',
+                    'Root "/" has no parent above it, so extra "../" simply stay at "/"'
                 ],
                 correctIndex: 2,
-                explanation: 'Correct! In Unix/Linux, "/.." resolves to "/", making extra "../" sequences reliable when directory depth is unknown.'
+                explanation: 'On Linux, ".." at "/" stays at "/", so extra climbing steps safely land at root.'
             },
             {
-                question: 'Which HTTP error code typically indicates your traversal path landed on a directory rather than a file?',
+                question: 'Which HTTP error often appears when a path lands on a folder instead of a file?',
                 options: [
-                    'HTTP 500 Internal Server Error (EISDIR: illegal operation on a directory)',
+                    'HTTP 500 Internal Server Error (cannot read a folder as a file)',
                     'HTTP 201 Created',
                     'HTTP 304 Not Modified'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Trying to read a directory with a file-read syscall raises EISDIR, commonly surfacing as a 500 error.'
+                explanation: 'Trying to open a directory with a file-read function triggers an error (such as EISDIR), often returning 500.'
             },
             {
-                question: 'What is the most reliable programmatic fix against basic directory traversal?',
+                question: 'What is the safest way for code to stop path traversal after building a path?',
                 options: [
-                    'Hide the filename parameter inside a POST body',
-                    'Resolve the canonical realpath and verify it starts with the intended base directory',
+                    'Move the filename parameter into a POST request',
+                    'Resolve the canonical real path and check that it still starts with the intended base folder',
                     'Replace spaces with underscores'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Canonicalization collapses all ".." segments first so you can assert the final path stays inside the base directory.'
+                explanation: 'Canonicalizing collapses all ".." steps first so you can verify the final path stays inside the allowed folder.'
             },
             {
-                question: 'Why do web applications often use a parameter like ?filename=218.png instead of direct static URLs?',
+                question: 'Why do websites sometimes serve pictures via ?filename=218.png instead of a direct link?',
                 options: [
-                    'To enforce access control, logging, or dynamic storage lookups before streaming file bytes',
-                    'Because HTML <img> tags cannot load PNG files directly',
-                    'To prevent search engines from indexing images'
+                    'So backend code can check permissions, count downloads, or fetch files from private storage',
+                    'Because browsers cannot show PNG images otherwise',
+                    'To hide the page title'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Applications often route file reads through backend handlers to check permissions or fetch from private storage.'
+                explanation: 'Routing file downloads through code lets the app check access rules or fetch files outside the public web folder.'
             }
         ]
     },
@@ -169,30 +185,37 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-absolute-path-bypass',
         filterBadge: 'BLOCKS ../',
         backendFile: 'image_loader.js',
-        storyChapter: 'Chapter 2: The Panicked Patch & The Forgotten Elevator',
-        storyTitle: 'Naive Blacklist: Blocking Traversal Sequences',
-        objective: 'Bypass the "../" blocklist by supplying a root-anchored absolute path ("/etc/passwd") that discards the base folder.',
+        storyChapter: 'Chapter 2: The Locked Stairs, Open Elevator',
+        storyTitle: 'Blocking Climbing Steps Only',
+        objective: 'Read /etc/passwd now that the server blocks any input containing "../" or "..\\".',
         sandboxGoal: 'Read /etc/passwd',
-        storyBridge: 'Alert! The sysadmin noticed our ../../../etc/passwd requests in the server logs from Lab 1 and sounded the emergency alarm! The developer hastily rushed out a patch: "Contains ../? BLOCKED!" They patted themselves on the back and went to lunch, thinking their server is bulletproof... ha ha! But they don\'t realize that standard path resolution functions (like path.resolve) reset straight to the root filesystem whenever a path starts with a leading slash "/"! They locked the staircase, but left the express elevator wide open!',
-        defenderReaction: 'Dev Log: "Hah! I added a check for ../! Attackers can never climb directories now! We are 100% secure!"',
+        storyBridge: 'After Lab 1, the developer spotted "../" in the logs and rushed out a blocklist: if an input contains "../" or "..\\", return 403 Forbidden! At the same time, they switched from string gluing to path.resolve(). Look closely at Line 7 of the backend code and the animation below—what happens when a path starts with a leading slash instead of dots?',
+        defenderReaction: 'Dev Note: "We block every ../ sequence now. Nobody can climb out of the images folder!"',
         companionDialogue: {
-            briefing: 'They blocked "../", thinking they outsmarted us! But what happens if you supply an absolute path starting with "/"? Let\'s show them why naive blocklists fail!',
-            solved: 'Haha, look at that! The server discarded /var/www/images/ completely and handed us root files! Another naive blocklist crushed!',
-            blocked: 'Aha! Their new filter caught your "../" climb! Remember their patch: avoid relative climbing. How else can you specify a POSIX file path?'
+            briefing: 'Relative climbing with "../" is blocked with 403. Read Line 7 carefully: how does path.resolve() treat an input that starts at the root?',
+            solved: 'Got it! Because your path started with "/", path.resolve() threw away /var/www/images/ and went straight to the file from root!',
+            blocked: 'Blocked by Line 3! Your input contained "../". You cannot climb upward—think of a way to name the target directly without any "..".'
         },
-        vulnerabilitySummary: 'The application explicitly blocks relative climbing tokens like "../", but standard path resolution functions (like path.resolve or os.path.join) reset to the computer root whenever an argument begins with a leading slash "/". Supplying an absolute path like "/etc/passwd" completely bypasses the filter.',
-        labAnalogy: 'The building guard blocks visitors from walking up the basement staircase, but leaves the elevator button to the executive suite completely unlocked.',
+        vulnerabilitySummary: 'The app blocks "../" and "..\\", stopping relative climbs. However, path.resolve() discards the base folder completely whenever the input starts with a leading slash "/", jumping straight from the computer\'s root.',
+        labAnalogy: 'Locking the basement staircase while leaving the express elevator to every floor wide open.',
         bullets: [
-            'The application checks for and blocks any input containing <code>../</code> or <code>..\\</code>.',
-            'However, it neglects to check whether the input begins with a leading slash <code>/</code> (an absolute path).',
-            'Many standard filesystem functions discard the base directory whenever an absolute path is provided.'
+            'Line 3 rejects any input containing <code>../</code> or <code>..\\</code> with 403 Forbidden.',
+            'In Topic 5 of Background, you saw how <code>path.resolve(base, input)</code> treats an <strong>absolute path</strong>.',
+            'When <code>input</code> begins with <code>/</code>, the base folder <code>/var/www/images/</code> is dropped completely.'
         ],
-        hint: 'Since "../" is blocked, avoid relative climbing. Pass a full absolute path starting with a leading slash "/".',
+        scene: lab2AbsoluteBypassScene,
+        sceneCue: 'what the guard blocks, and what happens to /var/www/images/ when an input begins with a slash.',
+        hints: [
+            'Test the "../html/index.php" probe to confirm Line 3 blocks any "../". Then test "/var/www/images/218.png".',
+            'Notice that starting with "/" does not use "../" at all, so Line 3 lets it pass straight to path.resolve() on Line 7.',
+            'Pass the exact absolute path of the target file starting with a leading "/".'
+        ],
+        hint: 'Avoid "../" completely. Pass an absolute path starting with "/".',
         probes: [
             { label: '218.png', value: '218.png' },
-            { label: '../etc/passwd', value: '../etc/passwd' },
+            { label: '../html/index.php', value: '../html/index.php' },
             { label: '/var/www/images/218.png', value: '/var/www/images/218.png' },
-            { label: '⚡ /etc/passwd', value: '/etc/passwd', isExploit: true }
+            { label: '/var/www/html/index.php', value: '/var/www/html/index.php' }
         ],
         codeLines: [
             { num: 1, code: 'function getImage(req, res) {', active: true },
@@ -200,7 +223,7 @@ export const labs = [
             { num: 3, code: '  if (filename.includes("../") || filename.includes("..\\\\")) {', active: true },
             { num: 4, code: '    return res.status(403).send("Blocked: Traversal sequence detected");', active: false },
             { num: 5, code: '  }', active: true },
-            { num: 6, code: '  // path.resolve resets to root if filename starts with a leading "/"', active: false, comment: true },
+            { num: 6, code: '  // Leading "/" makes path.resolve() discard the base folder', active: false, comment: true },
             { num: 7, code: '  const fullPath = path.resolve("/var/www/images/", filename);', active: true },
             { num: 8, code: '  return fs.readFileSync(fullPath);', active: true }
         ],
@@ -213,8 +236,8 @@ export const labs = [
                     steps: [
                         { label: '1. Decoded Input', value: decoded },
                         { label: '2. Sequence Check', value: 'BLOCKED: Contains "../" pattern', status: 'blocked' },
-                        { label: '3. Concatenated Path', value: 'Execution halted at Line 4' },
-                        { label: '4. Canonical OS Path', value: 'N/A (HTTP 403 Forbidden)' }
+                        { label: '3. Resolved Path', value: 'Execution halted at Line 4' },
+                        { label: '4. Final OS Path', value: 'N/A (HTTP 403 Forbidden)' }
                     ],
                     filterSummary: 'BLOCKED (../)',
                     joinedPath: 'BLOCKED',
@@ -233,8 +256,8 @@ export const labs = [
                 steps: [
                     { label: '1. Decoded Input', value: decoded },
                     { label: '2. Sequence Check', value: 'PASSED (No "../" found)', status: 'bypassed' },
-                    { label: '3. Resolved Path', value: joined, highlight: decoded.startsWith('/') },
-                    { label: '4. Canonical OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
+                    { label: '3. path.resolve() Output', value: joined, highlight: decoded.startsWith('/') },
+                    { label: '4. Final OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
                 ],
                 filterSummary: 'PASSED (NO ../)',
                 joinedPath: joined,
@@ -249,51 +272,51 @@ export const labs = [
                 question: 'Why does path.resolve("/var/www/images/", "/etc/passwd") ignore /var/www/images/?',
                 options: [
                     'Because /etc/passwd has no file extension',
-                    'In path resolution APIs, a leading "/" resets the path directly to root',
-                    'The web server automatically strips the base folder on errors'
+                    'Because a leading "/" tells path.resolve() the second path is absolute from root',
+                    'Because the web server removes /var/www/images/ on every request'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Standard path resolve helpers treat any argument starting with "/" as an absolute root path, discarding prior base segments.'
+                explanation: 'Path resolve and join helpers treat a leading "/" as an absolute path, dropping earlier folder arguments.'
             },
             {
-                question: 'How should developers properly defend against both relative and absolute path injection?',
+                question: 'How should code defend against both relative climbing and absolute path bypasses?',
                 options: [
-                    'Block both "../" and leading "/" using regex',
-                    'Canonicalize the final path and verify it starts with the intended base directory "/var/www/images/"',
-                    'Convert the filename to lowercase before opening'
+                    'Block "../" and "/" separately with string checks',
+                    'Resolve the final canonical path first, then verify it starts with "/var/www/images/"',
+                    'Convert the filename to lowercase'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Resolving the canonical realpath and asserting `canonicalPath.startsWith("/var/www/images/")` defeats all traversal tricks.'
+                explanation: 'Checking startsWith("/var/www/images/") AFTER canonicalizing defeats both ".." climbing and leading "/" resets.'
             },
             {
-                question: 'Why do blacklist filters (like blocking "../") frequently fail in web security?',
+                question: 'Why do simple blocklist filters (like blocking "../") often fail?',
                 options: [
-                    'Blacklists only work on Linux servers',
-                    'Attackers can use alternative path representations (like absolute paths or encodings) not anticipated by the blocklist',
-                    'Blacklists slow down database queries'
+                    'Blocklists only work on Windows',
+                    'Other valid inputs (like leading "/" or encodings) can achieve the same effect without matching the blocked word',
+                    'Blocklists slow down the database'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Denylists fail whenever an input achieves the same OS behavior without matching the exact blocked substring.'
+                explanation: 'A blocklist only catches the exact pattern it knows about, missing alternative ways to name the same file.'
             },
             {
                 question: 'In Python, what does os.path.join("/var/www/images/", "/etc/hosts") return?',
                 options: [
                     '"/var/www/images/etc/hosts"',
-                    '"/etc/hosts" (any component starting with "/" discards all previous components)',
-                    'It raises a ValueError exception'
+                    '"/etc/hosts" (the leading "/" drops the base folder)',
+                    'It raises an error'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Python’s os.path.join exhibits the exact same root-reset behavior when an argument begins with "/".'
+                explanation: 'Python\'s os.path.join behaves the same way: an absolute second part replaces the first.'
             },
             {
-                question: 'What safe design pattern avoids user-controlled filesystem paths altogether?',
+                question: 'Which design avoids letting users pass filesystem paths altogether?',
                 options: [
-                    'Mapping opaque IDs (e.g., ?image_id=218) to hardcoded filenames in a database or lookup table',
-                    'Base64-encoding the file path in the URL',
-                    'Using HTTP POST instead of GET'
+                    'Using simple IDs (such as ?image=218) mapped to fixed filenames on the server',
+                    'Encoding the filename in Base64',
+                    'Switching from GET to POST'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Indirection via opaque database IDs eliminates user-supplied path strings from ever reaching filesystem APIs.'
+                explanation: 'Looking up an ID in a fixed table or database ensures user text never becomes part of a filesystem path.'
             }
         ]
     },
@@ -304,37 +327,44 @@ export const labs = [
         level: 'PRACTITIONER',
         title: 'File path traversal, traversal sequences stripped non-recursively',
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-sequences-stripped-non-recursively',
-        filterBadge: 'STRIP ../ (1x)',
+        filterBadge: 'STRIP ../ (1 PASS)',
         backendFile: 'sanitize.php',
-        storyChapter: 'Chapter 3: The Broken Paper Shredder',
-        storyTitle: 'Sanitization Anti-Pattern: Single-Pass Non-Recursive Strip',
-        objective: 'Outsmart the single-pass "../" remover using nested sequences ("....//") so the stripped inner token reforms live "../" steps to read "/etc/passwd".',
+        storyChapter: 'Chapter 3: The Single-Pass Shredder',
+        storyTitle: 'Stripping "../" Once in One Sweep',
+        objective: 'Read /etc/passwd even though the server deletes every "../" it sees in a single pass.',
         sandboxGoal: 'Read /etc/passwd',
-        storyBridge: 'Total chaos in the dev sprint! After our absolute path bypass in Lab 2, management demanded a complete overhaul. A junior developer suggested: "Why don\'t we just strip and delete ../ from their input with str_replace()?" Brilliant idea, right? WRONG! Their sanitizer only runs once in a single non-recursive pass. If we nest a traversal token inside another—like "....//"—their filter dutifully shreds the inner "../", pulling the outer dots and slash together like an accordion to reconstruct a brand new "../"! They built a shredder that pieces the attack back together for us!',
-        defenderReaction: 'Dev Log: "I replaced ../ with an empty string! Even if they type ../, it vanishes into thin air! Unhackable!"',
+        storyBridge: 'Smarting from Lab 2, the team rewrote the endpoint in PHP and added str_replace("../", "", $raw) to delete any "../" or "..\\" instead of using path.resolve(). Wait: str_replace() only sweeps through the text ONCE from left to right. Watch what happens when one "../" hides inside another.',
+        defenderReaction: 'Dev Note: "I delete every ../ with str_replace(). Even if someone sends ../../../, it gets wiped clean!"',
         companionDialogue: {
-            briefing: 'The devs think deleting "../" once saves them. Nest your payload! When they delete the middle "../" from "....//", the outer characters snap together into a lethal climb!',
-            solved: 'Magnificent! The single-pass filter reassembled our payload for us! That is why mutating user input is a dangerous anti-pattern. Take the quiz and advance!',
-            blocked: 'Caught! If you sent plain "../", their shredder erased it. You need to nest it ("....//") so the deletion creates the "../" you need!'
+            briefing: 'The shredder sweeps left-to-right once and deletes "../". What happens if you hide "../" inside extra dots and slashes so deleting the middle leaves a new "../" behind?',
+            solved: 'Clean! The shredder cut out the middle and accidentally snapped the remaining characters into working "../" steps!',
+            blocked: 'Wait—it looks like your "../" got wiped out. Check Mutation Steps (Step 2) to see what remained after str_replace()!'
         },
-        vulnerabilitySummary: 'The application attempts to clean inputs by stripping "../" once in a single non-recursive pass. When an attacker sends nested sequences like "....//", removing the middle "../" causes the outer characters to collapse inwards and reform a live "../" traversal token.',
-        labAnalogy: 'Cutting the middle out of an accordion sandwich: when the center slice is pulled out, the two ends snap together into the exact same shape.',
+        vulnerabilitySummary: 'The app cleans input by removing "../" once in a single pass. If you wrap one "../" inside extra dots and slashes, deleting the inner "../" pulls the outer characters together into a fresh, active "../".',
+        labAnalogy: 'Cutting the middle slice out of a folded ribbon—the two ends snap together into the exact pattern you wanted to remove.',
         bullets: [
-            'Instead of blocking, the server attempts to clean input by stripping <code>../</code> once (single pass).',
-            'Because the strip only runs once, nested patterns like <code>....//</code> collapse into valid <code>../</code> sequences.',
-            'Wrapping a traversal token inside another leaves an intact <code>../</code> after the inner part is deleted.'
+            'Instead of blocking, Line 4 removes <code>../</code> once using <code>str_replace()</code>.',
+            'A single pass reads left to right and never re-checks the string it just created.',
+            'Try nesting characters around <code>../</code> and inspect <strong>Mutation Steps</strong> (Step 2) to see what survives.'
         ],
-        hint: 'If the server deletes "../" once from the middle of a nested sequence, the outer characters collapse together into "../".',
+        scene: lab3SinglePassStripScene,
+        sceneCue: 'what stays behind after the middle "../" drops out of "....//".',
+        hints: [
+            'Click the "../etc/hosts" probe and look at Mutation Steps Step 2: every "../" vanished, leaving just "etc/hosts".',
+            'Now click "....//html/index.php" and check Step 2: removing the middle "../" from "....//" leaves ".." + "/" = "../"!',
+            'Repeat that nested pattern enough times to climb out of /var/www/images/ (3 levels) and read /etc/passwd.'
+        ],
+        hint: 'Nest "../" inside extra dots and slashes (like ....//) so removing the inner "../" leaves a working "../" behind.',
         probes: [
             { label: '218.png', value: '218.png' },
-            { label: '../etc/passwd', value: '../etc/passwd' },
-            { label: '....//etc/hosts', value: '....//etc/hosts' },
-            { label: '⚡ ....//....//....//etc/passwd', value: '....//....//....//etc/passwd', isExploit: true }
+            { label: '../etc/hosts', value: '../etc/hosts' },
+            { label: '....//html/index.php', value: '....//html/index.php' },
+            { label: '..././html/index.php', value: '..././html/index.php' }
         ],
         codeLines: [
             { num: 1, code: '<?php', active: true },
             { num: 2, code: '$raw = urldecode($_GET["filename"]);', active: true },
-            { num: 3, code: '// Single-pass non-recursive string removal flaw', active: false, comment: true },
+            { num: 3, code: '// Removes "../" only once (single pass)', active: false, comment: true },
             { num: 4, code: '$sanitized = str_replace("../", "", $raw);', active: true },
             { num: 5, code: '$path = "/var/www/images/" . $sanitized;', active: true },
             { num: 6, code: 'readfile($path);', active: true }
@@ -345,19 +375,27 @@ export const labs = [
             const joined = '/var/www/images/' + sanitized;
             const { canonical, traversalSteps } = resolvePosixPath(joined);
 
+            let companionMessage = null;
+            if (canonical !== '/etc/passwd' && decoded.includes('../') && !sanitized.includes('../')) {
+                companionMessage = `The single-pass shredder erased your "../", leaving "${sanitized}". Watch the animation above to see how to make "../" survive Step 2!`;
+            } else if (sanitized.includes('../') && canonical !== '/etc/passwd') {
+                companionMessage = `Nice—your nested pattern survived Step 2 as "${sanitized}", resolving to ${canonical}! Now adjust the depth and target file.`;
+            }
+
             return {
                 steps: [
                     { label: '1. Decoded Input', value: decoded },
                     { label: '2. After str_replace()', value: sanitized, highlight: sanitized !== decoded, status: sanitized.includes('../') ? 'bypassed' : 'neutral' },
-                    { label: '3. Concatenated Path', value: joined },
-                    { label: '4. Canonical OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
+                    { label: '3. Glued Path', value: joined },
+                    { label: '4. Final OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
                 ],
                 filterSummary: sanitized !== decoded ? 'STRIPPED (1 PASS)' : 'NO CHANGE',
                 joinedPath: joined,
                 canonicalPath: canonical,
                 traversalSteps,
                 activeLines: [1, 2, 4, 5, 6],
-                blocked: false
+                blocked: false,
+                companionMessage
             };
         },
         quizPool: [
@@ -365,51 +403,51 @@ export const labs = [
                 question: 'What does a single-pass replace("../", "") turn "....//" into?',
                 options: [
                     'An empty string ""',
-                    '"../" (the middle "../" is removed, joining the remaining ".." and "/")',
+                    '"../" (removing the middle "../" leaves the outer ".." and "/")',
                     '"...."'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! In "....//", indices 2..4 form "../". Removing those 3 characters leaves indices 0..1 ("..") + index 5 ("/") = "../".'
+                explanation: 'In "....//", the middle 3 characters are "../". Deleting them leaves ".." + "/" = "../".'
             },
             {
-                question: 'Would "..././" also bypass a single-pass replace("../", "") filter?',
+                question: 'Would "..././" also survive a single-pass replace("../", "") filter?',
                 options: [
-                    'Yes — removing the inner "../" leaves ".." + "/" = "../"',
-                    'No — dots cannot be separated by slashes',
+                    'Yes — deleting the inner "../" leaves ".." + "/" = "../"',
+                    'No — dots cannot sit between slashes',
                     'Only on Windows servers'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Both "....//" and "..././" collapse into "../" after a single non-recursive strip.'
+                explanation: 'Both "....//" and "..././" collapse into "../" after one pass removes the inner "../".'
             },
             {
-                question: 'Why is mutating/sanitizing user input generally riskier than rejecting invalid input?',
+                question: 'Why is editing user input often riskier than rejecting bad input?',
                 options: [
-                    'String replacement uses too much CPU',
-                    'Sanitization can inadvertently construct dangerous character sequences that were not present in the original input',
-                    'PHP does not support string replacement'
+                    'String replacement uses too much memory',
+                    'Removing substrings in place can accidentally create dangerous sequences that were not there before',
+                    'PHP cannot repeat loops'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Modifying input in place often creates new attack payloads once the stripped characters are removed.'
+                explanation: 'Mutating text can stitch remaining characters together into the very sequence you tried to strip.'
             },
             {
-                question: 'What happens if a developer loops str_replace("../", "") until no "../" remains, instead of canonicalizing?',
+                question: 'If a developer loops str_replace("../", "") until none remain, is the app guaranteed safe?',
                 options: [
-                    'It becomes 100% immune to all file inclusion bugs',
-                    'It can still fail against alternate encodings or platform-specific separators like "..\\"',
-                    'The loop will always run infinitely'
+                    'Yes, loops solve every path bug',
+                    'No — alternate separators (such as "..\\") or URL encoding after the loop can still slip past',
+                    'Yes, as long as the loop runs twice'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Even recursive stripping fails when alternate path separators or double-decoding flaws exist.'
+                explanation: 'Even repeated stripping breaks if the attacker uses another separator or encoding; canonicalizing first and checking the prefix is the reliable fix.'
             },
             {
-                question: 'In the X-Ray trace, how can you tell your nested payload bypassed the single-pass sanitizer?',
+                question: 'In Mutation Steps, how can you tell your nested input beat the filter?',
                 options: [
-                    'Step 2 shows "../" re-emerging in the sanitized output string',
-                    'Step 1 shows a 404 status',
-                    'The backend filename changes to index.php'
+                    'Step 2 shows "../" appearing in the cleaned string',
+                    'Step 1 shows a 404 error',
+                    'The backend filename changes'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Watching Step 2 confirm the collapsed "../" proves the sanitizer reconstructed the traversal token.'
+                explanation: 'Seeing "../" alive in Step 2 proves the single-pass replace left a traversal step intact.'
             }
         ]
     },
@@ -420,39 +458,46 @@ export const labs = [
         level: 'PRACTITIONER',
         title: 'File path traversal, traversal sequences stripped with superfluous URL-decode',
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-sequences-stripped-with-superfluous-url-decode',
-        filterBadge: 'DOUBLE DECODE',
+        filterBadge: '2X URL DECODE',
         backendFile: 'gateway_filter.java',
-        storyChapter: 'Chapter 4: The Sleepy Proxy & The Double Agent',
-        storyTitle: 'Architectural Mismatch: Superfluous URL-Decode',
-        objective: 'Bypass the front-end WAF inspection by double-URL-encoding dots and slashes ("%252e%252e%252f") so the backend decode restores "../" and reads "/etc/passwd".',
+        storyChapter: 'Chapter 4: Two Decoders in a Row',
+        storyTitle: 'Extra URL Decoding After the Guard',
+        objective: 'Read /etc/passwd even though the front gate URL-decodes your input once and blocks "../".',
         sandboxGoal: 'Read /etc/passwd',
-        storyBridge: 'The company finally got serious and purchased an expensive enterprise Web Application Firewall (WAF) to sit in front of the application. The WAF inspects every request and blocks any literal "../". But here is the twist: the WAF URL-decodes the request once to inspect it. Meanwhile, the sleepy backend developer ALSO wrote a redundant URLDecoder.decode() inside the application code! If we double-URL-encode our dots and slashes (%252e%252e%252f), the WAF decodes %25 to %—seeing harmless %2e%2e%2f and waving it through. Then the backend decodes it a second time into live "../"! Double the decode, double the fun!',
-        defenderReaction: 'Dev Log: "We deployed a commercial WAF that drops any packet containing traversal tokens. Our backend is completely insulated!"',
+        storyBridge: 'The team placed a front gate in front of the app: it URL-decodes every parameter once and blocks any "../". Meanwhile, the Java controller behind the gate calls URLDecoder.decode() a SECOND time on its own! Remember what you saw in Background Topic 8 (Decoding Happens in Layers): what happens if you encode the percent sign itself?',
+        defenderReaction: 'Dev Note: "Our front gate decodes the URL and blocks every ../. Nothing encoded can sneak past!"',
         companionDialogue: {
-            briefing: 'WAF at the gate, redundant decoder at the back! Single-encoding gets caught because the WAF decodes before checking. Double-encode with %252e%252e%252f to slip past the gate!',
-            solved: 'Perfection! The WAF saw harmless hex codes, but the backend turned it right back into "../"! Architectural mismatches are an attacker\'s goldmine!',
-            blocked: 'WAF alarm sounded! The front-end proxy caught a single-decoded "../". Remember: encode the "%" as "%25" so it survives Pass 1!'
+            briefing: 'Single URL-encoding (%2e%2e%2f) gets decoded by the front gate and blocked. Watch how two decoders handle a second layer of encoding!',
+            solved: 'Bullseye! The front gate decoded once and saw harmless % codes; the app decoded a second time and restored "../"!',
+            blocked: 'Caught at the front gate! After Pass 1 decoding, your input became literal "../". Add a second layer of encoding so Pass 1 leaves "%2e" intact!'
         },
-        vulnerabilitySummary: 'A front-end web server or reverse proxy inspects input after a single URL-decode, passing benign-looking "%2e%2e%2f" tokens. Then the back-end application redundantly URL-decodes the parameter a second time, restoring the dangerous "../" sequence right before reading the file.',
-        labAnalogy: 'A double-sealed envelope: the front desk security inspects the outer envelope and finds harmless cipher text, but the recipient unpeels the inner layer to reveal the hidden command.',
+        vulnerabilitySummary: 'The front server decodes the parameter once and checks for "../". Because backend code calls URLDecoder.decode() a second time afterward, double-URL-encoded dots and slashes survive the check and turn back into "../" right before reading the file.',
+        labAnalogy: 'A double-wrapped parcel: security unwraps the outer paper and sees harmless symbols, then the clerk inside unwraps a second layer that reveals the real instruction.',
         bullets: [
-            'The web server URL-decodes the query parameter once before checking for <code>../</code>.',
-            'After the security check passes, the application executes a <strong>second URL-decode</strong> before opening the file.',
-            'Double-encoding special characters hides the payload during Pass 1 and restores <code>../</code> during Pass 2.'
+            'Pass 1 (front gate) URL-decodes the query value before checking for <code>../</code>.',
+            'Pass 2 (Line 6 in the app) calls <code>URLDecoder.decode()</code> again after the check has already passed.',
+            'Encoding <code>%</code> as <code>%25</code> hides the dot/slash codes through Pass 1 and restores them in Pass 2.'
         ],
-        hint: 'The server decodes %25 into % on Pass 1. Double-encode dots (%252e) and slashes (%252f) so Pass 2 reveals "../".',
+        scene: lab4DoubleDecodeScene,
+        sceneCue: 'what %252e%252e%252f looks like after Pass 1 (at the guard) and after Pass 2 (in the app).',
+        hints: [
+            'Try the "%2e%2e%2fhtml/index.php" probe first: Pass 1 decodes it to "../html/index.php" and triggers 403.',
+            'In hex, "." is %2e, "/" is %2f, and "%" itself is %25. So %252e decodes once to %2e, and a second time to ".".',
+            'Double-encode three climbing steps using %252e%252e%252f, followed by etc/passwd.'
+        ],
+        hint: 'Pass 1 decodes %25 to %. Double-encode dots (%252e) and slashes (%252f) so Pass 2 restores "../".',
         probes: [
             { label: '218.png', value: '218.png' },
-            { label: '%2e%2e%2fetc/hosts', value: '%2e%2e%2fetc/hosts' },
-            { label: '%252e%252e%252f%252e%252e%252f%252e%252e%252fetc/hosts', value: '%252e%252e%252f%252e%252e%252f%252e%252e%252fetc/hosts' },
-            { label: '⚡ %252e%252e%252f%252e%252e%252f%252e%252e%252fetc/passwd', value: '%252e%252e%252f%252e%252e%252f%252e%252e%252fetc/passwd', isExploit: true }
+            { label: '%2e%2e%2fhtml/index.php', value: '%2e%2e%2fhtml/index.php' },
+            { label: '%252e%252e%252fhtml/index.php', value: '%252e%252e%252fhtml/index.php' },
+            { label: 'missing.png', value: 'missing.png' }
         ],
         codeLines: [
             { num: 1, code: 'String serverDecoded = webServer.urlDecode(rawParam); // Pass 1', active: true },
             { num: 2, code: 'if (serverDecoded.contains("../")) {', active: true },
             { num: 3, code: '    throw new SecurityException("403: Traversal blocked");', active: false },
             { num: 4, code: '}', active: true },
-            { num: 5, code: '// Redundant second URL-decode after validation check', active: false, comment: true },
+            { num: 5, code: '// Extra URL-decode after the guard already passed', active: false, comment: true },
             { num: 6, code: 'String appDecoded = URLDecoder.decode(serverDecoded, "UTF-8"); // Pass 2', active: true },
             { num: 7, code: 'return Files.readString(Paths.get("/var/www/images/" + appDecoded));', active: true }
         ],
@@ -462,9 +507,9 @@ export const labs = [
                 return {
                     steps: [
                         { label: '1. Server Decode (Pass 1)', value: pass1 },
-                        { label: '2. WAF Traversal Check', value: 'BLOCKED: Pass 1 contains "../"', status: 'blocked' },
+                        { label: '2. Front Guard Check', value: 'BLOCKED: Pass 1 contains "../"', status: 'blocked' },
                         { label: '3. App Decode (Pass 2)', value: 'Execution halted at Line 3' },
-                        { label: '4. Canonical OS Path', value: 'N/A (HTTP 403 Forbidden)' }
+                        { label: '4. Final OS Path', value: 'N/A (HTTP 403 Forbidden)' }
                     ],
                     filterSummary: 'BLOCKED AT PASS 1',
                     joinedPath: 'BLOCKED',
@@ -472,7 +517,7 @@ export const labs = [
                     traversalSteps: [],
                     activeLines: [1, 2, 3],
                     blocked: true,
-                    blockReason: 'HTTP 403 Forbidden: WAF detected "../" after initial web server URL-decoding.'
+                    blockReason: 'HTTP 403 Forbidden: Front guard detected "../" after Pass 1 URL-decoding.'
                 };
             }
 
@@ -480,71 +525,77 @@ export const labs = [
             const joined = '/var/www/images/' + pass2;
             const { canonical, traversalSteps } = resolvePosixPath(joined);
 
+            let companionMessage = null;
+            if (pass2 !== pass1 && pass2.includes('../') && canonical !== '/etc/passwd') {
+                companionMessage = `Your double-encoding slipped past the guard and decoded to "${pass2}" in Pass 2 (landing at ${canonical}). Now climb 3 levels to reach /etc/passwd!`;
+            }
+
             return {
                 steps: [
                     { label: '1. Server Decode (Pass 1)', value: pass1, highlight: pass1 !== rawInput },
-                    { label: '2. WAF Traversal Check', value: 'PASSED (No literal "../" yet)', status: pass2.includes('../') ? 'bypassed' : 'neutral' },
+                    { label: '2. Front Guard Check', value: 'PASSED (No literal "../" yet)', status: pass2.includes('../') ? 'bypassed' : 'neutral' },
                     { label: '3. App Decode (Pass 2)', value: pass2, highlight: pass2 !== pass1 },
-                    { label: '4. Canonical OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
+                    { label: '4. Final OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
                 ],
                 filterSummary: pass2 !== pass1 ? '2X URL DECODED' : 'PASSED',
                 joinedPath: joined,
                 canonicalPath: canonical,
                 traversalSteps,
                 activeLines: [1, 2, 4, 6, 7],
-                blocked: false
+                blocked: false,
+                companionMessage
             };
         },
         quizPool: [
             {
-                question: 'Why does single-encoding (%2e%2e%2f) fail when the web server decodes inputs before the WAF?',
+                question: 'Why does single-encoding (%2e%2e%2f) get blocked when the front server decodes before checking?',
                 options: [
-                    '%2e is not valid hexadecimal',
-                    'The web server decodes %2e%2e%2f into "../" BEFORE the WAF inspects it, triggering the block',
-                    'URL decoding only works on POST parameters'
+                    '%2e is not a valid code',
+                    'Pass 1 turns %2e%2e%2f into "../" before the guard inspects it',
+                    'URL decoding only works on POST requests'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Because the web server performs Pass 1 decoding before the WAF runs, single-encoded payloads arrive at the WAF as plain "../".'
+                explanation: 'Because Pass 1 decodes single-encoded characters before the check runs, the guard sees plain "../".'
             },
             {
-                question: 'What does "%252e" decode to after the FIRST URL-decode pass?',
+                question: 'What does "%252e" become after the FIRST URL-decode pass?',
                 options: [
-                    '"." (a literal dot)',
-                    '"%2e" (because %25 decodes to "%", leaving "2e" intact for the second decode)',
+                    '"." (a single dot)',
+                    '"%2e" (%25 becomes "%", leaving "2e" beside it)',
                     '"25."'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! %25 is the hex encoding for "%". Pass 1 turns "%252e" into "%2e", bypassing the WAF, and Pass 2 turns "%2e" into ".".'
+                explanation: '%25 is the percent sign. Pass 1 turns %252e into %2e, and Pass 2 turns %2e into ".".'
             },
             {
-                question: 'What architectural mismatch causes double-decoding vulnerabilities in production?',
+                question: 'What causes double-decoding bugs in real web apps?',
                 options: [
-                    'A reverse proxy or web container decodes the URL once, and backend application code calls URLDecoder.decode() a second time',
+                    'A front server or framework decodes the URL once, and app code calls URL-decode a second time',
                     'Using HTTPS instead of HTTP',
-                    'Storing images in UTF-16 format'
+                    'Storing files in PNG format'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Calling URL-decode manually inside application controllers when the framework already decoded query parameters causes double decoding.'
+                explanation: 'When the framework already decodes parameters, calling URL-decode again inside a controller decodes twice.'
             },
             {
-                question: 'At what point in the request lifecycle must security path validation occur?',
+                question: 'When must security path checks run?',
                 options: [
-                    'On the raw TCP packet before TLS decryption',
-                    'Immediately before the filesystem syscall, after ALL decoding and path canonicalization has finished',
-                    'Only inside client-side JavaScript'
+                    'Before any decoding',
+                    'After all decoding and path tidying are finished, right before opening the file',
+                    'Only inside browser JavaScript'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Validation must always inspect the final canonical form right before the sensitive sink is invoked.'
+                explanation: 'Checks must inspect the exact final path after every decoding and normalization step.'
             },
             {
-                question: 'What is the hexadecimal URL encoding for a forward slash "/"?',
+                question: 'What is the hex URL code for a forward slash "/"?',
                 options: [
                     '%2f (double-encoded as %252f)',
                     '%5c',
                     '%00'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! ASCII 0x2F corresponds to "/", so single encoding is %2f and double encoding is %252f.'
+                explanation: 'ASCII 0x2F is "/", so single-encoded is %2f and double-encoded is %252f.'
             }
         ]
     },
@@ -557,35 +608,42 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-validate-start-of-path',
         filterBadge: 'PREFIX CHECK',
         backendFile: 'media_controller.go',
-        storyChapter: 'Chapter 5: The Clueless Bouncer at the Revolving Door',
-        storyTitle: 'Validation Ordering Flaw: Validation of Start of Path',
-        objective: 'Satisfy the path prefix check by starting with "/var/www/images/" before climbing out with "../../../etc/passwd".',
+        storyChapter: 'Chapter 5: The Front-Door Bouncer',
+        storyTitle: 'Checking Only How the Path Begins',
+        objective: 'Read /etc/passwd now that the server refuses any path that does not start with "/var/www/images/".',
         sandboxGoal: 'Read /etc/passwd',
-        storyBridge: 'The developers are exasperated now. They threw away the blacklists and said: "Enough is enough! The input MUST strictly start with /var/www/images/ or we throw a 403 Forbidden error!" Sounds like a solid whitelist check, right? Well, look at their source code: they check the string prefix BEFORE canonicalizing the path! As long as our request starts with /var/www/images/, their bouncer smiles and lets us enter the building. But once inside, we immediately use ../../../ to climb out the back window! A bouncer who only watches the entrance cannot stop you from taking the emergency exit.',
-        defenderReaction: 'Dev Log: "Strict prefix validation implemented! Every single request must start with /var/www/images/. There is mathematically no way out now!"',
+        storyBridge: 'The team switched to a Go service that expects the full path in ?filename=/var/www/images/218.png. Their new rule says: the input MUST begin with "/var/www/images/" or return 403. Look closely at Line 4 and Line 7 of the backend code: does strings.HasPrefix() tidy up ".." before checking?',
+        defenderReaction: 'Dev Note: "Every request must begin with /var/www/images/. There is no way to ask for anything outside!"',
         companionDialogue: {
-            briefing: 'They require the path to start with /var/www/images/. Give them what they want! Satisfy their prefix check at the start, then climb up immediately afterward with ../../../!',
-            solved: 'Target compromised! The prefix check was satisfied, but the operating system followed the parent directories right out of the folder! Excellent reconnaissance!',
-            blocked: 'Access Denied: Path must begin with /var/www/images/. Give the bouncer the prefix they demand, then traverse!'
+            briefing: 'Line 4 checks only the beginning of the text. Give the bouncer the start it wants, then think about what happens afterward.',
+            solved: 'Clean breakout! The text started with /var/www/images/ to satisfy the bouncer, and then walked right back out with "../"!',
+            blocked: 'Blocked at Line 4: the text did not begin with "/var/www/images/". Start with the required prefix first!'
         },
-        vulnerabilitySummary: 'The application enforces that the requested path must begin with the expected base directory (/var/www/images/). However, because it fails to canonicalize the path before checking, attackers can include the required prefix and immediately append relative climbing sequences right after it (/var/www/images/../../../etc/passwd).',
-        labAnalogy: 'A building entrance that only checks if you step in through the main front revolving door, but ignores where you walk once you are inside the lobby.',
+        vulnerabilitySummary: 'The app checks that the raw input begins with /var/www/images/, but forgets to tidy (canonicalize) the path before checking. An input can start with /var/www/images/ and immediately climb out afterward.',
+        labAnalogy: 'A guard who only checks that you walk in through the main front door, and never notices if you walk straight back out the side exit.',
         bullets: [
-            'The client transmits the full file path (e.g., <code>/var/www/images/218.png</code>).',
-            'The backend verifies that the raw string begins with <code>/var/www/images/</code> before opening it.',
-            'Checking prefix <em>before</em> resolving <code>../</code> lets you keep the required prefix and still climb up afterward.'
+            'Normal requests pass the full path, such as <code>/var/www/images/218.png</code>.',
+            'Line 4 uses <code>strings.HasPrefix()</code> on the <strong>raw</strong> text before resolving any <code>..</code>.',
+            'In Background Topic 7, you saw that "starts with" looks only at the beginning of a string.'
         ],
-        hint: 'Keep the required prefix "/var/www/images/" at the start, then append "../" segments after it to escape.',
+        scene: lab5PrefixCheckScene,
+        sceneCue: 'the bouncer looking only at the green prefix while the red tail walks right past.',
+        hints: [
+            'Test the "/var/www/images/218.png" probe and the "/var/www/images/../html/index.php" probe to see Line 4 approve both.',
+            'A path starting with /var/www/images/ satisfies Line 4 no matter what comes after that slash.',
+            'Begin your input with /var/www/images/, then add enough "../" steps to reach /etc/passwd.'
+        ],
+        hint: 'Keep /var/www/images/ at the very start so Line 4 passes, then climb back out afterward.',
         probes: [
             { label: '/var/www/images/218.png', value: '/var/www/images/218.png' },
-            { label: '../etc/passwd', value: '../etc/passwd' },
+            { label: '../html/index.php', value: '../html/index.php' },
             { label: '/var/www/images/../html/index.php', value: '/var/www/images/../html/index.php' },
-            { label: '⚡ /var/www/images/../../../etc/passwd', value: '/var/www/images/../../../etc/passwd', isExploit: true }
+            { label: '/var/www/images/missing.png', value: '/var/www/images/missing.png' }
         ],
         codeLines: [
             { num: 1, code: 'func serveMedia(filename string) ([]byte, error) {', active: true },
             { num: 2, code: '    decoded := urlDecode(filename)', active: true },
-            { num: 3, code: '    // Prefix validated on unnormalized input path', active: false, comment: true },
+            { num: 3, code: '    // Prefix checked BEFORE tidying ".."', active: false, comment: true },
             { num: 4, code: '    if !strings.HasPrefix(decoded, "/var/www/images/") {', active: true },
             { num: 5, code: '        return nil, errors.New("403: Invalid base directory")', active: false },
             { num: 6, code: '    }', active: true },
@@ -601,7 +659,7 @@ export const labs = [
                         { label: '1. Decoded Input', value: decoded },
                         { label: '2. Prefix Check', value: 'BLOCKED: Must start with "/var/www/images/"', status: 'blocked' },
                         { label: '3. Input Path', value: 'Execution halted at Line 5' },
-                        { label: '4. Canonical OS Path', value: 'N/A (HTTP 403 Forbidden)' }
+                        { label: '4. Final OS Path', value: 'N/A (HTTP 403 Forbidden)' }
                     ],
                     filterSummary: 'PREFIX MISMATCH',
                     joinedPath: 'BLOCKED',
@@ -614,71 +672,77 @@ export const labs = [
             }
 
             const { canonical, traversalSteps } = resolvePosixPath(decoded);
+            let companionMessage = null;
+            if (canonical !== '/etc/passwd' && !canonical.startsWith('/var/www/images/')) {
+                companionMessage = `You kept the prefix and walked out to ${canonical}! Now keep climbing up to reach /etc/passwd.`;
+            }
+
             return {
                 steps: [
                     { label: '1. Decoded Input', value: decoded },
                     { label: '2. Prefix Check', value: 'PASSED: Starts with "/var/www/images/"', status: canonical.startsWith('/var/www/images/') ? 'neutral' : 'bypassed' },
-                    { label: '3. Raw Path', value: decoded },
-                    { label: '4. Canonical OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
+                    { label: '3. Raw Path Passed to OS', value: decoded },
+                    { label: '4. Final OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
                 ],
                 filterSummary: 'PREFIX VALID',
                 joinedPath: decoded,
                 canonicalPath: canonical,
                 traversalSteps,
                 activeLines: [1, 2, 4, 6, 7],
-                blocked: false
+                blocked: false,
+                companionMessage
             };
         },
         quizPool: [
             {
-                question: 'What is the fundamental flaw in checking strings.HasPrefix(input, "/var/www/images/") on unnormalized input?',
+                question: 'What is wrong with checking strings.HasPrefix(input, "/var/www/images/") before tidying the path?',
                 options: [
-                    'HasPrefix is case-insensitive on Linux',
-                    'A path can start with "/var/www/images/" and still escape it using subsequent "../" segments',
-                    'Attackers can overwrite the "/var/www/images/" constant in HTTP headers'
+                    'HasPrefix ignores capital letters on Linux',
+                    'A path can begin with "/var/www/images/" and still step back out using "../" afterward',
+                    'Users can change constants in Go'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! String prefix checks must always occur AFTER resolving the canonical absolute path (e.g., via filepath.Clean or realpath).'
+                explanation: 'Prefix checks only work when run AFTER tidying all "." and ".." steps into the canonical path.'
             },
             {
-                question: 'How does an attacker spot that an application expects a full base path prefix?',
+                question: 'What clue in normal traffic suggests a site checks the start of the path?',
                 options: [
-                    'Normal requests already pass a full path like ?filename=/var/www/images/218.png in the parameter',
-                    'The server always returns HTTP 200 on empty requests',
-                    'The TLS certificate reveals the folder name'
+                    'Normal links already pass a full path like ?filename=/var/www/images/218.png',
+                    'The server returns 200 on empty values',
+                    'The site uses HTTPS'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Observing full directory paths in baseline traffic tells you the backend likely validates the path prefix.'
+                explanation: 'Seeing full folder paths in normal requests is a common sign that the backend validates the leading directory.'
             },
             {
-                question: 'Even after canonicalizing, why should you check prefix with a trailing slash ("/var/www/images/") rather than "/var/www/images"?',
+                question: 'Even after tidying a path, why should you check startsWith("/var/www/images/") with the trailing slash?',
                 options: [
-                    'Without a trailing slash, "/var/www/images_secret/key" would falsely pass startsWith("/var/www/images")',
-                    'Linux paths cannot end without a slash',
-                    'Trailing slashes disable symlinks'
+                    'Without the trailing slash, "/var/www/images_private/key" would wrongly match "/var/www/images"',
+                    'Linux paths must always end with a slash',
+                    'Trailing slashes make files load faster'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Omitting the trailing slash allows sibling-directory prefix collisions like "/var/www/images_private/".'
+                explanation: 'A sibling folder whose name shares the same prefix would slip past a check that omits the trailing "/".'
             },
             {
-                question: 'In Go, what does filepath.Clean("/var/www/images/../../../etc/passwd") output?',
+                question: 'What does tidying "/var/www/images/../../../etc/passwd" produce?',
                 options: [
                     '"/var/www/images/etc/passwd"',
                     '"/etc/passwd"',
                     'An empty string'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! filepath.Clean resolves all lexical ".." elements, revealing the true target "/etc/passwd" so HasPrefix can block it.'
+                explanation: 'Canonicalizing resolves all three ".." moves first, revealing "/etc/passwd" so the prefix check catches it.'
             },
             {
-                question: 'Why does the OS kernel open /etc/passwd even though the string passed to os.ReadFile started with /var/www/images/?',
+                question: 'Why does os.ReadFile() open /etc/passwd even though the string started with /var/www/images/?',
                 options: [
-                    'The OS VFS resolves each path component sequentially, stepping up directories whenever it encounters ".."',
-                    'The OS ignores the first 16 characters of every filename',
-                    'Go strips "/var/www/images/" automatically'
+                    'The operating system follows each folder and ".." step from left to right',
+                    'The OS skips the first 16 characters of every path',
+                    'Go deletes "/var/www/images/" automatically'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! The kernel walks dentry nodes one by one, following ".." parent pointers back up to the root inode.'
+                explanation: 'The OS walks into var → www → images, then steps up three times on ".." back to "/" and opens etc/passwd.'
             }
         ]
     },
@@ -691,37 +755,44 @@ export const labs = [
         wsaUrl: 'https://portswigger.net/web-security/file-path-traversal/lab-validate-file-extension-null-byte-bypass',
         filterBadge: 'NULL BYTE %00',
         backendFile: 'legacy_image.c / php',
-        storyChapter: 'Chapter 6: The Poison Pill & The Ancient C Curse',
-        storyTitle: 'Memory Model Divergence: File Extension Null Byte Bypass',
-        objective: 'Bypass the mandatory ".png" extension check using a URL-encoded null byte ("%00.png") so the C-level file read stops at "/etc/passwd".',
+        storyChapter: 'Chapter 6: Two Ways of Reading the End',
+        storyTitle: 'Extension Check vs. Zero-Byte Stop',
+        objective: 'Read /etc/passwd even though the server requires every filename to end with ".png".',
         sandboxGoal: 'Read /etc/passwd',
-        storyBridge: 'The final boss! The security team declared: "No more path gimmicks! The requested file MUST end with an approved image extension: .png!" If the string doesn\'t end in .png, the server instantly aborts. It seems airtight—/etc/passwd definitely does not end in .png! But the application runs on a legacy C runtime (or older PHP). In the C programming language, strings are not stored with length headers; they end at the first null byte (0x00). If we inject a URL-encoded null byte %00 followed by .png, the high-level suffix check sees .png and approves it, but the low-level C open() syscall terminates at the null byte, opening /etc/passwd! Deliver the final strike and claim total victory!',
-        defenderReaction: 'Dev Log: "All files must end with .png. Passwd does not end with .png. We win. Case closed."',
+        storyBridge: 'Final lab! The developers added a strict ending rule: the filename MUST end with ".png". At first glance, that sounds unbeatable—"/etc/passwd" ends in "d", not ".png"! But this legacy server checks the ending using length-counted strings, then opens the file with C code that stops at the first zero byte (remember Background Topic 9: Where Text Ends!).',
+        defenderReaction: 'Dev Note: "Every request must end with .png. Secret files do not end in .png—case closed!"',
         companionDialogue: {
-            briefing: 'The final line of defense! The server demands .png at the end. Use a null byte %00 as a poison pill to truncate the path in the OS kernel while satisfying the extension check!',
-            solved: 'VICTORY! The null byte terminated the string in memory, completely blindfolding the OS syscall! You have mastered all 6 Directory Traversal battlegrounds!',
-            blocked: 'Rejected: Filename must end with an approved extension (.png). Make sure your payload ends with %00.png!'
+            briefing: 'Line 2 checks that the string ends with ".png". Recall Background Topic 9: what byte makes C file functions stop reading early?',
+            solved: 'Total mastery! The ending check saw ".png", while the C file opener stopped at the zero byte and read /etc/passwd!',
+            blocked: 'Blocked at Line 2: the filename did not end with ".png". Make sure the very end of your input is ".png"!'
         },
-        vulnerabilitySummary: 'The application enforces that the filename parameter must end with an approved extension like ".png". In legacy C-backed runtimes, a null byte (%00 / 0x00) marks the end of a string in memory. Appending "%00.png" satisfies the high-level suffix validation check while the operating system syscall stops reading at the null byte, opening /etc/passwd instead.',
-        labAnalogy: 'Writing a real destination address in permanent ink, followed by an invisible eraser symbol and a fake label to fool the postal inspector.',
+        vulnerabilitySummary: 'The app checks that the decoded filename ends with ".png". In older C-backed runtimes, a zero byte (%00 in a URL, decoded to 0x00) marks the end of a string in memory. Placing a zero byte before ".png" satisfies the ending check while making the OS stop before ".png".',
+        labAnalogy: 'Writing the real address first, then an invisible "stop reading here" mark, followed by ".png" just for the inspector at the door.',
         bullets: [
-            'Application code verifies that the decoded filename ends with an expected extension (<code>.png</code>).',
-            'However, underlying C-based OS file calls treat a null byte (<code>0x00</code> / <code>%00</code>) as the end of the string.',
-            'Adding a URL-encoded null byte before <code>.png</code> passes the extension check while truncating the file path at the kernel level.'
+            'Line 2 checks only the tail of the decoded string: it must end with <code>.png</code>.',
+            'As shown in Background Topic 9, C functions stop reading text at a <strong>zero byte</strong> (<code>0</code>).',
+            'Sending <code>%00</code> in the URL decodes to a zero byte on Line 1—test what happens with and without it!'
         ],
-        hint: 'Traverse to the target file, then append a URL-encoded null byte (%00) followed by .png so the suffix check passes.',
+        scene: lab6NullByteScene,
+        sceneCue: 'where the extension check looks versus where C fopen() stops reading.',
+        hints: [
+            'Try the "../../../etc/passwd.png" probe first: Line 2 passes, but the OS looks for a nonexistent file literally named "passwd.png".',
+            'You need the string to end in ".png" for Line 2, yet make the C file opener stop right after "passwd".',
+            'Put %00 between your target path and ".png" so Line 1 decodes it to a zero byte.'
+        ],
+        hint: 'Traverse to the file, then put a URL-encoded zero byte (%00) right before ".png".',
         probes: [
             { label: '218.png', value: '218.png' },
-            { label: '../etc/passwd', value: '../etc/passwd' },
+            { label: '../../../etc/hosts', value: '../../../etc/hosts' },
             { label: '../../../etc/passwd.png', value: '../../../etc/passwd.png' },
-            { label: '⚡ ../../../etc/passwd%00.png', value: '../../../etc/passwd%00.png', isExploit: true }
+            { label: '../../../etc/hosts%00.png', value: '../../../etc/hosts%00.png' }
         ],
         codeLines: [
-            { num: 1, code: '$filename = urldecode($_GET["filename"]); // %00 becomes \\0', active: true },
+            { num: 1, code: '$filename = urldecode($_GET["filename"]); // %00 becomes 0x00', active: true },
             { num: 2, code: 'if (!str_ends_with($filename, ".png")) {', active: true },
             { num: 3, code: '    die("403: Only .png files allowed");', active: false },
             { num: 4, code: '}', active: true },
-            { num: 5, code: '// Legacy C-level filesystem call stops reading at first \\0 null byte', active: false, comment: true },
+            { num: 5, code: '// C-level fopen() stops reading at the first 0x00 zero byte', active: false, comment: true },
             { num: 6, code: 'FILE *fp = fopen(concat("/var/www/images/", filename), "r");', active: true }
         ],
         simulate: (rawInput) => {
@@ -733,8 +804,8 @@ export const labs = [
                     steps: [
                         { label: '1. Decoded Input', value: decoded.replace(/\0/g, '\\0') },
                         { label: '2. Extension Check', value: 'BLOCKED: Does not end with ".png"', status: 'blocked' },
-                        { label: '3. String Truncation', value: 'Execution halted at Line 3' },
-                        { label: '4. Canonical OS Path', value: 'N/A (HTTP 403 Forbidden)' }
+                        { label: '3. C Zero-Byte Stop', value: 'Execution halted at Line 3' },
+                        { label: '4. Final OS Path', value: 'N/A (HTTP 403 Forbidden)' }
                     ],
                     filterSummary: 'EXT BLOCKED',
                     joinedPath: 'BLOCKED',
@@ -742,7 +813,7 @@ export const labs = [
                     traversalSteps: [],
                     activeLines: [1, 2, 3],
                     blocked: true,
-                    blockReason: 'HTTP 403 Forbidden: Requested file must end with the ".png" extension.'
+                    blockReason: 'HTTP 403 Forbidden: Filename must end with ".png".'
                 };
             }
 
@@ -751,71 +822,77 @@ export const labs = [
             const joined = '/var/www/images/' + cStringInput;
             const { canonical, traversalSteps } = resolvePosixPath(joined);
 
+            let companionMessage = null;
+            if (nullIndex === -1 && canonical.endsWith('/etc/passwd.png')) {
+                companionMessage = 'Line 2 approved ".png", so the OS looked for a file literally called "/etc/passwd.png" and returned 404! How can you make C stop before ".png"?';
+            }
+
             return {
                 steps: [
                     { label: '1. Decoded Input', value: decoded.replace(/\0/g, '\\0') },
                     { label: '2. Extension Check', value: 'PASSED: Ends with ".png"', status: nullIndex !== -1 ? 'bypassed' : 'neutral' },
-                    { label: '3. OS Syscall (Truncated)', value: joined, highlight: nullIndex !== -1 },
-                    { label: '4. Canonical OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
+                    { label: '3. OS Sees (Stopped at \\0)', value: joined, highlight: nullIndex !== -1 },
+                    { label: '4. Final OS Path', value: canonical, isTarget: canonical === '/etc/passwd' }
                 ],
                 filterSummary: nullIndex !== -1 ? 'NULL TRUNCATED' : 'EXT VALID',
                 joinedPath: joined,
                 canonicalPath: canonical,
                 traversalSteps,
                 activeLines: [1, 2, 4, 6],
-                blocked: false
+                blocked: false,
+                companionMessage
             };
         },
         quizPool: [
             {
-                question: 'Why does appending %00.png bypass a high-level endsWith(".png") check?',
+                question: 'Why can appending %00.png bypass an endsWith(".png") check on older systems?',
                 options: [
-                    'Because %00 converts .png into a directory',
-                    'High-level strings track explicit length (seeing ".png" at the end), whereas C syscalls stop at the null byte (0x00)',
-                    'Linux ignores file extensions on files inside /etc/'
+                    'Because %00 turns .png into a folder',
+                    'The extension check counts length and sees ".png" at the end, while C stops reading at the zero byte (0x00)',
+                    'Linux ignores file endings inside /etc/'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Length-prefixed strings (PHP/Java/Python) inspect all bytes up to string length, while null-terminated C strings terminate at 0x00.'
+                explanation: 'Length-counted strings read all the way to ".png", whereas null-terminated C strings halt at the zero byte.'
             },
             {
-                question: 'How have modern runtimes (like PHP >= 5.3.4 and modern Java NIO) mitigated null byte injection?',
+                question: 'How did modern languages (such as PHP 5.3.4+ and modern Java) fix null-byte path tricks?',
                 options: [
-                    'They automatically strip %00 from URLs',
-                    'They explicitly reject paths containing null bytes (\\0) with an InvalidPathException / error before calling OS APIs',
-                    'They encrypt all file paths in memory'
+                    'They remove %00 silently',
+                    'They reject any file path containing a zero byte with an error before calling the OS',
+                    'They encrypt all filenames'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Modern standard libraries explicitly check for null bytes in file paths and throw an error before invoking C-level syscalls.'
+                explanation: 'Modern runtimes check for zero bytes in paths and refuse the call immediately.'
             },
             {
-                question: 'What happens if you append ".png" WITHOUT a null byte (e.g., ../../../etc/passwd.png)?',
+                question: 'What happens if you send ../../../etc/passwd.png WITHOUT a zero byte?',
                 options: [
-                    'The OS automatically strips ".png" if the file does not exist',
-                    'The OS looks for a literal file named "passwd.png" in /etc/, returning 404 Not Found',
-                    'It triggers a buffer overflow'
+                    'The OS deletes .png automatically',
+                    'The OS looks for a file literally named "passwd.png" in /etc/, returning 404 Not Found',
+                    'The server crashes'
                 ],
                 correctIndex: 1,
-                explanation: 'Correct! Without null-byte truncation, the kernel attempts to open "/etc/passwd.png", which does not exist.'
+                explanation: 'Without the zero byte, ".png" stays part of the filename, and no file called passwd.png exists.'
             },
             {
-                question: 'Why must the null byte be sent as "%00" in an HTTP URL rather than typing a raw ASCII NUL character?',
+                question: 'Why must the zero byte be written as %00 in a web address?',
                 options: [
-                    'Raw NUL bytes are illegal in HTTP request lines and would break HTTP parsing before reaching the backend',
-                    '%00 is compressed faster over TLS',
-                    'Browsers automatically convert spaces into %00'
+                    'A raw 0 byte cannot be typed cleanly in an HTTP request line, so %00 carries it until URL-decoding runs',
+                    '%00 travels faster over HTTPS',
+                    'Browsers turn spaces into %00'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! URL-encoding the null byte as %00 transports it safely across HTTP until the backend calls urldecode().'
+                explanation: '%00 safely carries byte 0x00 across HTTP until the backend\'s url-decoder turns it back into 0.'
             },
             {
-                question: 'Which term describes a vulnerability caused by two layers interpreting the same string boundary differently?',
+                question: 'What general mistake makes this bypass possible?',
                 options: [
-                    'Parser / Representation Differential (Impedance Mismatch)',
-                    'Cross-Site Request Forgery',
-                    'DNS Rebinding'
+                    'The checker and the file-opening code disagree about where the text ends',
+                    'Using a GET request instead of POST',
+                    'Storing photos in /var/www/images/'
                 ],
                 correctIndex: 0,
-                explanation: 'Correct! Impedance mismatches between length-prefixed application strings and null-terminated OS strings are classic parser differentials.'
+                explanation: 'Whenever two parts of a program read the same input by different rules, the check can see one thing and the OS another.'
             }
         ]
     }
