@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 9 · How your input travels — SQL Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive guide to web addresses, forms, cookies, URL encoding, JSON, XML and XML entities.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204a">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-sql-injection.html"><span class="brand-mark">SQL</span> SQL Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-sql-injection.html">All Chapters</a>
+      <a href="connecting-data.html">8 · Connecting data</a>
+      <a href="input-travels.html" aria-current="page">9 · How input travels</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#address">The parts of a web address</a></li>
+        <li><a href="#forms">Forms and requests</a></li>
+        <li><a href="#cookies">Cookies</a></li>
+        <li><a href="#encoding">URL encoding</a></li>
+        <li><a href="#formats">JSON and XML bodies</a></li>
+        <li><a href="#entities">Special characters in XML</a></li>
+        <li><a href="#journey">One value, many routes</a></li>
+        <li><a href="#playground">Try it yourself</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 9 of 9</div>
+        <h1>How your input travels</h1>
+        <p class="lede">Every value a database receives started somewhere in your browser: in the address bar, a form, a cookie or a block of XML. On the way it gets wrapped and encoded, and the server unwraps it again before using it. This module follows a value on that trip.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 35 minutes</span>
+          <span class="pill">📚 Needs: Module 1</span>
+          <span class="pill">🧪 Everything runs in your browser</span>
+        </div>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="address">
+        <div class="section-num">01</div>
+        <h2>The parts of a web address</h2>
+        <p class="definition">A <strong>web address</strong> (URL) names a website, a page on it, and often a few <strong>values</strong> for that page, written after a <code>?</code>.</p>
+        <div class="prose">
+          <p>Take <code>https://shop.example/products?category=Gifts&amp;sort=price</code>. The <strong>host</strong> <code>shop.example</code> says which website. The <strong>path</strong> <code>/products</code> says which page. Everything after <code>?</code> is the <strong>query string</strong>: pairs of <code>name=value</code>, separated by <code>&amp;</code>.</p>
+          <p>The website reads those pairs and uses them. Here it learns <em>category</em> is <em>Gifts</em> and <em>sort</em> is <em>price</em>, which may end up in a query like <code>WHERE category = 'Gifts'</code>.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Host</dfn><span>The website's name.</span></li>
+          <li><dfn>Path</dfn><span>Which page on the site.</span></li>
+          <li><dfn>Query string</dfn><span>The <code>name=value</code> pairs after <code>?</code>.</span></li>
+          <li><dfn>Parameter</dfn><span>One of those pairs.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>each part of the address lighting up in its own colour, and the query string splitting into pairs.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Taking an address apart</span></div>
+          <div class="url-parts" id="ad-url"></div>
+          <div id="ad-pairs"></div>
+          <div class="scene-caption" id="ad-caption"></div>
+          <div class="scene-controls" id="ad-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Address reader</span></div>
+          <div class="control-row">
+            <label for="ar-input" class="visually-hidden">Web address</label>
+            <input id="ar-input" class="runner-input" style="width:100%" spellcheck="false" autocomplete="off" maxlength="160">
+          </div>
+          <div class="tries" id="ar-chips"></div>
+          <div class="url-parts" id="ar-url"></div>
+          <div id="ar-out" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: the part after #</summary>
+          <div class="deeper-body">
+            <p>An address can end with <code>#something</code>, the <strong>fragment</strong>. It points at a spot on the page (this course uses it for its “On this page” links). The browser keeps the fragment to itself: it is never sent to the website.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="forms">
+        <div class="section-num">02</div>
+        <h2>Forms and requests</h2>
+        <p class="definition">When you load a page or submit a form, the browser sends a <strong>request</strong>: a short text message saying what it wants, plus any values you gave it.</p>
+        <div class="prose">
+          <p>The first line holds the <strong>method</strong> and the path. Then come <strong>headers</strong>, one per line, each a <code>Name: value</code>. After a blank line there may be a <strong>body</strong>.</p>
+          <p>A form can send its values two ways. With <code>GET</code> they go into the address as a query string, so they show up in the address bar. With <code>POST</code> they go into the body instead, in the same <code>name=value&amp;name=value</code> shape. Either way, the website ends up with the same pairs.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Request</dfn><span>The message the browser sends.</span></li>
+          <li><dfn>Method</dfn><span><code>GET</code> (fetch something) or <code>POST</code> (send something).</span></li>
+          <li><dfn>Header</dfn><span>A <code>Name: value</code> line of extra information.</span></li>
+          <li><dfn>Body</dfn><span>The part after the blank line, where POST puts values.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>where the two form values land in the request: first in the top line, then in the body.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · A form becomes a request</span></div>
+          <div class="shop-row">
+            <div class="mock-browser">
+              <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="rq-url"></div></div>
+              <div class="body" id="rq-form" style="min-height:160px"></div>
+            </div>
+            <pre class="http" id="rq-box"></pre>
+          </div>
+          <div class="scene-caption" id="rq-caption"></div>
+          <div class="scene-controls" id="rq-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Form sender</span></div>
+          <div class="control-row">
+            <span class="seg" role="group" aria-label="Method" id="fm-method"><button type="button" data-m="GET" aria-pressed="true">GET</button><button type="button" data-m="POST" aria-pressed="false">POST</button></span>
+            <label>Search <input id="fm-q" class="runner-input" style="width:11rem" value="Duck" maxlength="24" spellcheck="false" autocomplete="off"></label>
+            <label>Category <select id="fm-cat"><option>Gifts</option><option>Home</option><option>Kitchen</option></select></label>
+          </div>
+          <div class="sub-label">The request</div>
+          <pre class="http" id="fm-req"></pre>
+          <div class="sub-label">What the website reads</div>
+          <div id="fm-read" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: the response</summary>
+          <div class="deeper-body">
+            <p>The website answers with a <strong>response</strong> in the same shape: a first line with a status such as <code>200 OK</code> or <code>404 Not Found</code>, then headers, a blank line, and a body (usually the page's HTML). Your browser's developer tools (F12) show every request and response a page makes.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="cookies">
+        <div class="section-num">03</div>
+        <h2>Cookies</h2>
+        <p class="definition">A <strong>cookie</strong> is a small <code>name=value</code> the website asks your browser to keep. The browser then sends it back with <strong>every later request</strong> to that site.</p>
+        <div class="prose">
+          <p>The website sets one with a <code>Set-Cookie</code> header in its response. From then on, each request carries a <code>Cookie</code> header holding all the cookies for that site. That's how a site remembers you're signed in, what's in your basket, or which colour theme you picked.</p>
+          <p>You never type a cookie, but it is still a value your browser sends, and the website reads it just like a parameter.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Set-Cookie</dfn><span>Response header: “please keep this”.</span></li>
+          <li><dfn>Cookie</dfn><span>Request header: “here's what you gave me”.</span></li>
+          <li><dfn>Cookie jar</dfn><span>The browser's store of cookies, one set per site.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the cookie arriving in a response, sitting in the jar, then riding along on the next request.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · A cookie's round trip</span></div>
+          <div class="convo" id="ck-convo"></div>
+          <div class="jar" id="ck-jar"></div>
+          <div class="scene-caption" id="ck-caption"></div>
+          <div class="scene-controls" id="ck-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Cookie jar</span></div>
+          <div class="tries" id="cj-actions"></div>
+          <div class="sub-label">Your browser's jar for shop.example</div>
+          <div class="jar" id="cj-jar" aria-live="polite"></div>
+          <div class="sub-label">Last exchange</div>
+          <div class="convo" id="cj-log"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: cookie settings</summary>
+          <div class="deeper-body">
+            <p>A <code>Set-Cookie</code> header can carry extra settings after the value, such as <code>Path=/</code> (which pages get it), <code>Max-Age=3600</code> (how long to keep it, in seconds) and <code>HttpOnly</code> (page scripts can't read it). Only the plain <code>name=value</code> is sent back in the Cookie header.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="encoding">
+        <div class="section-num">04</div>
+        <h2>URL encoding</h2>
+        <p class="definition"><strong>URL encoding</strong> (also called <em>percent-encoding</em>) writes a character as <code>%</code> plus its number in two hexadecimal digits, so it can travel inside an address without being mistaken for part of the address.</p>
+        <div class="prose">
+          <p>Some characters have jobs in an address: <code>?</code> starts the query string, <code>&amp;</code> separates pairs, <code>=</code> splits a name from its value, <code>#</code> starts the fragment, and an address can't contain spaces at all. So when a <em>value</em> holds one of them, it is encoded: a space becomes <code>%20</code>, <code>&amp;</code> becomes <code>%26</code>, and <code>%</code> itself becomes <code>%25</code>.</p>
+          <p>The website <strong>decodes</strong> the value before using it, so it sees the original text again. Letters, digits and <code>- _ . ~</code> never need encoding.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Encode</dfn><span>Turn special characters into <code>%XX</code>.</span></li>
+          <li><dfn>Decode</dfn><span>Turn <code>%XX</code> back into characters.</span></li>
+          <li><dfn>Hexadecimal</dfn><span>Counting in 16s: 0–9 then A–F. <code>20</code> in hex is 32.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>which characters pass through untouched and which are swapped for a % code.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Encoding a value</span></div>
+          <div class="enc-chars" id="en-chars"></div>
+          <div class="live-sql" id="en-out"></div>
+          <div class="scene-caption" id="en-caption"></div>
+          <div class="scene-controls" id="en-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Encoder</span></div>
+          <div class="control-row">
+            <label for="ue-input">Value</label>
+            <input id="ue-input" class="runner-input" style="width:16rem" value="Tea &amp; Cake" maxlength="30" spellcheck="false" autocomplete="off">
+            <label><input type="checkbox" id="ue-skip"> forget to encode it</label>
+          </div>
+          <div class="tries" id="ue-chips"></div>
+          <div class="enc-chars" id="ue-chars"></div>
+          <div class="sub-label">The address</div>
+          <div class="live-sql" id="ue-url"></div>
+          <div class="sub-label">What the website reads</div>
+          <div id="ue-read" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: + for spaces, and letters beyond English</summary>
+          <div class="deeper-body">
+            <p>Forms often write a space as <code>+</code> instead of <code>%20</code>; websites read both as a space, which is why a real <code>+</code> must be sent as <code>%2B</code>. Characters beyond basic English take more than one byte, so they become several codes: <code>é</code> is <code>%C3%A9</code>.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="formats">
+        <div class="section-num">05</div>
+        <h2>JSON and XML bodies</h2>
+        <p class="definition">Instead of <code>name=value</code> pairs, a request body can hold values in a structured format: <strong>JSON</strong> or <strong>XML</strong>. A <code>Content-Type</code> header tells the website which one to expect.</p>
+        <div class="prose">
+          <p>Pages that send data with JavaScript often use <strong>JSON</strong>: <code>{"product": 3, "store": 1}</code>, with names in double quotes and values after a colon. Other sites use <strong>XML</strong>, which wraps each value in a pair of <em>tags</em>: <code>&lt;product&gt;3&lt;/product&gt;</code>.</p>
+          <p>The format is just packaging. The website unpacks it and gets the same values out: product 3, store 1.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Content-Type</dfn><span>Header naming the body's format.</span></li>
+          <li><dfn>JSON</dfn><span><code>{"name": value}</code> pairs in curly brackets.</span></li>
+          <li><dfn>XML tag</dfn><span><code>&lt;name&gt;</code> opens a value, <code>&lt;/name&gt;</code> closes it.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>switch formats and see that the packaging changes but what the website reads stays the same.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Three ways to pack two values</span></div>
+          <div class="control-row">
+            <span class="seg" role="group" aria-label="Body format" id="fx-type"><button type="button" data-f="form" aria-pressed="true">Form</button><button type="button" data-f="json" aria-pressed="false">JSON</button><button type="button" data-f="xml" aria-pressed="false">XML</button></span>
+            <label>Product <select id="fx-product"></select></label>
+            <label>Store <select id="fx-store"><option value="1">1 · Paris</option><option value="2">2 · London</option><option value="3">3 · Delhi</option></select></label>
+          </div>
+          <pre class="http" id="fx-req"></pre>
+          <div class="sub-label">What the website reads</div>
+          <div id="fx-read" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="entities">
+        <div class="section-num">06</div>
+        <h2>Special characters in XML</h2>
+        <p class="definition">In XML, <code>&lt;</code> and <code>&amp;</code> mark the structure, so inside a value they are written as <strong>entities</strong>: short codes that start with <code>&amp;</code> and end with <code>;</code>.</p>
+        <div class="prose">
+          <p>The five named ones are <code>&amp;lt;</code> for &lt;, <code>&amp;gt;</code> for &gt;, <code>&amp;amp;</code> for &amp;, <code>&amp;quot;</code> for " and <code>&amp;apos;</code> for '. So the value <em>Fish &amp; Chips</em> is written <code>&lt;note&gt;Fish &amp;amp; Chips&lt;/note&gt;</code>.</p>
+          <p>Any character can also be written by its <strong>number</strong>: <code>&amp;#65;</code> (decimal) or <code>&amp;#x41;</code> (hexadecimal) both mean <em>A</em>. Like URL encoding, this is undone when the XML is read: the website only sees the finished characters.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Entity</dfn><span>A code like <code>&amp;amp;</code> standing for one character.</span></li>
+          <li><dfn>Character reference</dfn><span><code>&amp;#65;</code> or <code>&amp;#x41;</code>: a character by its number.</span></li>
+          <li><dfn>Character number</dfn><span>Every character has one: A is 65, a is 97, space is 32.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>each entity in the XML shrinking back into the single character it stands for.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Reading entities</span></div>
+          <div class="live-sql xml-line" id="xa-xml"></div>
+          <div class="sub-label">The value the website gets</div>
+          <div class="live-sql" id="xa-val"></div>
+          <div class="scene-caption" id="xa-caption"></div>
+          <div class="scene-controls" id="xa-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Entity reader</span></div>
+          <div class="control-row">
+            <label for="xe-input">Inside the tags</label>
+            <input id="xe-input" class="runner-input" style="width:18rem" value="Fish &amp;amp; Chips" maxlength="60" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="tries" id="xe-chips"></div>
+          <div id="xe-out" aria-live="polite"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Character numbers</span></div>
+          <div class="control-row">
+            <label for="cn-input">Type a few characters</label>
+            <input id="cn-input" class="runner-input" style="width:9rem" value="Hi!" maxlength="8" spellcheck="false" autocomplete="off">
+          </div>
+          <div id="cn-out" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: HTML uses them too</summary>
+          <div class="deeper-body">
+            <p>Web pages (HTML) use the same idea: <code>&amp;lt;</code>, <code>&amp;amp;</code>, <code>&amp;#65;</code> and many more named ones, like <code>&amp;copy;</code> for ©. If you open this page's source, you'll find plenty of them, because the page has to show &lt; and &amp; as text.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section class="lesson" id="journey">
+        <div class="section-num">07</div>
+        <h2>One value, many routes</h2>
+        <p class="definition">Whatever route a value takes (address, form body, cookie or XML), the website <strong>unwraps</strong> it first, and the database only ever sees the <strong>decoded value</strong>.</p>
+        <div class="prose">
+          <p>A product search could arrive as <code>?search=Board%20Game</code>, as a form body, inside a cookie, or as <code>&lt;search&gt;Board&amp;#32;Game&lt;/search&gt;</code>. Each is unpacked into the same text, <em>Board Game</em>, which then fills in the query.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Wrapping</dfn><span>The encoding a route needs on the way in.</span></li>
+          <li><dfn>Unwrapping</dfn><span>The decoding the website does before using the value.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the value changing shape as it's sent, then becoming plain text again before it reaches the query.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Follow one value</span></div>
+          <ol class="pipeline" id="jy-pipe"></ol>
+          <div id="jy-detail" style="margin-top:.8rem"></div>
+          <div class="scene-caption" id="jy-caption"></div>
+          <div class="scene-controls" id="jy-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Pick a route</span></div>
+          <div class="control-row">
+            <span class="seg" role="group" aria-label="Route" id="rt-route"><button type="button" data-r="url" aria-pressed="true">Address</button><button type="button" data-r="form" aria-pressed="false">Form body</button><button type="button" data-r="cookie" aria-pressed="false">Cookie</button><button type="button" data-r="xml" aria-pressed="false">XML</button></span>
+            <label>Product name <select id="rt-word"></select></label>
+          </div>
+          <div class="sub-label">1 · Sent</div>
+          <pre class="http" id="rt-req"></pre>
+          <div class="sub-label">2 · Unwrapped by the website</div>
+          <div class="live-sql" id="rt-val"></div>
+          <div class="sub-label">3 · Used in the query</div>
+          <div class="live-sql" id="rt-sql"></div>
+          <div id="rt-out" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 8 ─────────────────────────────────────────── -->
+      <section class="lesson" id="playground">
+        <div class="section-num">08</div>
+        <h2>Try it yourself</h2>
+        <p class="definition"><strong>The workbench</strong> encodes and decodes text in both styles from this module. Each button works on the latest result, so you can apply several in a row.</p>
+        <p class="cue"><b>The idea:</b> <span>predict the result before you press a button, then check.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Encoding workbench</span></div>
+          <div class="tries" id="wb-examples"></div>
+          <label for="wb-input" class="visually-hidden">Text</label>
+          <textarea id="wb-input" class="editor" style="min-height:4.5rem" spellcheck="false" autocomplete="off" autocapitalize="off">Tea &amp; Cake = 5%</textarea>
+          <div class="editor-actions" id="wb-actions">
+            <button type="button" data-op="uenc">URL-encode</button>
+            <button type="button" data-op="udec">URL-decode</button>
+            <button type="button" data-op="xenc">XML-encode</button>
+            <button type="button" data-op="xdec">XML-decode</button>
+            <button type="button" id="wb-reset">Start again</button>
+          </div>
+          <ol class="wb-steps" id="wb-out" aria-live="polite"></ol>
+        </div>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <p style="margin-top:2rem"><a href="connecting-data.html">← Module 8</a> · <a href="../../../../learn-sql-injection.html">All Chapters</a> · That's the whole crash course — SQL Injection labs coming soon. <a href="../../../../index.html">Back to PSA Catalog →</a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">SQL Foundations · Everything on this page runs in your browser. No real website or database is ever contacted.</footer>
+
+  <script type="module" src="assets/js/input-travels.js?v=20261204a"></script>
+</body>
+</html>

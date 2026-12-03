@@ -1,0 +1,358 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 8 · Connecting and summarising data — SQL Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive guide to LIKE, IN, COUNT, GROUP BY and JOIN.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204a">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-sql-injection.html"><span class="brand-mark">SQL</span> SQL Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-sql-injection.html">All Chapters</a>
+      <a href="many-databases.html">7 · Many databases</a>
+      <a href="connecting-data.html" aria-current="page">8 · Connecting data</a>
+      <a href="input-travels.html">9 · How input travels</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#like">Matching patterns</a></li>
+        <li><a href="#in">Picking from a list</a></li>
+        <li><a href="#summary">Summarising many rows</a></li>
+        <li><a href="#group">One summary per group</a></li>
+        <li><a href="#keys">Tables that point at each other</a></li>
+        <li><a href="#join">Joining tables</a></li>
+        <li><a href="#websites">How websites use these</a></li>
+        <li><a href="#playground">Try it yourself</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 8 of 9</div>
+        <h1>Connecting and summarising data</h1>
+        <p class="lede">Real websites rarely ask for one exact value from one table. A search box looks for names that <em>contain</em> a word, a filter accepts several categories, a menu shows how many products each category has, and an order page combines two tables. This module covers the everyday SQL behind all of those.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 40 minutes</span>
+          <span class="pill">📚 Needs: Modules 1–6</span>
+          <span class="pill">🧪 Everything runs in your browser</span>
+        </div>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="like">
+        <div class="section-num">01</div>
+        <h2>Matching patterns</h2>
+        <p class="definition"><strong>LIKE</strong> compares text with a <strong>pattern</strong> instead of an exact value. Two symbols in the pattern act as wildcards.</p>
+        <div class="prose">
+          <p><code>%</code> stands for <strong>any run of characters</strong>, including none at all. <code>_</code> stands for <strong>exactly one</strong> character. Everything else must match exactly.</p>
+          <p>So <code>name LIKE 'B%'</code> means “starts with B”, <code>name LIKE '%Box'</code> means “ends with Box”, and <code>name LIKE '%a%'</code> means “contains an a anywhere”. <code>NOT LIKE</code> keeps the rows that <em>don't</em> match.</p>
+          <p>In the practice database (as in PostgreSQL and Oracle), capitals matter: <code>'b%'</code> doesn't match <em>Board Game</em>. MySQL and SQL Server usually ignore capitals here.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Pattern</dfn><span>Text with wildcards in it.</span></li>
+          <li><dfn><code>%</code></dfn><span>Any number of characters, even zero.</span></li>
+          <li><dfn><code>_</code></dfn><span>Exactly one character.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the coloured parts of each matching name: green must match exactly, purple is what <code>%</code> swallowed, yellow is the one character <code>_</code> took.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · How a pattern lines up</span></div>
+          <div class="live-sql" id="lk-sql"></div>
+          <div class="legend-row"><span><span class="lk-lit">exact</span> must match</span><span><span class="lk-any">%</span> any run</span><span><span class="lk-one">_</span> one character</span></div>
+          <div class="name-list" id="lk-names"></div>
+          <div class="scene-caption" id="lk-caption"></div>
+          <div class="scene-controls" id="lk-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Pattern tester</span></div>
+          <div class="control-row">
+            <label for="pt-input">Pattern</label>
+            <input id="pt-input" class="runner-input" style="width:14rem" value="%e_" spellcheck="false" autocomplete="off" maxlength="20">
+            <label><input type="checkbox" id="pt-not"> NOT LIKE</label>
+          </div>
+          <div class="tries" id="pt-chips"></div>
+          <div class="live-sql" id="pt-sql"></div>
+          <div class="name-list" id="pt-names" aria-live="polite"></div>
+          <p class="result-meta" id="pt-meta"></p>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: searching for a real % or _</summary>
+          <div class="deeper-body">
+            <p>To look for an actual percent sign, the pattern needs an <em>escape</em> character in front of it, such as <code>LIKE '%50\%%'</code> (the details differ between databases). PostgreSQL also has <code>ILIKE</code>, a LIKE that ignores capitals.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="in">
+        <div class="section-num">02</div>
+        <h2>Picking from a list</h2>
+        <p class="definition"><strong>IN ( … )</strong> checks whether a value is one of several in a list. It's a short way of writing several <code>=</code> joined by OR.</p>
+        <div class="prose">
+          <p><code>category IN ('Gifts', 'Home')</code> means exactly the same as <code>category = 'Gifts' OR category = 'Home'</code>, but stays short however long the list gets. <code>NOT IN</code> keeps the rows whose value is <em>not</em> in the list.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn><code>IN (a, b, c)</code></dfn><span>True if the value equals any item.</span></li>
+          <li><dfn><code>NOT IN (…)</code></dfn><span>True if it equals none of them.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>tick categories and compare the short IN version with the long OR version. They always keep the same rows.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Category filter</span></div>
+          <div class="control-row">
+            <span class="tries" id="in-cats" style="margin:0"></span>
+            <label><input type="checkbox" id="in-not"> NOT IN</label>
+          </div>
+          <div class="live-sql" id="in-sql"></div>
+          <div class="or-version" id="in-or"></div>
+          <div class="name-list" id="in-names" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: a list made by a query</summary>
+          <div class="deeper-body">
+            <p>The list can come from a subquery (Module 6), as long as it gives back one column: <code>WHERE id IN (SELECT product_id FROM orders)</code> keeps the products that have been ordered at least once. Unlike the single-value subqueries of Module 6, this one may give back many rows. Try it in the playground.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="summary">
+        <div class="section-num">03</div>
+        <h2>Summarising many rows</h2>
+        <p class="definition">A <strong>summary function</strong> (also called an <em>aggregate</em>) takes a whole column of rows and gives back <strong>one value</strong>.</p>
+        <div class="prose">
+          <p>The common ones: <code>COUNT(*)</code> counts rows. <code>COUNT(column)</code> counts the rows where that column isn't NULL. <code>MIN</code> and <code>MAX</code> find the smallest and largest value, <code>SUM</code> adds the values up, and <code>AVG</code> gives their average.</p>
+          <p><code>SELECT COUNT(*) FROM products</code> gives back a single row with a single number in it, however many products there are. Apart from <code>COUNT(*)</code>, the summary functions skip NULLs.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>COUNT</dfn><span>How many.</span></li>
+          <li><dfn>MIN / MAX</dfn><span>Smallest / largest.</span></li>
+          <li><dfn>SUM / AVG</dfn><span>Total / average.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>which rows light up for each function, and the row that's crossed out when NULL is skipped.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Many rows in, one value out</span></div>
+          <div class="live-sql" id="sm-sql"></div>
+          <div id="sm-table"></div>
+          <div id="sm-value"></div>
+          <div class="scene-caption" id="sm-caption"></div>
+          <div class="scene-controls" id="sm-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Summarise a selection</span></div>
+          <div class="control-row">
+            <label>Function <select id="su-fn"></select></label>
+            <label>Category <select id="su-cat"></select></label>
+          </div>
+          <div class="live-sql" id="su-sql"></div>
+          <div id="su-out" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="group">
+        <div class="section-num">04</div>
+        <h2>One summary per group</h2>
+        <p class="definition"><strong>GROUP BY</strong> splits the rows into groups that share a value, then gives <strong>one summary row per group</strong>.</p>
+        <div class="prose">
+          <p><code>SELECT category, COUNT(*) FROM products GROUP BY category</code> puts the products into three piles (Gifts, Home, Kitchen) and counts each pile: one row per category.</p>
+          <p>One rule follows from this: every column in the SELECT list must either be listed in GROUP BY, or sit inside a summary function. A group of four gifts has four different names, so the database can't show just one. To keep only some groups, use <code>HAVING</code>, which works like WHERE but on the summaries: <code>HAVING COUNT(*) &gt; 2</code>.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Group</dfn><span>All rows that share the GROUP BY value.</span></li>
+          <li><dfn>GROUP BY column</dfn><span>One output row per different value.</span></li>
+          <li><dfn>HAVING</dfn><span>Keeps or drops whole groups by their summary.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the products sorting themselves into piles, then each pile shrinking to one summary row.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Piles, then summaries</span></div>
+          <div class="live-sql" id="gp-sql"></div>
+          <div id="gp-stage"></div>
+          <div class="scene-caption" id="gp-caption"></div>
+          <div class="scene-controls" id="gp-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Group builder</span></div>
+          <div class="control-row">
+            <label>Group by <select id="gb-by"><option>category</option><option>listed</option></select></label>
+            <label>Summary <select id="gb-fn"></select></label>
+          </div>
+          <div class="control-row">
+            <label><input type="checkbox" id="gb-having"> only groups with more than 2 rows (HAVING)</label>
+            <label><input type="checkbox" id="gb-name"> also show <code>name</code></label>
+          </div>
+          <pre class="live-sql case-code" id="gb-sql"></pre>
+          <div id="gb-out" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="keys">
+        <div class="section-num">05</div>
+        <h2>Tables that point at each other</h2>
+        <p class="definition">Tables are linked by <strong>ids</strong>: a column in one table holds the id of a row in another table.</p>
+        <div class="prose">
+          <p>Each product has its own <code>id</code>, a number no other product shares. The <code>orders</code> table doesn't repeat the product's name and price in every order. It just stores the product's id, in a column called <code>product_id</code>. To learn what was ordered, you follow that number back to the products table.</p>
+          <p>Storing each fact once and pointing at it is how almost every website's database is laid out: orders point at products and customers, comments point at posts, and so on.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Primary key</dfn><span>The column that names each row uniquely, usually <code>id</code>.</span></li>
+          <li><dfn>Foreign key</dfn><span>A column holding another table's id, like <code>product_id</code>.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>click an order and follow its <code>product_id</code> to the product it points at.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Follow the id</span></div>
+          <div class="two-tables">
+            <div><div class="sub-label">orders (click a row)</div><div id="k-orders"></div></div>
+            <div><div class="sub-label">products</div><div id="k-products"></div></div>
+          </div>
+          <div class="link-line" id="k-line" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="join">
+        <div class="section-num">06</div>
+        <h2>Joining tables</h2>
+        <p class="definition"><strong>JOIN … ON</strong> combines two tables into one result, gluing each row of the first to the rows of the second that the <strong>ON</strong> condition links it to.</p>
+        <div class="prose">
+          <p><code>SELECT orders.id, customer, name FROM orders JOIN products ON orders.product_id = products.id</code> follows every order's product_id for you, and gives back the order next to its product's name.</p>
+          <p>When both tables have a column with the same name (both have <code>id</code>), put the table name in front: <code>orders.id</code>. Short names help: <code>FROM orders o JOIN products p</code> lets you write <code>o.id</code> and <code>p.name</code>.</p>
+          <p>A plain <code>JOIN</code> (also written <code>INNER JOIN</code>) only keeps rows that found a partner. <code>LEFT JOIN</code> keeps every row of the first table, filling in NULL where no partner exists.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>JOIN / INNER JOIN</dfn><span>Only rows that have a partner.</span></li>
+          <li><dfn>LEFT JOIN</dfn><span>Every row of the first table; NULLs when there's no partner.</span></li>
+          <li><dfn>ON</dfn><span>The condition that links the tables.</span></li>
+          <li><dfn><code>table.column</code></dfn><span>Says which table a column comes from.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>each order lighting up its matching product, and the two rows becoming one row of the result.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Gluing rows together</span></div>
+          <div class="live-sql" id="jn-sql"></div>
+          <div class="two-tables" style="margin-top:.6rem">
+            <div><div class="sub-label">orders</div><div id="jn-orders"></div></div>
+            <div><div class="sub-label">products</div><div id="jn-products"></div></div>
+          </div>
+          <div class="sub-label">Result</div>
+          <div id="jn-result"></div>
+          <div class="scene-caption" id="jn-caption"></div>
+          <div class="scene-controls" id="jn-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Join builder</span></div>
+          <div class="control-row">
+            <span class="seg" role="group" aria-label="Join type" id="jb-type"><button type="button" data-t="JOIN" aria-pressed="true">JOIN</button><button type="button" data-t="LEFT JOIN" aria-pressed="false">LEFT JOIN</button></span>
+          </div>
+          <div class="control-row" id="jb-cols"></div>
+          <pre class="live-sql case-code" id="jb-sql"></pre>
+          <div id="jb-out" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: joining and grouping together</summary>
+          <div class="deeper-body">
+            <p>JOIN and GROUP BY combine well. <code>SELECT p.name, COUNT(o.id) FROM products p LEFT JOIN orders o ON o.product_id = p.id GROUP BY p.name</code> counts the orders for every product, including the ones nobody ordered (COUNT skips their NULLs, so they get 0). Try it in the playground.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section class="lesson" id="websites">
+        <div class="section-num">07</div>
+        <h2>How websites use these</h2>
+        <p class="definition">A single shop page can run several queries: <strong>LIKE</strong> for its search box, <strong>GROUP BY</strong> for category counts, and <strong>JOIN</strong> for a customer's order history.</p>
+        <div class="prose">
+          <p>The search box puts the visitor's word between two <code>%</code> signs, so it finds names that <em>contain</em> the word. The menu's “Gifts (4)” numbers come from one grouped query. The “your orders” box joins orders to products so it can show names instead of bare ids.</p>
+        </div>
+        <p class="cue"><b>The idea:</b> <span>click around the page and watch which of the three queries changes.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · One page, three queries</span></div>
+          <div class="shop-row">
+            <div class="mock-browser">
+              <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="ws-url"></div></div>
+              <div class="body" id="ws-page"></div>
+            </div>
+            <div class="server-view">
+              <div class="label">Search box</div>
+              <div class="template" id="ws-q1"></div>
+              <div class="label">Category menu</div>
+              <div class="template" id="ws-q2"></div>
+              <div class="label">Your orders</div>
+              <div class="template" id="ws-q3"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 ─────────────────────────────────────────── -->
+      <section class="lesson" id="playground">
+        <div class="section-num">08</div>
+        <h2>Try it yourself</h2>
+        <p class="definition"><strong>The playground</strong> now knows <code>LIKE</code>, <code>IN</code>, <code>COUNT</code>, <code>MIN</code>, <code>MAX</code>, <code>SUM</code>, <code>AVG</code>, <code>GROUP BY</code>, <code>HAVING</code> and <code>JOIN</code>, as well as everything from earlier modules.</p>
+        <p class="cue"><b>The idea:</b> <span>before you run a query, guess how many rows will come back.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · SQL playground</span></div>
+          <div class="playground">
+            <div>
+              <div class="tries" id="pg-examples"></div>
+              <label for="pg-editor" class="visually-hidden">SQL query</label>
+              <textarea id="pg-editor" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off">SELECT category, COUNT(*) FROM products GROUP BY category</textarea>
+              <div class="editor-actions">
+                <button type="button" class="primary" id="pg-run">▶ Run</button>
+                <button type="button" id="pg-clear">Clear</button>
+                <span class="hint">Ctrl + Enter also runs it</span>
+              </div>
+              <div id="pg-output" aria-live="polite"></div>
+            </div>
+            <aside class="schema" aria-label="Tables in the practice database">
+              <h4>products</h4>
+              <ul><li>id</li><li>name</li><li>category</li><li>price</li><li>released</li><li>listed</li></ul>
+              <h4>orders</h4>
+              <ul><li>id</li><li>product_id → products.id</li><li>customer</li><li>quantity</li><li>order_date</li></ul>
+              <h4>archive</h4>
+              <ul><li>id</li><li>name</li><li>price</li><li>retired</li></ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <p style="margin-top:2rem"><a href="many-databases.html">← Module 7</a> · <a href="../../../../learn-sql-injection.html">All Chapters</a> · Next up: <a href="input-travels.html"><strong>Module 9 · How your input travels →</strong></a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">SQL Foundations · Everything on this page runs in your browser. No real database is ever contacted.</footer>
+
+  <script type="module" src="assets/js/connecting-data.js?v=20261204a"></script>
+</body>
+</html>

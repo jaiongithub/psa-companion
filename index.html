@@ -507,9 +507,10 @@
 
     <!-- DYNAMIC REGISTRY SCRIPT -->
     <script type="module">
-        import { StateManager } from './src/core/state-manager.js?v=20261201a';
+        import { StateManager } from './src/core/state-manager.js?v=20261204e';
         import { FOUNDATION_CHAPTERS, getRemainingChapters } from './src/core/foundations-progress.js?v=20261201a';
-        import { getAllModules } from './src/modules/registry.js?v=20261201a';
+        import { SQL_CRASH_CHAPTERS, getCompletedSqlChapters } from './src/modules/sql-injection/learn/assets/js/sql-crash-progress.js?v=20261204a';
+        import { getAllModules } from './src/modules/registry.js?v=20261204b';
 
         const modules = getAllModules();
         const container = document.getElementById('module-grid');
@@ -528,13 +529,36 @@
 
         container.innerHTML = modules.map(mod => {
             const isAvailable = mod.status === 'available';
+            const isLearnReady = mod.status === 'learn-ready';
+            const isActiveCard = isAvailable || isLearnReady;
             const meta = mod.metadata;
             const learnHref = `${mod.learnPage || 'learn.html'}?module=${meta.slug}`;
-            const progress = isAvailable ? getSavedProgress(meta.slug, mod.labs) : { ready: 0, pct: 0 };
 
-            const borderStyle = isAvailable
+            let progress = { ready: 0, total: meta.labCount || 0, pct: 0, label: 'Mastery Progress', unit: 'Labs Ready' };
+            if (isAvailable) {
+                const labProg = getSavedProgress(meta.slug, mod.labs);
+                progress = { ready: labProg.ready, total: meta.labCount, pct: labProg.pct, label: 'Mastery Progress', unit: 'Labs Ready' };
+            } else if (isLearnReady) {
+                const doneCount = getCompletedSqlChapters().length;
+                const totalCh = meta.crashCourseCount || SQL_CRASH_CHAPTERS.length;
+                progress = {
+                    ready: doneCount,
+                    total: totalCh,
+                    pct: totalCh ? Math.round((doneCount / totalCh) * 100) : 0,
+                    label: 'Crash Course Progress',
+                    unit: 'Chapters Done'
+                };
+            }
+
+            const borderStyle = isActiveCard
                 ? 'border-emerald-500/30 hover:border-emerald-500/60 shadow-lg shadow-emerald-500/5'
                 : 'border-slate-800/80 opacity-75';
+
+            const statusBadge = isAvailable
+                ? `<span class="text-[11px] font-mono text-emerald-400 font-bold">${meta.labCount} Labs Active</span>`
+                : isLearnReady
+                    ? `<span class="text-[11px] font-mono text-cyan-400 font-bold">Crash Course Ready</span>`
+                    : `<span class="text-[11px] font-mono text-slate-500">Planned Expansion</span>`;
 
             return `
         <div class="p-6 rounded-2xl bg-slate-900/90 border flex flex-col justify-between transition-all ${borderStyle}">
@@ -543,19 +567,17 @@
               <span class="text-xs font-semibold text-slate-400">
                 ${meta.category || 'Vulnerability'}
               </span>
-              <span class="text-[11px] font-mono ${isAvailable ? 'text-emerald-400 font-bold' : 'text-slate-500'}">
-                ${isAvailable ? `${meta.labCount} Labs Active` : 'Planned Expansion'}
-              </span>
+              ${statusBadge}
             </div>
 
             <h3 class="text-lg font-bold text-white mb-1.5 tracking-tight">${meta.name}</h3>
             <p class="text-xs text-slate-400 leading-relaxed mb-4">${meta.tagline}</p>
 
-            ${isAvailable ? `
+            ${isActiveCard ? `
               <div class="mb-5 p-3 rounded-xl bg-slate-950 border border-slate-800/80">
                 <div class="flex items-center justify-between text-[11px] font-mono mb-1.5">
-                  <span class="text-slate-400">Mastery Progress</span>
-                  <span class="text-emerald-400 font-bold">${progress.ready} / ${meta.labCount} Labs Ready</span>
+                  <span class="text-slate-400">${progress.label}</span>
+                  <span class="${isAvailable ? 'text-emerald-400' : 'text-cyan-400'} font-bold">${progress.ready} / ${progress.total} ${progress.unit}</span>
                 </div>
                 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                   <div class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300" style="width: ${progress.pct}%"></div>
@@ -574,6 +596,15 @@
                 class="py-2.5 px-3 rounded-xl font-mono text-xs font-bold flex items-center justify-center gap-1 bg-slate-950 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700 transition-all">
                 <span>⚡ Cockpit</span>
               </a>
+            ` : isLearnReady ? `
+              <a href="${learnHref}"
+                class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs font-mono flex items-center justify-center gap-1.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 shadow-md shadow-emerald-500/10 transition-all">
+                <span>📖 Crash Course →</span>
+              </a>
+              <span title="Interactive SQL Injection labs are not open yet — coming soon"
+                class="py-2.5 px-3 rounded-xl font-mono text-xs font-semibold flex items-center justify-center bg-slate-950 text-slate-500 border border-slate-800 cursor-default">
+                Labs Coming Soon
+              </span>
             ` : `
               <button disabled
                 class="w-full py-2.5 px-4 rounded-xl font-mono text-xs text-slate-500 bg-slate-950 border border-slate-800 cursor-not-allowed">

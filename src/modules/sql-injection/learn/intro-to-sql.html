@@ -1,0 +1,430 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 1 · Introduction to SQL — SQL Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive introduction to databases and SQL.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204a">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-sql-injection.html"><span class="brand-mark">SQL</span> SQL Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-sql-injection.html">All Chapters</a>
+      <a href="intro-to-sql.html" aria-current="page">1 · Introduction</a>
+      <a href="picking-rows.html">2 · Picking rows</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#databases">Where websites keep their stuff</a></li>
+        <li><a href="#tables">Tables, rows and columns</a></li>
+        <li><a href="#values">Kinds of values</a></li>
+        <li><a href="#select">Asking a question in SQL</a></li>
+        <li><a href="#columns">Choosing what you see</a></li>
+        <li><a href="#websites">How a website fills in the blanks</a></li>
+        <li><a href="#playground">Try it yourself</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 1 of 9</div>
+        <h1>Introduction to SQL</h1>
+        <p class="lede">Almost every website you use keeps its information in a database and talks to it in a language called SQL. In this module you'll see that conversation happen, read your first SQL, and write some yourself.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 25 minutes</span>
+          <span class="pill">🧩 No experience needed</span>
+          <span class="pill">🧪 Everything runs in your browser</span>
+        </div>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="databases">
+        <div class="section-num">01</div>
+        <h2>Where websites keep their stuff</h2>
+        <p class="definition"><strong>A database</strong> is an organised store of information that a program can search, add to and change quickly.</p>
+        <div class="prose">
+          <p>An online shop has to remember a lot: every product, its price, every order. That information doesn't live inside the web pages. It lives in a database, and the website <em>asks</em> the database for whatever it needs, every time a page loads.</p>
+          <p>The website and the database talk in a language called <strong>SQL</strong> (say it “ess-cue-ell” or “sequel”, both are fine). SQL stands for Structured Query Language. A <em>query</em> is just a question.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Browser</dfn><span>The app on your device that shows web pages.</span></li>
+          <li><dfn>Web server</dfn><span>The computer that runs the website and builds its pages.</span></li>
+          <li><dfn>Database</dfn><span>Where the website's information is stored.</span></li>
+          <li><dfn>Query</dfn><span>A question sent to the database, written in SQL.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>your browser never talks to the database. The web server sits in the middle and does the asking.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · A page loads</span></div>
+          <svg id="journey" class="scene" viewBox="0 0 860 300" role="img" aria-labelledby="journey-title">
+            <title id="journey-title">A request travels from the browser to the web server, a SQL query goes to the database, rows come back, and the browser shows the products.</title>
+            <defs>
+              <linearGradient id="dbg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a3a86"/><stop offset="1" stop-color="#18224f"/></linearGradient>
+            </defs>
+            <!-- lane -->
+            <line x1="115" y1="250" x2="745" y2="250" stroke="#2a3670" stroke-width="2" stroke-dasharray="6 6"/>
+
+            <!-- browser -->
+            <g>
+              <rect x="20" y="30" width="190" height="180" rx="14" fill="#151d3b" stroke="#2a3670" stroke-width="2"/>
+              <rect x="20" y="30" width="190" height="26" rx="14" fill="#1b2550"/>
+              <circle cx="38" cy="43" r="4" fill="#f87171"/><circle cx="52" cy="43" r="4" fill="#fbbf24"/><circle cx="66" cy="43" r="4" fill="#4ade80"/>
+              <text x="115" y="80" text-anchor="middle" font-size="15" font-weight="700">Your browser</text>
+              <rect x="40" y="94" width="66" height="22" rx="6" fill="#0f766e"/><text x="73" y="109" text-anchor="middle" font-size="12">Gifts</text>
+              <rect x="112" y="94" width="78" height="22" rx="6" fill="#1b2550"/><text x="151" y="109" text-anchor="middle" font-size="12" fill="#a3acd6">Kitchen</text>
+              <g class="fade browser-result">
+                <text x="40" y="140" font-size="12" class="mono">Rubber Duck  4.99</text>
+                <text x="40" y="158" font-size="12" class="mono">Puzzle Box  18.00</text>
+                <text x="40" y="176" font-size="12" class="mono">Board Game  24.00</text>
+                <text x="40" y="194" font-size="12" class="mono">Mystery Gadget …</text>
+              </g>
+            </g>
+
+            <!-- server -->
+            <g>
+              <rect x="325" y="30" width="210" height="180" rx="14" fill="#151d3b" stroke="#2a3670" stroke-width="2"/>
+              <text x="430" y="62" text-anchor="middle" font-size="15" font-weight="700">Shop's web server</text>
+              <text x="430" y="82" text-anchor="middle" font-size="12" fill="#a3acd6">builds the pages</text>
+              <g class="fade note-sql">
+                <rect x="340" y="96" width="180" height="96" rx="8" fill="#0b1020" stroke="#a78bfa"/>
+                <text x="352" y="118" font-size="12" class="mono"><tspan fill="#a78bfa" font-weight="700">SELECT</tspan> name, price</text>
+                <text x="352" y="138" font-size="12" class="mono"><tspan fill="#a78bfa" font-weight="700">FROM</tspan> products</text>
+                <text x="352" y="158" font-size="12" class="mono"><tspan fill="#a78bfa" font-weight="700">WHERE</tspan> category</text>
+                <text x="352" y="178" font-size="12" class="mono">  = <tspan fill="#fbbf24">'Gifts'</tspan></text>
+              </g>
+            </g>
+
+            <!-- database -->
+            <g>
+              <ellipse class="fade db-glow" cx="745" cy="120" rx="110" ry="105" fill="rgba(94,234,212,.12)"/>
+              <path d="M660 52 v136 a85 22 0 0 0 170 0 v-136" fill="url(#dbg)" stroke="#2a3670" stroke-width="2"/>
+              <ellipse cx="745" cy="52" rx="85" ry="22" fill="#2a3a86" stroke="#2a3670" stroke-width="2"/>
+              <text x="745" y="57" text-anchor="middle" font-size="14" font-weight="700">Database</text>
+              <g class="db-rows">
+                <rect class="hit" x="690" y="88" width="110" height="12" rx="3" fill="#2a3670"/>
+                <rect x="690" y="104" width="110" height="12" rx="3" fill="#2a3670"/>
+                <rect class="hit" x="690" y="120" width="110" height="12" rx="3" fill="#2a3670"/>
+                <rect x="690" y="136" width="110" height="12" rx="3" fill="#2a3670"/>
+                <rect x="690" y="152" width="110" height="12" rx="3" fill="#2a3670"/>
+                <rect class="hit" x="690" y="168" width="110" height="12" rx="3" fill="#2a3670"/>
+                <rect class="hit" x="690" y="184" width="110" height="12" rx="3" fill="#2a3670"/>
+              </g>
+              <text x="745" y="228" text-anchor="middle" font-size="12" fill="#a3acd6">products table</text>
+            </g>
+
+            <!-- moving packets -->
+            <g class="travel packet-req">
+              <rect x="-62" y="-15" width="124" height="30" rx="15" fill="#60a5fa"/>
+              <text y="5" text-anchor="middle" font-size="12" fill="#0b1020" font-weight="700">“Show me gifts”</text>
+            </g>
+            <g class="travel packet-q">
+              <rect x="-52" y="-15" width="104" height="30" rx="15" fill="#a78bfa"/>
+              <text y="5" text-anchor="middle" font-size="12" fill="#0b1020" font-weight="700" class="mono">SQL query</text>
+            </g>
+            <g class="travel packet-rows">
+              <rect x="-50" y="-15" width="100" height="30" rx="8" fill="#5eead4"/>
+              <text y="5" text-anchor="middle" font-size="12" fill="#0b1020" font-weight="700">4 rows</text>
+            </g>
+            <g class="travel packet-page">
+              <rect x="-50" y="-15" width="100" height="30" rx="8" fill="#fbbf24"/>
+              <text y="5" text-anchor="middle" font-size="12" fill="#0b1020" font-weight="700">Web page</text>
+            </g>
+          </svg>
+          <div class="scene-caption" id="journey-caption"></div>
+          <div class="scene-controls" id="journey-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: there's more than one kind of database</summary>
+          <div class="deeper-body">
+            <p>The programs that run databases have names you'll meet again: <strong>MySQL</strong>, <strong>PostgreSQL</strong>, <strong>Microsoft SQL Server</strong> and <strong>Oracle</strong> are the big four. All of them understand SQL, but each has its own small differences, the way British and American English differ in spelling. Module 7 is about those differences.</p>
+            <p>The kind of database in this course is called a <em>relational</em> database: it stores everything in tables. There are other kinds (people call them “NoSQL” databases), but they're not covered here.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="tables">
+        <div class="section-num">02</div>
+        <h2>Tables, rows and columns</h2>
+        <p class="definition"><strong>A table</strong> is a grid of information about one kind of thing, such as products, customers or orders.</p>
+        <div class="prose">
+          <p>If you've used a spreadsheet, you already understand tables. Each <strong>row</strong> describes one thing (one product). Each <strong>column</strong> holds one kind of detail (its name, its price) for every row. Where a row and a column cross, you get a single <strong>value</strong>.</p>
+          <p>A database usually holds many tables, each with its own name.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Table</dfn><span>A named grid, for example <code>products</code>.</span></li>
+          <li><dfn>Row</dfn><span>One complete record: one product.</span></li>
+          <li><dfn>Column</dfn><span>One kind of detail, for example <code>price</code>.</span></li>
+          <li><dfn>Value</dfn><span>One piece of data, where a row meets a column.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>click any value. The page shows which row and which column it belongs to. Then try the three little challenges.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Table explorer</span><span id="challenge-progress"></span></div>
+          <div class="explorer">
+            <div id="explorer-table"></div>
+            <div>
+              <div class="explain-box" id="explorer-explain" aria-live="polite">Click any value in the table.</div>
+              <div class="explain-box" style="margin-top:.8rem;min-height:auto" id="explorer-challenge" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: the id column, and tables that point at each other</summary>
+          <div class="deeper-body">
+            <p>Most tables have an <code>id</code> column: a number that's different for every row. Two products could share a name, but never an id, so the id is how the database tells rows apart for sure.</p>
+            <p>Tables can refer to each other by id. In the practice database, the <code>orders</code> table has a <code>product_id</code> column. An order with <code>product_id</code> 1 is an order for the Rubber Duck, because that's the product whose <code>id</code> is 1.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="values">
+        <div class="section-num">03</div>
+        <h2>Kinds of values</h2>
+        <p class="definition"><strong>A data type</strong> says what kind of value a column holds: a number, some text, a date, and so on.</p>
+        <div class="prose">
+          <p>Every column has a type, and the database keeps to it. The <code>price</code> column holds numbers, so the database can add prices up or compare them. The <code>name</code> column holds text.</p>
+          <p>When you <em>write</em> a value in SQL, the way you write it shows its type. Numbers are written plainly: <code>42</code>. Text goes inside <strong>single quotes</strong>: <code>'Gifts'</code>. That means <code>'42'</code>, with quotes, is text that happens to contain digits. It isn't a number.</p>
+          <p>There's also a special value, <code>NULL</code>. It means “there's nothing here” or “we don't know”. It isn't zero, and it isn't empty text. It's the absence of a value.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Number</dfn><span><code>42</code>, <code>4.99</code>: no quotes.</span></li>
+          <li><dfn>Text (a “string”)</dfn><span><code>'Rubber Duck'</code>: in single quotes.</span></li>
+          <li><dfn>Date</dfn><span><code>'2024-05-20'</code>: year-month-day, usually in quotes.</span></li>
+          <li><dfn>True / false</dfn><span><code>TRUE</code> or <code>FALSE</code>, also called a boolean.</span></li>
+          <li><dfn>NULL</dfn><span>No value at all. Not 0, not <code>''</code>.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>look closely at the quote marks. They change what kind of value it is.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · What kind of value is this?</span></div>
+          <div class="sorter" id="sorter">
+            <div class="sorter-value" id="sorter-value"></div>
+            <div class="sorter-choices" id="sorter-choices"></div>
+            <div class="sorter-feedback" id="sorter-feedback" aria-live="polite"></div>
+            <div class="sorter-score" id="sorter-score"></div>
+          </div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: why the type changes the answer</summary>
+          <div class="deeper-body">
+            <p>Numbers are compared as amounts: <code>9</code> is less than <code>10</code>. Text is compared one character at a time, like words in a dictionary, so <code>'9'</code> comes <em>after</em> <code>'10'</code>, because the character 9 comes after the character 1.</p>
+            <p><code>NULL</code> has an odd rule: because it means “unknown”, comparing anything with it gives “unknown” too, so even <code>NULL = NULL</code> isn't true. SQL has a special phrase for checking it, <code>IS NULL</code>, which you'll see in Module 2.</p>
+            <p>What if text itself contains a single quote, like <em>O'Brien</em>? Inside SQL text, a quote mark is written twice: <code>'O''Brien'</code>. The database reads the doubled quote as one quote that's part of the text, not as the end of the text.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="select">
+        <div class="section-num">04</div>
+        <h2>Asking a question in SQL</h2>
+        <p class="definition"><strong>A SELECT statement</strong> asks the database to show you data. It reads almost like an English sentence: <em>“select these columns from this table.”</em></p>
+        <div class="prose">
+          <p>The smallest useful SQL question has four parts: the word <code>SELECT</code>, the columns you want, the word <code>FROM</code>, and the table's name.</p>
+          <p>The words that are part of SQL itself (<code>SELECT</code>, <code>FROM</code>) are called <strong>keywords</strong>. The names that belong to <em>this</em> database (<code>products</code>, <code>price</code>) are called <strong>identifiers</strong>.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Statement</dfn><span>One complete instruction to the database.</span></li>
+          <li><dfn>Keyword</dfn><span>A word with a fixed meaning in SQL, like <code>SELECT</code>.</span></li>
+          <li><dfn>Identifier</dfn><span>The name of a table or column.</span></li>
+          <li><dfn>Result</dfn><span>The table the database sends back.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the answer is always a new table, even if it has only one column or no rows at all.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Building a question</span></div>
+          <div class="anatomy" id="anatomy">
+            <div class="anatomy-query" id="anatomy-query" aria-label="SELECT name, price FROM products">
+              <span class="tok kw" data-t="1">SELECT</span>
+              <span class="tok ident" data-t="2">name, price</span>
+              <span class="tok kw" data-t="3">FROM</span>
+              <span class="tok ident" data-t="4">products</span>
+            </div>
+            <div class="anatomy-tables">
+              <div id="anatomy-source"></div>
+              <div class="anatomy-arrow" id="anatomy-arrow" aria-hidden="true">➜</div>
+              <div id="anatomy-result" class="fade"></div>
+            </div>
+          </div>
+          <div class="scene-caption" id="anatomy-caption"></div>
+          <div class="scene-controls" id="anatomy-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: capitals, spaces and the semicolon</summary>
+          <div class="deeper-body">
+            <p>SQL keywords don't care about capital letters: <code>select</code>, <code>Select</code> and <code>SELECT</code> all work. People write keywords in capitals so they stand out from table and column names.</p>
+            <p>Spaces and new lines don't matter either. You can write a statement on one line or spread it over several.</p>
+            <p>A semicolon <code>;</code> marks the end of a statement. With a single statement it's usually optional.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="columns">
+        <div class="section-num">05</div>
+        <h2>Choosing what you see</h2>
+        <p class="definition"><strong>The column list</strong> is the part between <code>SELECT</code> and <code>FROM</code>. It decides which columns come back, and in what order.</p>
+        <div class="prose">
+          <p>List as many columns as you like, separated by commas. They come back in the order you list them. If you want every column, use a star: <code>SELECT * FROM products</code>. The <code>*</code> means “all columns”.</p>
+          <p>The rows don't change, only the columns. Choosing fewer columns makes the answer narrower, never shorter.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn><code>,</code> comma</dfn><span>Separates the columns in the list.</span></li>
+          <li><dfn><code>*</code> star</dfn><span>Short for “every column”.</span></li>
+          <li><dfn>Column order</dfn><span>The result keeps the order you wrote.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>tick columns in a different order and watch the query, and the result, change with you.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Column picker</span></div>
+          <div class="picker">
+            <div>
+              <fieldset>
+                <legend>Table</legend>
+                <div id="picker-tables"></div>
+              </fieldset>
+              <fieldset>
+                <legend>Columns</legend>
+                <div id="picker-columns"></div>
+              </fieldset>
+            </div>
+            <div>
+              <div class="live-sql" id="picker-sql" aria-live="polite"></div>
+              <div id="picker-result"></div>
+              <div class="result-meta" id="picker-meta"></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: renaming a column in the answer</summary>
+          <div class="deeper-body">
+            <p>You can give a column a new label in the result with <code>AS</code>: <code>SELECT price AS cost FROM products</code>. The table itself isn't changed; only the heading in the answer is.</p>
+            <p>You can also select a fixed value instead of a column: <code>SELECT 'hello' FROM products</code> returns the word <em>hello</em> once for every row. That looks strange now, but it becomes useful in later modules.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="websites">
+        <div class="section-num">06</div>
+        <h2>How a website fills in the blanks</h2>
+        <p class="definition"><strong>A query template</strong> is a SQL statement the website's programmers wrote in advance, with a gap where your choice goes.</p>
+        <div class="prose">
+          <p>The shop can't write a new query by hand each time you click. Instead, its code holds a ready-made query with a blank. When you choose a category, your choice travels to the web server inside the page address. The server puts it into the blank, sends the finished query to the database, and builds a page from the rows that come back.</p>
+          <p>The query below has one part you haven't learned yet: <code>WHERE</code>. It keeps only the rows that match a rule, here “the category is this one”. Module 2 is all about it.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>URL</dfn><span>The page address shown at the top of the browser.</span></li>
+          <li><dfn>Parameter</dfn><span>A named value in the URL, like <code>category=Gifts</code>.</span></li>
+          <li><dfn>Template</dfn><span>A pre-written query with a blank to fill.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>follow the category's name: from the button, into the address, into the query, and back out as results.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive animation · A shop, from both sides</span></div>
+          <div class="shop-sim">
+            <ol class="pipeline" id="shop-pipeline">
+              <li><b>1 · You click</b>a category button</li>
+              <li><b>2 · Address</b>the URL carries your choice</li>
+              <li><b>3 · Fill the blank</b>the server completes the query</li>
+              <li><b>4 · Database</b>finds the matching rows</li>
+              <li><b>5 · Page</b>the browser shows them</li>
+            </ol>
+            <div class="shop-row">
+              <div class="mock-browser" aria-label="What you see">
+                <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="shop-url">shop.example/products</div></div>
+                <div class="body">
+                  <h5>🛍️ Example Shop</h5>
+                  <div class="cats" id="shop-cats"></div>
+                  <div class="products" id="shop-products"><p style="color:#64748b;font-size:.9rem;margin:0">Pick a category above.</p></div>
+                </div>
+              </div>
+              <div class="server-view" aria-label="What happens on the server">
+                <div class="label">What the server received</div>
+                <div id="shop-received" class="template">(nothing yet)</div>
+                <div class="label" style="margin-top:.8rem">The query template</div>
+                <div class="template" id="shop-template"></div>
+                <div class="label" style="margin-top:.8rem">What the database sent back</div>
+                <div id="shop-rows"><div class="template" style="color:var(--muted)">(nothing yet)</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: other ways your choices reach the server</summary>
+          <div class="deeper-body">
+            <p>The part of a URL after the <code>?</code> is called the <em>query string</em>. It holds <code>name=value</code> pairs joined by <code>&amp;</code>, for example <code>?category=Gifts&amp;sort=price</code>.</p>
+            <p>The URL isn't the only way in. Values also arrive from forms you fill in (a login box, a search box), from <em>cookies</em> (small notes your browser stores and sends back automatically), and from data the page sends in the background. A server can put a value from any of these into a query.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section class="lesson" id="playground">
+        <div class="section-num">07</div>
+        <h2>Try it yourself</h2>
+        <p class="definition"><strong>The playground</strong> is a practice database that lives in this page. Nothing you type here can break anything.</p>
+        <div class="prose">
+          <p>Write a <code>SELECT</code> statement and press <strong>Run</strong>. If something's wrong, the playground tells you what it didn't understand. Reading error messages is a skill in itself, so try a deliberate mistake too.</p>
+        </div>
+        <p class="cue"><b>The idea:</b> <span>start from an example, change one thing, and run it again. Small changes teach the most.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · SQL playground</span></div>
+          <div class="playground">
+            <div>
+              <div class="tries" id="pg-examples"></div>
+              <label for="pg-editor" class="visually-hidden">SQL query</label>
+              <textarea id="pg-editor" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off">SELECT name, price FROM products</textarea>
+              <div class="editor-actions">
+                <button type="button" class="primary" id="pg-run">▶ Run</button>
+                <button type="button" id="pg-clear">Clear</button>
+                <span class="hint">Ctrl + Enter also runs it</span>
+              </div>
+              <div id="pg-output" aria-live="polite"></div>
+            </div>
+            <aside class="schema" aria-label="Tables in the practice database">
+              <h4>products</h4>
+              <ul><li>id</li><li>name</li><li>category</li><li>price</li><li>released</li></ul>
+              <h4>orders</h4>
+              <ul><li>id</li><li>product_id</li><li>customer</li><li>quantity</li><li>order_date</li></ul>
+              <small>Tip: the playground already understands a few things from later modules. Feel free to explore.</small>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <p style="margin-top:2rem"><a href="../../../../learn-sql-injection.html">← All Chapters</a> · Next up: <a href="picking-rows.html"><strong>Module 2 · Picking the rows you want →</strong></a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">SQL Foundations · Everything on this page runs in your browser. No real database is ever contacted.</footer>
+
+  <script type="module" src="assets/js/intro.js?v=20261204a"></script>
+</body>
+</html>

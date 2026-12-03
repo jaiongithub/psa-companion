@@ -1,0 +1,352 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 3 · Sorting and trimming results — SQL Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive guide to ORDER BY, column positions, LIMIT and DISTINCT in SQL.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204a">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-sql-injection.html"><span class="brand-mark">SQL</span> SQL Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-sql-injection.html">All Chapters</a>
+      <a href="picking-rows.html">2 · Picking rows</a>
+      <a href="sorting-results.html" aria-current="page">3 · Sorting</a>
+      <a href="stacking-results.html">4 · Stacking</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#order-by">Putting results in order</a></li>
+        <li><a href="#directions">Up, down, and ties</a></li>
+        <li><a href="#positions">Sorting by position number</a></li>
+        <li><a href="#limit">Just the first few</a></li>
+        <li><a href="#distinct">Removing repeats</a></li>
+        <li><a href="#pipeline">The order the database works in</a></li>
+        <li><a href="#websites">How websites use sorting</a></li>
+        <li><a href="#playground">Try it yourself</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 3 of 9</div>
+        <h1>Sorting and trimming results</h1>
+        <p class="lede">You can choose the columns and the rows. Now you'll choose the <em>order</em> they come back in, cut the answer down to the first few rows, and remove repeats.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 30 minutes</span>
+          <span class="pill">📚 Needs: Modules 1–2</span>
+          <span class="pill">🧪 Everything runs in your browser</span>
+        </div>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="order-by">
+        <div class="section-num">01</div>
+        <h2>Putting results in order</h2>
+        <p class="definition"><strong>ORDER BY</strong> sorts the result by one or more columns before the database sends it back.</p>
+        <div class="prose">
+          <p>Without <code>ORDER BY</code>, the database returns rows in whatever order is quickest for it. Often that looks like the order they were added in, but nothing promises it. If the order matters (cheapest first, A to Z, newest first), you have to ask for it.</p>
+          <p><code>ORDER BY</code> goes near the end of the query, after <code>WHERE</code>: <code>SELECT name, price FROM products ORDER BY price</code>.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>ORDER BY</dfn><span>Sorts the result.</span></li>
+          <li><dfn>Sort key</dfn><span>The column the rows are sorted by.</span></li>
+          <li><dfn>Ascending</dfn><span>Smallest first: 1→9, A→Z, oldest→newest.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the rows don't change, only their order. Follow one product, like the Rubber Duck, as it moves.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Same rows, new order</span></div>
+          <div class="live-sql" id="ob-sql" aria-live="polite"></div>
+          <div id="ob-table"></div>
+          <div class="scene-caption" id="ob-caption"></div>
+          <div class="scene-controls" id="ob-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: how text and missing values sort</summary>
+          <div class="deeper-body">
+            <p>Numbers sort by size, text sorts in dictionary order, and dates written year-month-day sort from oldest to newest. That's another reason types matter: as text, <code>'10'</code> comes before <code>'9'</code>.</p>
+            <p>Where do <code>NULL</code>s go? It depends on the database. MySQL and SQL Server put them first when sorting upwards; PostgreSQL and Oracle put them last. The practice database puts them first.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="directions">
+        <div class="section-num">02</div>
+        <h2>Up, down, and ties</h2>
+        <p class="definition"><strong>ASC</strong> sorts upwards (smallest first) and <strong>DESC</strong> sorts downwards (largest first). You can sort by more than one column to settle ties.</p>
+        <div class="prose">
+          <p>Write the direction after the column: <code>ORDER BY price DESC</code>. If you leave it out, the database uses <code>ASC</code>.</p>
+          <p>When two rows have the same value, say two products in the same category, they're <em>tied</em>. Add a second sort key after a comma to decide between them: <code>ORDER BY category, price DESC</code> means “by category, and within each category, most expensive first”.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>ASC</dfn><span>Ascending, the default.</span></li>
+          <li><dfn>DESC</dfn><span>Descending, largest first.</span></li>
+          <li><dfn>Tie</dfn><span>Two rows with the same sort value.</span></li>
+          <li><dfn>Second key</dfn><span>Only used to settle ties in the first.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>click a column heading to sort by it, and click it again to flip the direction. Then pick a “then by” column and look at rows that share a category.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Click to sort</span></div>
+          <div class="control-row">
+            <label>Then by
+              <select id="dir-then"><option value="">(nothing)</option></select>
+            </label>
+            <label>direction
+              <select id="dir-then-dir"><option>ASC</option><option>DESC</option></select>
+            </label>
+          </div>
+          <div class="live-sql" id="dir-sql" aria-live="polite"></div>
+          <div id="dir-table"></div>
+          <p class="result-meta" id="dir-meta"></p>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: each key gets its own direction</summary>
+          <div class="deeper-body">
+            <p>In <code>ORDER BY category DESC, price</code>, only <code>category</code> is descending. <code>price</code> has no direction written, so it's ascending. Every key needs its own <code>DESC</code> if you want it.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="positions">
+        <div class="section-num">03</div>
+        <h2>Sorting by position number</h2>
+        <p class="definition">Instead of a column's name, <strong>ORDER BY</strong> also accepts a <strong>number</strong>: the position of a column in your SELECT list, counting from 1.</p>
+        <div class="prose">
+          <p>In <code>SELECT name, price FROM products ORDER BY 2</code>, the <code>2</code> means “the second column I asked for”, which is <code>price</code>. It doesn't mean the table's second column, and it isn't the number 2 itself.</p>
+          <p>The number has to point at a column that exists. With two columns in the SELECT list, <code>ORDER BY 3</code> points at nothing, and the database refuses to run the query.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Position</dfn><span>1 = first column in the SELECT list, 2 = second, and so on.</span></li>
+          <li><dfn><code>*</code> counts too</dfn><span>With <code>SELECT *</code>, every table column has a position.</span></li>
+          <li><dfn>Out of range</dfn><span>A position past the last column is an error.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>change the number and watch which column gets the yellow badge. Then tick or untick columns and see the same number point somewhere else, or nowhere.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · What does the number point at?</span></div>
+          <div class="control-row" id="pos-cols"></div>
+          <div class="control-row">
+            <span class="stepper"><span class="kw" style="font-family:var(--mono)">ORDER BY</span>
+              <button type="button" id="pos-minus" aria-label="Smaller number">−</button>
+              <output id="pos-n" aria-live="polite">2</output>
+              <button type="button" id="pos-plus" aria-label="Bigger number">+</button>
+            </span>
+          </div>
+          <div class="live-sql" id="pos-sql" aria-live="polite"></div>
+          <div id="pos-table"></div>
+          <div id="pos-msg" style="margin-top:.6rem" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: why would anyone sort by number?</summary>
+          <div class="deeper-body">
+            <p>It's a shortcut, handy when a column has a long name or is worked out from something else. Most style guides prefer names because they're clearer, but every major database supports numbers. Each database words the “out of range” error differently. For example, PostgreSQL says the position “is not in select list”, and MySQL says “unknown column”.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="limit">
+        <div class="section-num">04</div>
+        <h2>Just the first few</h2>
+        <p class="definition"><strong>LIMIT</strong> cuts the result down to a maximum number of rows. It's written last: <code>LIMIT 3</code>.</p>
+        <div class="prose">
+          <p><code>LIMIT</code> on its own just keeps the first rows in whatever order they happen to be in. Pair it with <code>ORDER BY</code> and it becomes useful: “the 3 cheapest products”, “the newest order”.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>LIMIT n</dfn><span>Keep at most n rows.</span></li>
+          <li><dfn>Top n</dfn><span>ORDER BY + LIMIT: the n highest or lowest.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>slide the limit with “Sort by price first” switched off, then on. Which version actually answers “the 3 cheapest”?</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · The limit slider</span></div>
+          <div class="control-row">
+            <label for="lim-n">LIMIT <output id="lim-out" style="color:var(--warn);font-family:var(--mono);font-weight:700">3</output></label>
+            <input type="range" id="lim-n" min="0" max="9" value="3">
+            <label><input type="checkbox" id="lim-sort" checked> Sort by price first</label>
+          </div>
+          <div class="live-sql" id="lim-sql" aria-live="polite"></div>
+          <div id="lim-table"></div>
+          <p class="result-meta" id="lim-meta"></p>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: LIMIT has other names</summary>
+          <div class="deeper-body">
+            <p><code>LIMIT</code> is how MySQL, PostgreSQL and SQLite say it. Others differ:</p>
+            <ul>
+              <li><strong>SQL Server:</strong> <code>SELECT TOP 3 name FROM products</code></li>
+              <li><strong>Oracle (newer):</strong> <code>… FETCH FIRST 3 ROWS ONLY</code></li>
+              <li><strong>Oracle (older):</strong> <code>… WHERE ROWNUM &lt;= 3</code></li>
+            </ul>
+            <p>You can also skip rows: <code>LIMIT 3 OFFSET 6</code> means “skip 6, then take 3”. That's how websites show page 3 of a list.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="distinct">
+        <div class="section-num">05</div>
+        <h2>Removing repeats</h2>
+        <p class="definition"><strong>DISTINCT</strong>, written straight after SELECT, removes rows that are exact copies of an earlier row in the result.</p>
+        <div class="prose">
+          <p><code>SELECT category FROM products</code> gives one row per product, so <em>Gifts</em> appears again and again. <code>SELECT DISTINCT category FROM products</code> gives each category once.</p>
+          <p>DISTINCT compares <em>whole rows</em> of the result. With two columns, a row only counts as a repeat if <em>both</em> values match.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Duplicate</dfn><span>A result row identical to an earlier one.</span></li>
+          <li><dfn>DISTINCT</dfn><span>Keep the first, drop the copies.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>switch DISTINCT on and watch the copies slide into their first twin and disappear.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Merge the repeats</span></div>
+          <div class="control-row">
+            <label><input type="checkbox" id="dis-on"> <b style="font-family:var(--mono)">DISTINCT</b></label>
+            <label><input type="radio" name="dis-cols" value="category" checked> category</label>
+            <label><input type="radio" name="dis-cols" value="category, listed"> category, listed</label>
+            <label><input type="radio" name="dis-cols" value="orders"> customer (orders table)</label>
+          </div>
+          <div class="live-sql" id="dis-sql" aria-live="polite"></div>
+          <div id="dis-table"></div>
+          <p class="result-meta" id="dis-meta"></p>
+        </div>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="pipeline">
+        <div class="section-num">06</div>
+        <h2>The order the database works in</h2>
+        <p class="definition">The database doesn't work through a query in the order it's <em>written</em>. It starts with the table and finishes by trimming the answer.</p>
+        <div class="prose">
+          <p>You write <code>SELECT … FROM … WHERE … ORDER BY … LIMIT</code>. The database works <code>FROM</code> → <code>WHERE</code> → <code>SELECT</code> (and <code>DISTINCT</code>) → <code>ORDER BY</code> → <code>LIMIT</code>. Knowing this order explains a lot: <code>LIMIT</code> works on the <em>sorted, filtered</em> rows, and <code>WHERE</code> sees every row before anything is sorted or cut.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Written order</dfn><span>How you type it.</span></li>
+          <li><dfn>Working order</dfn><span>How the database runs it.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the lit-up part of the query, and how many rows are left after each stage.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · One query, stage by stage</span></div>
+          <ol class="flow" id="pipe-flow">
+            <li>FROM</li><li>WHERE</li><li>SELECT</li><li>ORDER BY</li><li>LIMIT</li>
+          </ol>
+          <div class="live-sql" id="pipe-sql"></div>
+          <div id="pipe-table"></div>
+          <div class="scene-caption" id="pipe-caption"></div>
+          <div class="scene-controls" id="pipe-controls"></div>
+        </div>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section class="lesson" id="websites">
+        <div class="section-num">07</div>
+        <h2>How websites use sorting</h2>
+        <p class="definition">A shop's <strong>“Sort by”</strong> menu usually changes the <code>ORDER BY</code> part of the website's query template, and a “show top 3” option adds a <code>LIMIT</code>.</p>
+        <div class="prose">
+          <p>When you pick “Price: high to low”, the choice travels in the URL like any other parameter. The website puts it into the <code>ORDER BY</code> part of its query. Notice that this time your choice isn't a piece of text in quotes. It's a column name and a direction, written straight into the query.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn><code>sort</code> parameter</dfn><span>Which column to sort by.</span></li>
+          <li><dfn><code>order</code> parameter</dfn><span><code>asc</code> or <code>desc</code>.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>which part of the URL lands in which part of the query.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · A sortable shop, seen from both sides</span></div>
+          <div class="shop-row">
+            <div class="mock-browser">
+              <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="w-url"></div></div>
+              <div class="body">
+                <h5>🛍️ Example Shop</h5>
+                <div class="control-row" style="color:#0f172a;font-size:.85rem;gap:.6rem">
+                  <label>Sort by
+                    <select id="w-sort" style="background:#fff;color:#0f172a;border-color:#cbd5e1">
+                      <option value="name|asc">Name: A to Z</option>
+                      <option value="price|asc">Price: low to high</option>
+                      <option value="price|desc">Price: high to low</option>
+                      <option value="released|desc">Newest first</option>
+                    </select>
+                  </label>
+                  <label><input type="checkbox" id="w-top"> Top 3 only</label>
+                </div>
+                <div class="products" id="w-products"></div>
+              </div>
+            </div>
+            <div class="server-view">
+              <div class="label">What the server received</div>
+              <div class="template" id="w-received"></div>
+              <div class="label" style="margin-top:.8rem">The query template</div>
+              <div class="template" id="w-template"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 ─────────────────────────────────────────── -->
+      <section class="lesson" id="playground">
+        <div class="section-num">08</div>
+        <h2>Try it yourself</h2>
+        <p class="definition"><strong>The playground</strong> understands everything from Modules 1 to 3: SELECT, FROM, WHERE, ORDER BY, LIMIT and DISTINCT.</p>
+        <p class="cue"><b>The idea:</b> <span>try <code>ORDER BY 1</code>, <code>ORDER BY 2</code> and so on with different SELECT lists. Find the first number that gives an error.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · SQL playground</span></div>
+          <div class="playground">
+            <div>
+              <div class="tries" id="pg-examples"></div>
+              <label for="pg-editor" class="visually-hidden">SQL query</label>
+              <textarea id="pg-editor" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off">SELECT name, price FROM products ORDER BY price DESC LIMIT 3</textarea>
+              <div class="editor-actions">
+                <button type="button" class="primary" id="pg-run">▶ Run</button>
+                <button type="button" id="pg-clear">Clear</button>
+                <span class="hint">Ctrl + Enter also runs it</span>
+              </div>
+              <div id="pg-output" aria-live="polite"></div>
+            </div>
+            <aside class="schema" aria-label="Tables in the practice database">
+              <h4>products</h4>
+              <ul><li>id</li><li>name</li><li>category</li><li>price</li><li>released</li><li>listed</li></ul>
+              <h4>orders</h4>
+              <ul><li>id</li><li>product_id</li><li>customer</li><li>quantity</li><li>order_date</li></ul>
+              <h4>users</h4>
+              <ul><li>id</li><li>username</li><li>password</li><li>role</li></ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <p style="margin-top:2rem"><a href="picking-rows.html">← Module 2</a> · <a href="../../../../learn-sql-injection.html">All Chapters</a> · Next up: <a href="stacking-results.html"><strong>Module 4 · Stacking results together →</strong></a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">SQL Foundations · Everything on this page runs in your browser. No real database is ever contacted.</footer>
+
+  <script type="module" src="assets/js/sorting-results.js?v=20261204a"></script>
+</body>
+</html>

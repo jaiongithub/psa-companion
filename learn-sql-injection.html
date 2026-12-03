@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL Injection Crash Course: SQL Foundations — PSA Companion</title>
+  <meta name="description" content="An interactive, beginner-first course on SQL fundamentals. Everything runs in your browser.">
+  <link rel="icon" href="src/modules/sql-injection/learn/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/modules/sql-injection/learn/assets/css/site.css?v=20261204a">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand-group">
+      <a class="catalog-link" href="index.html">← PSA Catalog</a>
+      <a class="brand" href="learn-sql-injection.html"><span class="brand-mark">SQL</span> SQL Foundations</a>
+    </div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="learn-sql-injection.html" aria-current="page">All Chapters</a>
+      <a href="src/modules/sql-injection/learn/intro-to-sql.html">Start Chapter 1 →</a>
+    </nav>
+  </header>
+
+  <main class="home">
+    <div class="hero">
+      <div class="eyebrow">SQL Injection Prerequisites · 9-Chapter SQL Crash Course · No experience needed</div>
+      <h1>SQL Foundations</h1>
+      <p class="lede">Websites keep their information in databases and talk to them in SQL. These nine short chapters teach the SQL and web-input basics you'll need first—one idea at a time, with animations and a practice database that runs right in your browser—so the upcoming SQL Injection labs click immediately.</p>
+      <div class="hero-meta">
+        <span class="pill">9 chapters</span>
+        <span class="pill accent" id="crash-progress-pill">0 / 9 chapters done</span>
+        <span class="pill">Animations and simulators</span>
+        <span class="pill">Nothing to install</span>
+        <span class="pill">Interactive Labs Coming Soon</span>
+      </div>
+      <p style="margin-top:1.4rem"><a class="btn primary" href="src/modules/sql-injection/learn/intro-to-sql.html" style="display:inline-block;text-decoration:none;color:#0b1020;background:linear-gradient(135deg,#2dd4bf,#818cf8);font-weight:700;padding:.65rem 1.2rem;border-radius:10px">Start with Chapter 1 →</a></p>
+    </div>
+
+    <h2>The 9 Crash Course Chapters</h2>
+    <p class="prose" style="color:var(--muted)">Each chapter builds on the one before. Take them in order.</p>
+
+    <div class="module-grid">
+      <a class="module-card" data-chapter-slug="intro-to-sql" href="src/modules/sql-injection/learn/intro-to-sql.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 1</span>
+        <h3>Introduction to SQL</h3>
+        <p>What a database is, how tables are laid out, kinds of values, your first <code>SELECT</code>, and how a website fills in a query.</p>
+        <div class="topics"><code>SELECT</code><code>FROM</code><code>*</code><code>NULL</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="picking-rows" href="src/modules/sql-injection/learn/picking-rows.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 2</span>
+        <h3>Picking the rows you want</h3>
+        <p>Keep only the rows that match a rule. Compare values, combine rules, and see how quote marks and comments shape a statement.</p>
+        <div class="topics"><code>WHERE</code><code>AND / OR / NOT</code><code>=  &lt;&gt;</code><code>--</code><code>IS NULL</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="sorting-results" href="src/modules/sql-injection/learn/sorting-results.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 3</span>
+        <h3>Sorting and trimming results</h3>
+        <p>Put results in order, by name or by column position, and ask for just the first few rows.</p>
+        <div class="topics"><code>ORDER BY</code><code>ORDER BY 2</code><code>LIMIT</code><code>DISTINCT</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="stacking-results" href="src/modules/sql-injection/learn/stacking-results.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 4</span>
+        <h3>Stacking results together</h3>
+        <p>Join the answers to two questions into one table, and learn the rules both halves must follow.</p>
+        <div class="topics"><code>UNION</code><code>UNION ALL</code><code>NULL placeholders</code><code>column counts</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="working-with-text" href="src/modules/sql-injection/learn/working-with-text.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 5</span>
+        <h3>Working with text</h3>
+        <p>Glue pieces of text together, cut out single characters, and measure how long a piece of text is.</p>
+        <div class="topics"><code>||</code><code>CONCAT</code><code>SUBSTRING</code><code>LENGTH</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="questions-inside-questions" href="src/modules/sql-injection/learn/questions-inside-questions.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 6</span>
+        <h3>Questions inside questions</h3>
+        <p>Make a query choose between answers, put one query inside another, and read the errors a database gives back.</p>
+        <div class="topics"><code>CASE WHEN</code><code>subqueries</code><code>CAST</code><code>errors</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="many-databases" href="src/modules/sql-injection/learn/many-databases.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 7</span>
+        <h3>One language, many databases</h3>
+        <p>How Oracle, MySQL, PostgreSQL and SQL Server differ, and the built-in tables where a database describes itself.</p>
+        <div class="topics"><code>information_schema</code><code>all_tables</code><code>dual</code><code>version</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="connecting-data" href="src/modules/sql-injection/learn/connecting-data.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 8</span>
+        <h3>Connecting and summarising data</h3>
+        <p>Match patterns, pick from lists, count and group rows, and combine two tables into one result.</p>
+        <div class="topics"><code>LIKE</code><code>IN</code><code>COUNT / GROUP BY</code><code>JOIN</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="input-travels" href="src/modules/sql-injection/learn/input-travels.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 9</span>
+        <h3>How your input travels</h3>
+        <p>Where values come from (addresses, forms, cookies, XML) and how each one is encoded along the way.</p>
+        <div class="topics"><code>query strings</code><code>cookies</code><code>URL encoding</code><code>XML entities</code></div>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">PSA Companion · SQL Foundations Crash Course · Everything runs in your browser. No real database is ever contacted.</footer>
+
+  <script type="module">
+    import { SQL_CRASH_CHAPTERS, getCompletedSqlChapters, isSqlChapterDone } from './src/modules/sql-injection/learn/assets/js/sql-crash-progress.js?v=20261204a';
+    const done = getCompletedSqlChapters();
+    const pill = document.getElementById('crash-progress-pill');
+    if (pill) {
+      pill.textContent = `${done.length} / ${SQL_CRASH_CHAPTERS.length} chapters done`;
+    }
+    document.querySelectorAll('.module-card[data-chapter-slug]').forEach((card) => {
+      const slug = card.getAttribute('data-chapter-slug');
+      if (isSqlChapterDone(slug)) {
+        const badge = card.querySelector('.status');
+        if (badge) {
+          badge.className = 'status done';
+          badge.textContent = '✓ Done';
+        }
+      }
+    });
+  </script>
+</body>
+</html>

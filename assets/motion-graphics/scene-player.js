@@ -48,6 +48,13 @@ export class ScenePlayer {
         this.watchVisibility();
     }
 
+    destroy() {
+        this.isPlaying = false;
+        cancelAnimationFrame(this.frame);
+        if (this.ro) this.ro.disconnect();
+        if (this.io) this.io.disconnect();
+    }
+
     // ---------- Camera ----------
     buildCameraTracks() {
         const { width, height } = this.scene;
@@ -137,7 +144,8 @@ export class ScenePlayer {
         this.host.querySelectorAll('[data-step]').forEach(el => {
             el.onclick = () => this.goToStep(Number(el.dataset.step));
         });
-        new ResizeObserver(() => this.updateCamera()).observe(this.svg.parentElement);
+        this.ro = new ResizeObserver(() => this.updateCamera());
+        this.ro.observe(this.svg.parentElement);
     }
 
     // ---------- Helpers handed to scene.update() ----------
@@ -222,7 +230,10 @@ export class ScenePlayer {
         // Cap the jump so returning from a background tab does not skip ahead.
         if (this.lastFrame !== null) this.time = Math.min(this.duration, this.time + Math.min(now - this.lastFrame, 100) / 1000);
         this.lastFrame = now;
-        if (this.time >= this.duration) this.isPlaying = false;
+        if (this.time >= this.duration) {
+            if (this.scene.loop && !this.reducedMotion) this.time = 0;
+            else this.isPlaying = false;
+        }
         this.render();
         if (this.isPlaying) this.frame = requestAnimationFrame(next => this.tick(next));
     }
@@ -254,7 +265,7 @@ export class ScenePlayer {
 
     /** Start the first time the scene is on screen, and hold it while it is out of view. */
     watchVisibility() {
-        new IntersectionObserver(entries => {
+        this.io = new IntersectionObserver(entries => {
             const entry = entries[entries.length - 1];
             if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
                 if (!this.reducedMotion && (!this.hasStarted || this.pausedByScroll)) this.play();
@@ -262,7 +273,8 @@ export class ScenePlayer {
                 this.pause();
                 this.pausedByScroll = true;
             }
-        }, { threshold: [0, 0.6] }).observe(this.svg);
+        }, { threshold: [0, 0.6] });
+        this.io.observe(this.svg);
     }
 }
 

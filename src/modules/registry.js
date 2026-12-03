@@ -8,8 +8,8 @@ import { arenaScenarios as pathTraversalArena } from './path-traversal/arena.con
 import { moduleMetadata as commandInjectionMeta, fundamentals as commandInjectionFundamentals, labs as commandInjectionLabs } from './command-injection/module.config.js?v=20261204d';
 import { arenaScenarios as commandInjectionArena } from './command-injection/arena.config.js?v=20261204c';
 
-import { moduleMetadata as accessControlMeta, fundamentals as accessControlFundamentals, labs as accessControlLabs } from './access-control/module.config.js?v=20261201a';
-import { arenaScenarios as accessControlArena } from './access-control/arena.config.js?v=20261201a';
+import { moduleMetadata as authMeta, fundamentals as authFundamentals, labs as authLabs } from './authentication/module.config.js?v=20261206g';
+import { arenaScenarios as authArena } from './authentication/arena.config.js?v=20261206b';
 
 export const MODULE_REGISTRY = {
     'path-traversal': {
@@ -33,16 +33,13 @@ export const MODULE_REGISTRY = {
         motionGraphicType: 'command-injection-boundary',
         status: 'available'
     },
-    'access-control': {
-        metadata: {
-            wsaTopicUrl: 'https://portswigger.net/web-security/access-control',
-            ...accessControlMeta
-        },
-        fundamentals: accessControlFundamentals,
-        labs: accessControlLabs,
-        arena: accessControlArena,
-        learnPage: 'learn-access-control.html',
-        motionGraphicType: 'access-control-boundary',
+    'authentication': {
+        metadata: authMeta,
+        fundamentals: authFundamentals,
+        labs: authLabs,
+        arena: authArena,
+        learnPage: 'learn-authentication.html',
+        motionGraphicType: 'auth-gate',
         status: 'available'
     },
     'sql-injection': {
@@ -53,9 +50,11 @@ export const MODULE_REGISTRY = {
             category: 'Server-Side Vulnerabilities',
             difficulty: 'PRACTITIONER',
             labCount: 18,
+            crashCourseCount: 9,
         },
+        learnPage: 'learn-sql-injection.html',
         motionGraphicType: 'ast-context-breakout',
-        status: 'planned'
+        status: 'learn-ready'
     },
     'xss': {
         metadata: {

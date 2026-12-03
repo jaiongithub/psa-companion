@@ -1,0 +1,331 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 7 · One language, many databases — SQL Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive guide to how Oracle, MySQL, PostgreSQL and SQL Server differ, and the built-in tables where a database describes itself.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204a">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-sql-injection.html"><span class="brand-mark">SQL</span> SQL Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-sql-injection.html">All Chapters</a>
+      <a href="questions-inside-questions.html">6 · Inside questions</a>
+      <a href="many-databases.html" aria-current="page">7 · Many databases</a>
+      <a href="connecting-data.html">8 · Connecting data</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#many">One language, many accents</a></li>
+        <li><a href="#compare">Spot the differences</a></li>
+        <li><a href="#dual">Asking without a table</a></li>
+        <li><a href="#comments">Comments differ too</a></li>
+        <li><a href="#version">Which database is this?</a></li>
+        <li><a href="#catalog">A database that describes itself</a></li>
+        <li><a href="#websites">How websites deal with this</a></li>
+        <li><a href="#playground">Try it yourself</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 7 of 9</div>
+        <h1>One language, many databases</h1>
+        <p class="lede">Until now you've used one forgiving practice database. Real websites run on products such as Oracle, MySQL, PostgreSQL and Microsoft SQL Server. They all speak SQL, each with its own accent. In this module you'll run the same queries on all four, learn to tell them apart, and explore the built-in tables where a database describes itself.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 40 minutes</span>
+          <span class="pill">📚 Needs: Modules 1–6</span>
+          <span class="pill">🧪 Four simulated databases, in your browser</span>
+        </div>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="many">
+        <div class="section-num">01</div>
+        <h2>One language, many accents</h2>
+        <p class="definition">SQL is a shared, <strong>standard</strong> language, but every database product speaks its own <strong>dialect</strong> of it.</p>
+        <div class="prose">
+          <p>Four database products power most websites: <strong>Oracle</strong>, <strong>MySQL</strong>, <strong>PostgreSQL</strong> and Microsoft <strong>SQL Server</strong>. Almost everything you've learned works the same in all of them: SELECT, FROM, WHERE, ORDER BY, UNION, CASE and subqueries.</p>
+          <p>The differences are in the details: the names of some functions, how text is joined, how to keep just the first few rows, how comments are written, and where each one keeps facts about itself. A query that uses one of those details may work on one database and fail, or even give a different answer, on another.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Standard SQL</dfn><span>The common core every database understands.</span></li>
+          <li><dfn>Dialect</dfn><span>One product's own version of SQL, with its extras and quirks.</span></li>
+          <li><dfn>Database product</dfn><span>The software itself: Oracle, MySQL, PostgreSQL, SQL Server.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the same query goes to all four. Usually they agree, but one small detail can make a database refuse, or answer differently.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · One query, four databases</span></div>
+          <div class="live-sql" id="m-sql"></div>
+          <div class="db-grid" id="m-grid"></div>
+          <div class="scene-caption" id="m-caption"></div>
+          <div class="scene-controls" id="m-controls"></div>
+        </div>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="compare">
+        <div class="section-num">02</div>
+        <h2>Spot the differences</h2>
+        <p class="definition">The quickest way to learn a dialect is to run the <strong>same query</strong> on several databases and compare the answers.</p>
+        <div class="prose">
+          <p>Below are four simulated databases holding the same shop data. Pick a query, or type your own, and it runs on all four at once. Look out for three outcomes: the same answer everywhere, an error on some of them, and the sneakiest one, a <em>different</em> answer with no error at all.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Keep the first rows</dfn><span><code>LIMIT 2</code>, <code>FETCH FIRST 2 ROWS ONLY</code> or <code>TOP 2</code>.</span></li>
+          <li><dfn>Join text</dfn><span><code>||</code>, <code>+</code> or <code>CONCAT(…)</code>.</span></li>
+          <li><dfn>Capitals</dfn><span>MySQL and SQL Server usually ignore them when comparing text.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>for each query, predict which databases will accept it before you click.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Four-way runner</span></div>
+          <div class="picks" id="c-picks" role="group" aria-label="Query to run" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
+          <label for="c-input" class="visually-hidden">Your own query</label>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <input id="c-input" class="runner-input" style="flex:1 1 260px" spellcheck="false" autocomplete="off" value="SELECT name FROM products WHERE category = 'gifts'">
+            <button type="button" class="primary" id="c-run">▶ Run on all four</button>
+          </div>
+          <div class="db-grid" id="c-grid" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: why the dialects differ</summary>
+          <div class="deeper-body">
+            <p>Most of these products were built before the SQL standard covered everything people needed, so each invented its own way. Later versions often add the standard spelling too: PostgreSQL and newer Oracle both accept <code>FETCH FIRST … ROWS ONLY</code>, and every one of the four now has <code>CONCAT</code>. The old spellings stay so that existing websites keep working.</p>
+            <p>The four simulated databases here copy the behaviour that matters for this course. Real products have thousands more features and settings.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="dual">
+        <div class="section-num">03</div>
+        <h2>Asking without a table</h2>
+        <p class="definition">In Oracle, every SELECT needs a FROM, even when you only want a fixed value. For those moments Oracle has <strong>dual</strong>, a built-in table with exactly one row.</p>
+        <div class="prose">
+          <p>In PostgreSQL, MySQL and SQL Server you can write <code>SELECT 'hello'</code> on its own. Oracle refuses: it wants a table. But any ordinary table gives one answer <em>per row</em>, so <code>SELECT 'hello' FROM products</code> says hello nine times. <code>dual</code> has a single row (one column called DUMMY, holding X), so <code>SELECT 'hello' FROM dual</code> gives exactly one answer.</p>
+          <p>MySQL also accepts <code>FROM dual</code>, and simply ignores it. PostgreSQL and SQL Server have no table called dual.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>dual</dfn><span>Oracle's one-row, one-column helper table.</span></li>
+          <li><dfn>One answer per row</dfn><span>A fixed value is repeated for every row of the table.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the number of answers always matches the number of rows in the table after FROM.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Why a one-row table is handy (Oracle)</span></div>
+          <div class="live-sql" id="du-sql"></div>
+          <div id="du-out" style="min-height:5rem"></div>
+          <div class="scene-caption" id="du-caption"></div>
+          <div class="scene-controls" id="du-controls"></div>
+        </div>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="comments">
+        <div class="section-num">04</div>
+        <h2>Comments differ too</h2>
+        <p class="definition">Every database has <strong>comments</strong> (notes it ignores, from Module 2), but they don't all write them the same way.</p>
+        <div class="prose">
+          <p><code>--</code> starts a comment that runs to the end of the line in all four databases, with one catch: <strong>MySQL</strong> only treats it as a comment when a <strong>space</strong> (or the end of the line) comes right after it. <code>#</code> starts a comment in MySQL only. <code>/* … */</code> wraps a comment in all four.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn><code>-- note</code></dfn><span>Everywhere. MySQL needs the space after <code>--</code>.</span></li>
+          <li><dfn><code># note</code></dfn><span>MySQL only.</span></li>
+          <li><dfn><code>/* note */</code></dfn><span>Everywhere, and can sit in the middle of a line.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>add each kind of note to the end of the same query and see which databases still read it correctly.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Comment tester</span></div>
+          <div class="control-row"><span style="color:var(--muted);font-size:.9rem">Add a note:</span><span class="seg" role="group" aria-label="Comment style" id="cm-seg" style="flex-wrap:wrap"></span></div>
+          <div class="live-sql" id="cm-sql"></div>
+          <p class="tip" id="cm-note"></p>
+          <div class="db-grid" id="cm-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="version">
+        <div class="section-num">05</div>
+        <h2>Which database is this?</h2>
+        <p class="definition">Every database can tell you its <strong>name and version</strong>, but each one is asked in its own way.</p>
+        <div class="prose">
+          <p>The <em>version</em> is the release number of the software, like 8.0.39. Developers check it to know which features are available. Here is how each product is asked:</p>
+          <div class="table-wrap" style="border:0"><table class="dialect-table">
+            <tr><th>PostgreSQL</th><td><code>SELECT version()</code></td></tr>
+            <tr><th>MySQL</th><td><code>SELECT version()</code> or <code>SELECT @@version</code></td></tr>
+            <tr><th>SQL Server</th><td><code>SELECT @@version</code></td></tr>
+            <tr><th>Oracle</th><td><code>SELECT banner FROM v$version</code><br><small>v$version is a built-in table, so the FROM rule is satisfied.</small></td></tr>
+          </table></div>
+          <p>Even without asking for the version, the dialect clues from this module give a database away: whether it needs FROM, which comments it accepts, which functions exist.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Version</dfn><span>The release number of the database software.</span></li>
+          <li><dfn><code>@@version</code></dfn><span>A built-in setting (MySQL, SQL Server).</span></li>
+          <li><dfn><code>v$version</code></dfn><span>Oracle's built-in table of version text.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>a mystery database is hiding behind the question mark. Run a few queries on it, then name it.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · The mystery database</span></div>
+          <div class="control-row"><span class="mystery" id="v-badge">❓ Mystery database</span><button type="button" id="v-new">↻ New mystery</button></div>
+          <div class="picks" id="v-picks" role="group" aria-label="Query to try" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
+          <div id="v-out" aria-live="polite"></div>
+          <div class="sub-label">Your guess</div>
+          <div class="guess-row" id="v-guess"></div>
+          <p class="tip" id="v-feedback" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="catalog">
+        <div class="section-num">06</div>
+        <h2>A database that describes itself</h2>
+        <p class="definition">Databases keep <strong>built-in tables that list their own tables and columns</strong>. In PostgreSQL, MySQL and SQL Server they're found in <strong>information_schema</strong>.</p>
+        <div class="prose">
+          <p>This is called the <em>catalogue</em>, or <em>metadata</em>: data about the data. <code>information_schema.tables</code> holds <strong>one row per table</strong>. <code>information_schema.columns</code> holds <strong>one row per column</strong>, saying which table it belongs to and what kind of value it holds. You read them with ordinary SELECTs.</p>
+          <p>The dot in <code>information_schema.tables</code> means “the table called <em>tables</em>, inside the group called <em>information_schema</em>”. Such a group of tables is a <em>schema</em>. The catalogue also lists the database's own built-in tables, so a <code>WHERE table_schema = …</code> helps keep just the shop's tables.</p>
+          <p><strong>Oracle</strong> does it differently: <code>all_tables</code> lists tables and <code>all_tab_columns</code> lists columns. Oracle stores names in <strong>capitals</strong>, so you search for <code>'ARCHIVE'</code>, not <code>'archive'</code>.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Catalogue / metadata</dfn><span>The database's description of itself.</span></li>
+          <li><dfn>Schema</dfn><span>A named group of tables, like a folder.</span></li>
+          <li><dfn>information_schema</dfn><span>The standard catalogue (not in Oracle).</span></li>
+          <li><dfn>all_tables, all_tab_columns</dfn><span>Oracle's catalogue tables.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>each table of the shop turns into one row of the catalogue, and each column into one row of the columns list.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Tables become rows (PostgreSQL)</span></div>
+          <div class="cat-scene">
+            <div class="tcards" id="ct-cards"></div>
+            <div>
+              <div class="live-sql" id="ct-sql" style="margin-top:0"></div>
+              <div id="ct-out"></div>
+            </div>
+          </div>
+          <div class="scene-caption" id="ct-caption"></div>
+          <div class="scene-controls" id="ct-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Catalogue explorer</span></div>
+          <div class="tabs" role="tablist" id="ex-tabs"></div>
+          <label class="control-row" style="margin:0"><input type="checkbox" id="ex-small"> type table names in small letters</label>
+          <div class="sub-label">Step 1 · list the tables</div>
+          <div class="live-sql" id="ex-sql1"></div>
+          <div class="explorer-list" id="ex-tables"></div>
+          <div class="sub-label">Step 2 · list one table's columns (click a table above)</div>
+          <div class="live-sql" id="ex-sql2"></div>
+          <div id="ex-cols" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: the real catalogues are much bigger</summary>
+          <div class="deeper-body">
+            <p>A real catalogue lists hundreds of built-in tables, and has many more columns than shown here (when a table was created, how big it is, and so on). Oracle also has <code>user_tables</code> (only your own tables) and <code>dba_tables</code> (every table, for administrators). PostgreSQL has its own detailed catalogue in <code>pg_catalog</code> as well.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section class="lesson" id="websites">
+        <div class="section-num">07</div>
+        <h2>How websites deal with this</h2>
+        <p class="definition">A website's queries are written for <strong>one</strong> database product. Move the site to another product and some queries must be rewritten.</p>
+        <div class="prose">
+          <p>A shop page shows “our 3 cheapest products”. Its query keeps the first 3 rows, and that part is spelled differently in each dialect. If the developer copies a query written for MySQL onto an Oracle database, that page breaks.</p>
+          <p>Tools that manage databases, such as admin panels, are the other big user of this module: they read the catalogue to draw their list of tables and columns.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Portable query</dfn><span>One that works on every product.</span></li>
+          <li><dfn>Dialect-specific</dfn><span>Uses a spelling only one product understands.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>switch the database under the shop, then let the developer fix the spelling.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Same shop, different database</span></div>
+          <div class="control-row">
+            <span class="tabs" role="tablist" id="ws-tabs" style="margin:0"></span>
+            <label><input type="checkbox" id="ws-fix"> use this database's spelling</label>
+          </div>
+          <div class="shop-row">
+            <div class="mock-browser">
+              <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">shop.example/bargains</div></div>
+              <div class="body" id="ws-page"></div>
+            </div>
+            <div class="server-view">
+              <div class="label">The query</div>
+              <div class="template" id="ws-sql"></div>
+              <div class="label" style="margin-top:.8rem">What the database sent back</div>
+              <div id="ws-rows"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 ─────────────────────────────────────────── -->
+      <section class="lesson" id="playground">
+        <div class="section-num">08</div>
+        <h2>Try it yourself</h2>
+        <p class="definition"><strong>The playground</strong> now runs on one of four simulated databases. Pick one, then write queries in its dialect.</p>
+        <p class="cue"><b>The idea:</b> <span>take one query and make it work on all four, changing as little as possible.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · SQL playground</span></div>
+          <div class="tabs" role="tablist" id="pg-tabs"></div>
+          <div class="playground">
+            <div>
+              <div class="tries" id="pg-examples"></div>
+              <label for="pg-editor" class="visually-hidden">SQL query</label>
+              <textarea id="pg-editor" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off">SELECT version()</textarea>
+              <div class="editor-actions">
+                <button type="button" class="primary" id="pg-run">▶ Run</button>
+                <button type="button" id="pg-clear">Clear</button>
+                <span class="hint">Ctrl + Enter also runs it</span>
+              </div>
+              <div id="pg-output" aria-live="polite"></div>
+            </div>
+            <aside class="schema" aria-label="Tables in the practice database">
+              <h4>products</h4>
+              <ul><li>id</li><li>name</li><li>category</li><li>price</li><li>released</li><li>listed</li></ul>
+              <h4>archive</h4>
+              <ul><li>id</li><li>name</li><li>price</li><li>retired</li></ul>
+              <h4>orders</h4>
+              <ul><li>id</li><li>product_id</li><li>customer</li><li>quantity</li><li>order_date</li></ul>
+              <h4>built in</h4>
+              <ul><li>information_schema.tables</li><li>information_schema.columns</li><li>all_tables (Oracle)</li><li>all_tab_columns (Oracle)</li><li>v$version (Oracle)</li><li>dual (Oracle, MySQL)</li></ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <p style="margin-top:2rem"><a href="questions-inside-questions.html">← Module 6</a> · <a href="../../../../learn-sql-injection.html">All Chapters</a> · Next up: <a href="connecting-data.html"><strong>Module 8 · Connecting and summarising data →</strong></a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">SQL Foundations · Everything on this page runs in your browser. No real database is ever contacted.</footer>
+
+  <script type="module" src="assets/js/many-databases.js?v=20261204a"></script>
+</body>
+</html>

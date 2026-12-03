@@ -1,0 +1,430 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2 · Picking the rows you want — SQL Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive guide to WHERE, comparisons, AND / OR / NOT, quote marks and comments in SQL.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204a">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-sql-injection.html"><span class="brand-mark">SQL</span> SQL Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-sql-injection.html">All Chapters</a>
+      <a href="intro-to-sql.html">1 · Introduction</a>
+      <a href="picking-rows.html" aria-current="page">2 · Picking rows</a>
+      <a href="sorting-results.html">3 · Sorting</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#where">Asking for some rows, not all</a></li>
+        <li><a href="#compare">Comparing values</a></li>
+        <li><a href="#quotes">Where text starts and stops</a></li>
+        <li><a href="#logic">Combining rules</a></li>
+        <li><a href="#order">Which rule goes first?</a></li>
+        <li><a href="#comments">Notes the database skips</a></li>
+        <li><a href="#null">Looking for missing values</a></li>
+        <li><a href="#websites">How websites use WHERE</a></li>
+        <li><a href="#playground">Try it yourself</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 2 of 9</div>
+        <h1>Picking the rows you want</h1>
+        <p class="lede">In Module 1 every query brought back every row. Real questions are pickier: “only the gifts”, “only things under $10”, “only the account with this username”. Here you'll learn how SQL keeps the rows you want and leaves out the rest.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 35 minutes</span>
+          <span class="pill">📚 Needs: Module 1</span>
+          <span class="pill">🧪 Everything runs in your browser</span>
+        </div>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="where">
+        <div class="section-num">01</div>
+        <h2>Asking for some rows, not all</h2>
+        <p class="definition"><strong>WHERE</strong> adds a rule to a query. The database checks the rule against every row and keeps only the rows where it's true.</p>
+        <div class="prose">
+          <p><code>WHERE</code> comes after the table name. Then you write a <strong>condition</strong>, a small statement that is either true or false for each row, like <code>category = 'Gifts'</code>.</p>
+          <p>The database doesn't look at the table as a whole. It goes row by row, fills that row's values into the condition, and asks “true or false?” True rows go into the result. False rows are left out.</p>
+          <p>The practice shop has grown a little since Module 1: the <code>products</code> table has a new <code>listed</code> column and a ninth product. You'll see why later.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>WHERE</dfn><span>Starts the rule that picks rows.</span></li>
+          <li><dfn>Condition</dfn><span>A statement that's true or false for each row.</span></li>
+          <li><dfn>Kept / left out</dfn><span>True rows are kept. Everything else is left out.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the condition is checked once for <em>each</em> row, with that row's own values filled in.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · The database checks every row</span></div>
+          <div class="live-sql" style="font-size:1.15rem" id="filter-query"></div>
+          <div class="filter-scene" id="filter-scene">
+            <div id="filter-source"></div>
+            <div id="filter-result"></div>
+          </div>
+          <div class="scene-caption" id="filter-caption"></div>
+          <div class="scene-controls" id="filter-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: the full order of a query</summary>
+          <div class="deeper-body">
+            <p>The parts of a query always come in the same order: <code>SELECT</code> columns, <code>FROM</code> table, <code>WHERE</code> condition. You can't put <code>WHERE</code> before <code>FROM</code>.</p>
+            <p>The condition can use any column of the table, even ones you didn't ask to see. <code>SELECT name FROM products WHERE price &lt; 10</code> checks the price but only shows the names.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="compare">
+        <div class="section-num">02</div>
+        <h2>Comparing values</h2>
+        <p class="definition"><strong>A comparison</strong> puts two values side by side with an operator between them, such as <code>=</code> or <code>&lt;</code>, and gives back true or false.</p>
+        <div class="prose">
+          <p>Usually one side is a column and the other is a value you write: <code>price &lt; 10</code>, <code>category = 'Home'</code>. Remember from Module 1: numbers are written plainly, text goes in single quotes.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn><code>=</code></dfn><span>is equal to</span></li>
+          <li><dfn><code>&lt;&gt;</code> or <code>!=</code></dfn><span>is not equal to (both mean the same)</span></li>
+          <li><dfn><code>&lt;</code> and <code>&gt;</code></dfn><span>is less than, is greater than</span></li>
+          <li><dfn><code>&lt;=</code> and <code>&gt;=</code></dfn><span>less than or equal to, greater than or equal to</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>build a condition, then read the ✔ and ✘ next to each row to see why it was kept or left out. Try typing a text value without its quotes and see what happens.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Condition builder</span></div>
+          <div class="tries" id="cmp-presets"></div>
+          <div class="builder">
+            <span class="kw">WHERE</span>
+            <label class="visually-hidden" for="cmp-col">Column</label>
+            <select id="cmp-col"></select>
+            <label class="visually-hidden" for="cmp-op">Operator</label>
+            <select id="cmp-op"><option>=</option><option>&lt;&gt;</option><option>&lt;</option><option>&gt;</option><option>&lt;=</option><option>&gt;=</option></select>
+            <label class="visually-hidden" for="cmp-val">Value</label>
+            <input type="text" id="cmp-val" value="10" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="live-sql" id="cmp-sql" aria-live="polite"></div>
+          <div id="cmp-out"></div>
+          <div class="result-meta" id="cmp-meta"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: comparing text and dates</summary>
+          <div class="deeper-body">
+            <p>Text can be compared with <code>&lt;</code> and <code>&gt;</code> too: it goes in dictionary order, so <code>name &lt; 'D'</code> keeps the names starting with A, B or C.</p>
+            <p>Dates written year-month-day compare correctly as well: <code>released &gt;= '2024-01-01'</code> keeps everything released in 2024 or later.</p>
+            <p>Whether capital letters matter (<code>'gifts'</code> vs <code>'Gifts'</code>) depends on the database. MySQL usually ignores case in comparisons; PostgreSQL and Oracle don't. The practice database here treats them as different.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="quotes">
+        <div class="section-num">03</div>
+        <h2>Where text starts and stops</h2>
+        <p class="definition"><strong>A quote mark</strong> tells the database “text starts here”. The <em>next</em> quote mark tells it “text ends here”.</p>
+        <div class="prose">
+          <p>The database reads your query from left to right, one character at a time. When it meets a <code>'</code>, it switches into <em>text mode</em>: everything after that is just letters, not SQL words. When it meets the next <code>'</code>, it switches back.</p>
+          <p>The database doesn't know what you <em>meant</em>. It only counts quote marks. So what happens when the text itself contains an apostrophe, like <em>Kid's Kite</em>? SQL's answer is to write the quote twice, <code>''</code>, which means “a quote mark that's part of the text”.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Opening quote</dfn><span>Starts a piece of text.</span></li>
+          <li><dfn>Closing quote</dfn><span>The next single quote. It ends the text.</span></li>
+          <li><dfn>Doubled quote <code>''</code></dfn><span>Inside text: one real quote mark, not the end.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the yellow highlight shows where the database thinks the text is. Compare the last two examples carefully.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · How the database reads quote marks</span></div>
+          <div class="tries" id="reader-examples"></div>
+          <div class="reader" id="reader" aria-live="off"></div>
+          <div class="reader-status" id="reader-status" aria-live="polite"></div>
+          <div class="scene-controls"><button type="button" class="primary" id="reader-play">▶ Read it</button><button type="button" id="reader-instant">Show the result now</button></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: double quotes are something else</summary>
+          <div class="deeper-body">
+            <p>In standard SQL, text always uses <em>single</em> quotes. Double quotes (<code>"</code>) are for names of tables and columns that contain spaces or odd characters, such as <code>"order date"</code>. MySQL is more relaxed and accepts double quotes for text too, which is one of those small differences between databases.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="logic">
+        <div class="section-num">04</div>
+        <h2>Combining rules: AND, OR, NOT</h2>
+        <p class="definition"><strong>AND</strong>, <strong>OR</strong> and <strong>NOT</strong> join conditions together into one bigger condition.</p>
+        <div class="prose">
+          <p><code>AND</code> is strict: the row is kept only if <em>both</em> sides are true. <code>OR</code> is generous: the row is kept if <em>at least one</em> side is true. <code>NOT</code> flips true to false and false to true.</p>
+          <p>You can chain as many as you need: <code>category = 'Gifts' AND price &lt; 20 AND listed = 1</code>.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>A AND B</dfn><span>True only when both A and B are true.</span></li>
+          <li><dfn>A OR B</dfn><span>True when A, B, or both are true.</span></li>
+          <li><dfn>NOT A</dfn><span>The opposite of A.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>switch between AND and OR and watch which rows survive. The little table on the right shows the rule being used for each row.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · AND / OR / NOT lab</span></div>
+          <div class="logic-controls">
+            <button type="button" class="toggle" id="not-a" aria-pressed="false">NOT</button>
+            <span class="cond a"><span class="letter">A</span> category = 'Gifts'</span>
+            <span class="seg" role="group" aria-label="Join with"><button type="button" data-join="AND" aria-pressed="true">AND</button><button type="button" data-join="OR" aria-pressed="false">OR</button></span>
+            <button type="button" class="toggle" id="not-b" aria-pressed="false">NOT</button>
+            <span class="cond b"><span class="letter">B</span> price &lt; 20</span>
+          </div>
+          <div class="live-sql" id="logic-sql" aria-live="polite"></div>
+          <div class="explorer">
+            <div id="logic-out"></div>
+            <div>
+              <div class="explain-box" style="min-height:auto">
+                <div id="logic-rule"></div>
+                <table class="truth" id="logic-truth" aria-label="Truth table"></table>
+              </div>
+              <div class="result-meta" id="logic-meta"></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: conditions that don't look at the row</summary>
+          <div class="deeper-body">
+            <p>A condition doesn't have to mention a column. <code>2 &gt; 1</code> is a perfectly good condition: it's simply true. Because it never looks at the row, it gives the same answer for every row. <code>WHERE 2 &gt; 1</code> keeps all rows, and <code>WHERE 1 = 2</code> keeps none.</p>
+            <p>Mixed with AND and OR, these fixed conditions behave predictably. <code>anything AND false</code> is always false; <code>anything OR true</code> is always true. Try them in the playground.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="order">
+        <div class="section-num">05</div>
+        <h2>Which rule goes first?</h2>
+        <p class="definition"><strong>Precedence</strong> is the order in which the database works out a mix of AND, OR and NOT. AND is always worked out before OR.</p>
+        <div class="prose">
+          <p>You already know this idea from maths: in <code>2 + 3 × 4</code>, the × happens first, so the answer is 14, not 20. In SQL, <code>AND</code> is like ×: it grabs the conditions on each side of it before <code>OR</code> gets a turn.</p>
+          <p>If you want a different grouping, add brackets yourself. Brackets are always worked out first.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Order</dfn><span>Brackets first, then NOT, then AND, then OR.</span></li>
+          <li><dfn>Brackets <code>( )</code></dfn><span>Group conditions the way you mean.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the same words, grouped two different ways, bring back different rows.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Same words, two meanings</span></div>
+          <div class="prec-expr" id="prec-expr"></div>
+          <div class="prec-results">
+            <div id="prec-res-a" class="fade"></div>
+            <div id="prec-res-b" class="fade"></div>
+          </div>
+          <div class="scene-caption" id="prec-caption"></div>
+          <div class="scene-controls" id="prec-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: when in doubt, add brackets</summary>
+          <div class="deeper-body">
+            <p>Brackets never hurt. <code>(category = 'Gifts') OR (category = 'Home' AND price &lt; 15)</code> means exactly the same as the version without them, but it's much easier for a person to read. Programmers often add brackets just to make the meaning obvious.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="comments">
+        <div class="section-num">06</div>
+        <h2>Notes the database skips</h2>
+        <p class="definition"><strong>A comment</strong> is text in a query that the database ignores completely. Two dashes, <code>--</code>, start a comment that runs to the end of the line.</p>
+        <div class="prose">
+          <p>Programmers use comments for two things: leaving notes for other people (<code>-- only show cheap items</code>), and quickly switching off part of a query to test something, without deleting it. That second trick is called “commenting out”.</p>
+          <p>Whatever comes after <code>--</code> on that line is gone, as far as the database is concerned. The next line is read normally again.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn><code>--</code></dfn><span>Comment to the end of the line. Works in every major database.</span></li>
+          <li><dfn><code>#</code></dfn><span>Same idea, but only in MySQL.</span></li>
+          <li><dfn><code>/* … */</code></dfn><span>A comment with a start and an end. It can span lines.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>click the <code>--</code> buttons to comment lines out and back in. The query runs again each time. One combination breaks the query. Can you find it?</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Comment it out</span></div>
+          <div class="code-lines" id="cm-lines"></div>
+          <div id="cm-out" style="margin-top:.8rem" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: the small print on comments</summary>
+          <div class="deeper-body">
+            <p>In MySQL, <code>--</code> only starts a comment if it's followed by a space (or the end of the line). That's why you'll often see people write <code>-- </code> with a space after it, which works everywhere.</p>
+            <p>A <code>/* … */</code> comment can sit in the middle of a line: <code>SELECT name /* the label */ FROM products</code>. Everything between the markers disappears, and the rest of the line still counts.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section class="lesson" id="null">
+        <div class="section-num">07</div>
+        <h2>Looking for missing values</h2>
+        <p class="definition"><strong>IS NULL</strong> checks whether a value is missing. <strong>IS NOT NULL</strong> checks that it's there.</p>
+        <div class="prose">
+          <p>Remember <code>NULL</code> from Module 1: it means “no value” or “unknown”. Because it's unknown, comparing it with <code>=</code> doesn't give true or false. It gives <em>unknown</em>, and the database only keeps rows where the condition is <em>true</em>. So <code>= NULL</code> never finds anything.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn><code>IS NULL</code></dfn><span>True when the value is missing.</span></li>
+          <li><dfn><code>IS NOT NULL</code></dfn><span>True when there is a value.</span></li>
+          <li><dfn>Unknown</dfn><span>A third answer besides true and false. Unknown rows are left out.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>run both queries. One product has no release date. Which query finds it?</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Two ways to look for NULL</span></div>
+          <div class="tries">
+            <button type="button" class="chip" data-null="SELECT name, released FROM products WHERE released = NULL">… WHERE released = NULL</button>
+            <button type="button" class="chip" data-null="SELECT name, released FROM products WHERE released IS NULL">… WHERE released IS NULL</button>
+            <button type="button" class="chip" data-null="SELECT name, released FROM products WHERE released IS NOT NULL">… WHERE released IS NOT NULL</button>
+          </div>
+          <div id="null-out" aria-live="polite"><p style="color:var(--muted)">Pick a query above.</p></div>
+        </div>
+      </section>
+
+      <!-- 8 ─────────────────────────────────────────── -->
+      <section class="lesson" id="websites">
+        <div class="section-num">08</div>
+        <h2>How websites use WHERE</h2>
+        <p class="definition">Websites use <strong>WHERE</strong> in their query templates to fetch only what a page needs, often with several conditions joined by AND.</p>
+        <div class="prose">
+          <p>In Module 1 the shop filled a blank in its query with the category you clicked. Real templates usually hold more than one condition. Some come from you; some the website adds itself, such as “only products that are listed for sale”.</p>
+          <p>A login form works the same way. The website asks the database: “is there a user with <em>this</em> username <em>and</em> this password?” If a row comes back, you're logged in as that user. If nothing comes back, the login fails.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Fixed condition</dfn><span>Written by the programmers and always there, like <code>listed = 1</code>.</span></li>
+          <li><dfn>Filled-in condition</dfn><span>Uses a value that came from you.</span></li>
+          <li><dfn>Login check</dfn><span>A query that looks for one matching user row.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>which conditions came from you, and which ones the website added on its own.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Two pages, seen from both sides</span></div>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-tab="shop">🛍️ Shop page</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="login">🔑 Login page</button>
+          </div>
+
+          <div data-panel="shop">
+            <div class="shop-row">
+              <div class="mock-browser">
+                <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="w-url">shop.example/products</div></div>
+                <div class="body">
+                  <h5>🛍️ Example Shop</h5>
+                  <div class="cats" id="w-cats"></div>
+                  <div class="products" id="w-products"><p style="color:#64748b;font-size:.9rem;margin:0">Pick a category above.</p></div>
+                </div>
+              </div>
+              <div class="server-view">
+                <div class="label">The query template</div>
+                <div class="template" id="w-template"></div>
+                <div class="label" style="margin-top:.8rem">Every product in this category, and the WHERE verdict</div>
+                <div id="w-rows"><div class="template" style="color:var(--muted)">(pick a category)</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div data-panel="login" hidden>
+            <div class="shop-row">
+              <div class="mock-browser">
+                <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">shop.example/login</div></div>
+                <div class="body">
+                  <h5>🔑 Log in</h5>
+                  <form class="login-form" id="login-form" autocomplete="off">
+                    <label for="lg-user">Username</label>
+                    <input id="lg-user" name="username" spellcheck="false" maxlength="20">
+                    <label for="lg-pass">Password</label>
+                    <input id="lg-pass" name="password" spellcheck="false" maxlength="20">
+                    <span class="input-note">This demo accepts letters and numbers only.</span>
+                    <button type="submit">Log in</button>
+                  </form>
+                  <div class="login-msg" id="lg-msg" aria-live="polite"></div>
+                </div>
+              </div>
+              <div class="server-view">
+                <div class="label">The query template</div>
+                <div class="template" id="lg-template"></div>
+                <div class="label" style="margin-top:.8rem">What the database sent back</div>
+                <div id="lg-rows"><div class="template" style="color:var(--muted)">(nothing yet)</div></div>
+                <div class="label" style="margin-top:.8rem">The users table (normally hidden from visitors)</div>
+                <div id="lg-users"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: about those readable passwords</summary>
+          <div class="deeper-body">
+            <p>Real websites don't keep passwords as plain text. They store a scrambled version (a <em>hash</em>) and compare scrambled with scrambled. We keep the practice passwords readable so you can see exactly what the query compares. The way the query asks “is there a matching row?” is the same either way.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 9 ─────────────────────────────────────────── -->
+      <section class="lesson" id="playground">
+        <div class="section-num">09</div>
+        <h2>Try it yourself</h2>
+        <p class="definition"><strong>The playground</strong> now has three tables: <code>products</code>, <code>orders</code> and <code>users</code>.</p>
+        <p class="cue"><b>The idea:</b> <span>write a condition, guess which rows will come back, then run it to check. Guessing first makes it stick.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · SQL playground</span></div>
+          <div class="playground">
+            <div>
+              <div class="tries" id="pg-examples"></div>
+              <label for="pg-editor" class="visually-hidden">SQL query</label>
+              <textarea id="pg-editor" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off">SELECT name, price FROM products WHERE price &lt; 10</textarea>
+              <div class="editor-actions">
+                <button type="button" class="primary" id="pg-run">▶ Run</button>
+                <button type="button" id="pg-clear">Clear</button>
+                <span class="hint">Ctrl + Enter also runs it</span>
+              </div>
+              <div id="pg-output" aria-live="polite"></div>
+            </div>
+            <aside class="schema" aria-label="Tables in the practice database">
+              <h4>products</h4>
+              <ul><li>id</li><li>name</li><li>category</li><li>price</li><li>released</li><li>listed</li></ul>
+              <h4>orders</h4>
+              <ul><li>id</li><li>product_id</li><li>customer</li><li>quantity</li><li>order_date</li></ul>
+              <h4>users</h4>
+              <ul><li>id</li><li>username</li><li>password</li><li>role</li></ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <p style="margin-top:2rem"><a href="intro-to-sql.html">← Module 1</a> · <a href="../../../../learn-sql-injection.html">All Chapters</a> · Next up: <a href="sorting-results.html"><strong>Module 3 · Sorting and trimming results →</strong></a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">SQL Foundations · Everything on this page runs in your browser. No real database is ever contacted.</footer>
+
+  <script type="module" src="assets/js/picking-rows.js?v=20261204a"></script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 5 · Working with text — SQL Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive guide to joining, measuring and cutting text in SQL: ||, CONCAT, LENGTH and SUBSTRING.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204a">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-sql-injection.html"><span class="brand-mark">SQL</span> SQL Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-sql-injection.html">All Chapters</a>
+      <a href="stacking-results.html">4 · Stacking</a>
+      <a href="working-with-text.html" aria-current="page">5 · Text</a>
+      <a href="questions-inside-questions.html">6 · Inside questions</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#characters">Text is a row of characters</a></li>
+        <li><a href="#joining">Joining text together</a></li>
+        <li><a href="#length">Measuring text</a></li>
+        <li><a href="#substring">Cutting out a piece</a></li>
+        <li><a href="#one-char">One character at a time</a></li>
+        <li><a href="#dialects">Same idea, different spellings</a></li>
+        <li><a href="#websites">How websites use text functions</a></li>
+        <li><a href="#playground">Try it yourself</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 5 of 9</div>
+        <h1>Working with text</h1>
+        <p class="lede">Databases don't just hand text back. They can glue pieces together, measure them, and cut out single characters. In this module you'll learn the handful of text tools that every database has, and how their spellings differ.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 35 minutes</span>
+          <span class="pill">📚 Needs: Modules 1–4</span>
+          <span class="pill">🧪 Everything runs in your browser</span>
+        </div>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="characters">
+        <div class="section-num">01</div>
+        <h2>Text is a row of characters</h2>
+        <p class="definition"><strong>A string</strong> (a piece of text) is a row of characters, each with a <strong>position number</strong>. In SQL, the first character is at position 1.</p>
+        <div class="prose">
+          <p>A <em>character</em> is any single letter, digit, space or symbol. <em>Rubber Duck</em> is 11 characters: 10 letters and the space between the two words. Spaces count.</p>
+          <p>Position numbers are how SQL points at a part of a string: “the 1st character”, “3 characters starting at position 4”. Many programming languages start counting at 0, but SQL starts at <strong>1</strong>.</p>
+          <p>A function is a named tool that takes values in brackets and gives back a new value, like <code>LENGTH('Rubber Duck')</code> giving back 11. You'll use a few in this module.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>String</dfn><span>Programmer's word for a piece of text.</span></li>
+          <li><dfn>Character</dfn><span>One letter, digit, space or symbol.</span></li>
+          <li><dfn>Position</dfn><span>Where a character sits, counting from 1.</span></li>
+          <li><dfn>Function</dfn><span><code>NAME(values)</code>: takes values in, gives one value back.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the space gets a position number just like the letters.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Numbering the characters</span></div>
+          <div class="strip" id="c-strip" aria-label="Rubber Duck, one character per box"></div>
+          <div id="c-extra" style="min-height:2.4rem"></div>
+          <div class="scene-caption" id="c-caption"></div>
+          <div class="scene-controls" id="c-controls"></div>
+        </div>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="joining">
+        <div class="section-num">02</div>
+        <h2>Joining text together</h2>
+        <p class="definition"><strong>Concatenation</strong> means joining strings end to end. Most databases use <code>||</code> (two vertical bars) or the function <code>CONCAT(…)</code>.</p>
+        <div class="prose">
+          <p><code>'Rubber' || 'Duck'</code> gives <code>RubberDuck</code>. Nothing is added in between, not even a space. If you want a space or a separator, join it in as its own piece: <code>'Rubber' || ' ' || 'Duck'</code>.</p>
+          <p>You can join columns and fixed text: <code>name || ' (' || category || ')'</code> turns each product into one line like <em>Rubber Duck (Gifts)</em>. <code>CONCAT(name, ' (', category, ')')</code> does the same.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn><code>||</code></dfn><span>Joins the text on its left and right.</span></li>
+          <li><dfn><code>CONCAT(a, b, …)</code></dfn><span>Joins all its values in order.</span></li>
+          <li><dfn>Separator</dfn><span>A fixed piece like <code>' - '</code> placed between values.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the pieces close up with no gap, so every space has to be added on purpose.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Pieces become one string</span></div>
+          <div class="pieces" id="j-pieces"></div>
+          <div class="formula" id="j-formula"></div>
+          <div class="scene-caption" id="j-caption"></div>
+          <div class="scene-controls" id="j-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Build a label</span></div>
+          <div class="control-row">
+            <span style="color:var(--muted);font-size:.9rem">Add a piece:</span>
+            <span class="tries" id="b-add" style="margin:0"></span>
+          </div>
+          <div class="control-row">
+            <span class="builder-list" id="b-list"></span>
+          </div>
+          <div class="control-row">
+            <span class="seg" role="group" aria-label="Joining style" id="b-style"><button type="button" data-style="pipes" aria-pressed="true">a || b</button><button type="button" data-style="concat" aria-pressed="false">CONCAT(a, b)</button></span>
+          </div>
+          <div class="live-sql" id="b-sql" aria-live="polite"></div>
+          <div id="b-out" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: joining with NULL</summary>
+          <div class="deeper-body">
+            <p>Add the <code>released</code> piece above and look at the Mystery Gadget, whose release date is NULL. With <code>||</code>, anything joined with NULL becomes NULL: the whole label disappears. <code>CONCAT</code> in PostgreSQL simply skips NULL pieces, so the rest of the label survives. (Oracle is different again: it treats NULL like empty text inside <code>||</code>, and MySQL's CONCAT returns NULL if any piece is NULL.)</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="length">
+        <div class="section-num">03</div>
+        <h2>Measuring text</h2>
+        <p class="definition"><strong>LENGTH(text)</strong> gives back how many characters a string has, as a number.</p>
+        <div class="prose">
+          <p><code>LENGTH('Duck')</code> is 4. <code>LENGTH('')</code> (empty text) is 0. <code>LENGTH(NULL)</code> is NULL, because you can't measure a value that isn't there.</p>
+          <p>Because the answer is a number, you can use it anywhere a number goes, including inside <code>WHERE</code>: <code>WHERE LENGTH(name) &gt; 10</code> keeps products with long names.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>LENGTH</dfn><span>Counts characters. Spaces count too.</span></li>
+          <li><dfn>Returns a number</dfn><span>So it can be compared with <code>=</code>, <code>&gt;</code>, <code>&lt;</code>.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>type something and count along with the boxes. Then slide the limit to filter products by name length.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Measure anything</span></div>
+          <div class="control-row">
+            <label for="l-text">Text:</label>
+            <input type="text" id="l-text" value="Tea Infuser" maxlength="24" spellcheck="false" autocomplete="off" style="font:inherit;font-family:var(--mono);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;width:16rem;max-width:100%">
+          </div>
+          <div class="strip" id="l-strip"></div>
+          <div class="formula" id="l-formula" aria-live="polite"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · LENGTH inside WHERE</span></div>
+          <div class="control-row">
+            <label for="l-n"><code>WHERE LENGTH(name) &gt;</code> <output id="l-n-out" style="color:var(--warn);font-family:var(--mono);font-weight:700">10</output></label>
+            <input type="range" id="l-n" min="0" max="15" value="10">
+          </div>
+          <div class="live-sql" id="l-sql"></div>
+          <div id="l-table"></div>
+          <p class="result-meta" id="l-meta"></p>
+        </div>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="substring">
+        <div class="section-num">04</div>
+        <h2>Cutting out a piece</h2>
+        <p class="definition"><strong>SUBSTRING(text, start, length)</strong> cuts out part of a string: <em>length</em> characters, beginning at position <em>start</em>.</p>
+        <div class="prose">
+          <p><code>SUBSTRING('pancakes', 4, 3)</code> starts at position 4 (the <em>c</em>) and takes 3 characters: <code>cak</code>. Set the length to 1 and you get exactly one character: <code>SUBSTRING('pancakes', 1, 1)</code> is <code>p</code>.</p>
+          <p>If the piece runs past the end, you just get what's there. If <em>start</em> is past the end, you get empty text.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Start</dfn><span>The position of the first character to take.</span></li>
+          <li><dfn>Length</dfn><span>How many characters to take.</span></li>
+          <li><dfn>Substring</dfn><span>The piece that comes out.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>move <em>start</em> and <em>length</em> and watch which boxes light up. Try a length of 1, then step <em>start</em> along the word.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · The character cutter</span></div>
+          <div class="control-row">
+            <label>Text <select id="s-word"></select></label>
+            <span class="stepper">start
+              <button type="button" id="s-start-minus" aria-label="Smaller start">−</button>
+              <output id="s-start">4</output>
+              <button type="button" id="s-start-plus" aria-label="Bigger start">+</button>
+            </span>
+            <span class="stepper">length
+              <button type="button" id="s-len-minus" aria-label="Shorter">−</button>
+              <output id="s-len">3</output>
+              <button type="button" id="s-len-plus" aria-label="Longer">+</button>
+            </span>
+          </div>
+          <div class="strip" id="s-strip"></div>
+          <div class="formula" id="s-formula" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: SUBSTRING without a length, and SUBSTR</summary>
+          <div class="deeper-body">
+            <p>Leave out the length and you get everything from <em>start</em> to the end: <code>SUBSTRING('pancakes', 4)</code> is <code>cakes</code>. (SQL Server is the exception: it always needs all three values.)</p>
+            <p>Oracle spells the function <code>SUBSTR</code>. MySQL and PostgreSQL accept both spellings. Section 6 has the full list.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="one-char">
+        <div class="section-num">05</div>
+        <h2>One character at a time</h2>
+        <p class="definition">Put <strong>SUBSTRING(…, position, 1)</strong> into a WHERE condition and you can ask a yes/no question about <strong>one character</strong> of a value.</p>
+        <div class="prose">
+          <p><code>WHERE SUBSTRING(name, 1, 1) = 'B'</code> keeps the products whose name starts with <em>B</em>. Change the position to 2 and you're asking about the second letter instead.</p>
+          <p>Characters can also be compared with <code>&lt;</code> and <code>&gt;</code>. Letters sort in alphabetical order, so <code>SUBSTRING(name, 1, 1) &lt; 'M'</code> asks “does the name start with a letter before M?”</p>
+          <p>In the practice database, capital and small letters are different characters: <code>'B'</code> isn't <code>'b'</code>.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Single character</dfn><span><code>SUBSTRING(x, n, 1)</code>: the character at position n.</span></li>
+          <li><dfn>Yes/no question</dfn><span>A condition: true keeps the row, false leaves it out.</span></li>
+          <li><dfn>Character order</dfn><span>A &lt; B &lt; C …, so letters can be compared.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>pick a position, an operator and a letter. The middle column shows the exact character each row's condition looks at.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Ask about one character</span></div>
+          <div class="control-row">
+            <span class="stepper">position
+              <button type="button" id="o-pos-minus" aria-label="Earlier position">−</button>
+              <output id="o-pos">1</output>
+              <button type="button" id="o-pos-plus" aria-label="Later position">+</button>
+            </span>
+            <span class="seg" role="group" aria-label="Operator" id="o-op"><button type="button" data-op="=" aria-pressed="true">=</button><button type="button" data-op="&lt;" aria-pressed="false">&lt;</button><button type="button" data-op="&gt;" aria-pressed="false">&gt;</button></span>
+            <label><input type="checkbox" id="o-lower"> small letters</label>
+          </div>
+          <div class="tries" id="o-letters"></div>
+          <div class="live-sql" id="o-sql" aria-live="polite"></div>
+          <div id="o-table"></div>
+          <p class="result-meta" id="o-meta"></p>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: ignoring capitals</summary>
+          <div class="deeper-body">
+            <p><code>UPPER(text)</code> and <code>LOWER(text)</code> turn a string into all capitals or all small letters. <code>WHERE LOWER(SUBSTRING(name, 1, 1)) = 'b'</code> matches names starting with <em>B</em> or <em>b</em>. Functions can sit inside other functions like this; the innermost one runs first.</p>
+            <p>Characters also include digits and symbols, and they have an order too: digits come before capital letters, which come before small letters, in the usual (ASCII) ordering.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="dialects">
+        <div class="section-num">06</div>
+        <h2>Same idea, different spellings</h2>
+        <p class="definition">Every database can join, cut and measure text, but they don't all <strong>spell</strong> it the same way.</p>
+        <div class="prose">
+          <p>This is the biggest everyday difference between databases. The ideas never change; the function names and symbols do. Pick a database to see its spellings and the same example query translated.</p>
+        </div>
+        <p class="cue"><b>The idea:</b> <span>switch between databases and spot what changes in the example query.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Phrasebook</span></div>
+          <div class="tabs" role="tablist" id="d-tabs"></div>
+          <div class="table-wrap" style="border:0"><table class="dialect-table" id="d-table"></table></div>
+          <div class="label" style="margin:1rem 0 .3rem;color:var(--muted);font-size:.85rem">The same query, written for this database:</div>
+          <div class="live-sql" id="d-sql"></div>
+          <p class="result-meta" id="d-note"></p>
+        </div>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section class="lesson" id="websites">
+        <div class="section-num">07</div>
+        <h2>How websites use text functions</h2>
+        <p class="definition">A page often has room for just <strong>one line of text</strong> per item. Joining columns in the query lets that one line carry several values.</p>
+        <div class="prose">
+          <p>Picture a “recently viewed” box that shows one line per product. Its layout has a single text slot. To show the name <em>and</em> the category there, the query joins them into one column with a separator. The page just prints whatever text arrives.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Text slot</dfn><span>One place on the page that shows one column.</span></li>
+          <li><dfn>Packed column</dfn><span>Several values joined into one string.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the page shows one column, but you can read two or three values in it.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · One slot, several values</span></div>
+          <div class="control-row">
+            <label>Second value <select id="w-second"><option value="category">category</option><option value="price">price</option><option value="released">released</option></select></label>
+            <label>Separator <select id="w-sep"><option value=" - "> - </option><option value=" / "> / </option><option value=" | "> | </option><option value=": ">: </option></select></label>
+          </div>
+          <div class="shop-row">
+            <div class="mock-browser">
+              <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">shop.example/recently-viewed</div></div>
+              <div class="body">
+                <h5>👀 Recently viewed</h5>
+                <ul id="w-lines" style="margin:0;padding-left:1.1rem;font-size:.9rem;line-height:1.9"></ul>
+              </div>
+            </div>
+            <div class="server-view">
+              <div class="label">The query</div>
+              <div class="template" id="w-sql"></div>
+              <div class="label" style="margin-top:.8rem">What the database sent back (one column)</div>
+              <div id="w-rows"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 ─────────────────────────────────────────── -->
+      <section class="lesson" id="playground">
+        <div class="section-num">08</div>
+        <h2>Try it yourself</h2>
+        <p class="definition"><strong>The playground</strong> now knows <code>||</code>, <code>CONCAT</code>, <code>SUBSTRING</code>/<code>SUBSTR</code>, <code>LENGTH</code>/<code>LEN</code>, <code>UPPER</code>, <code>LOWER</code> and simple maths (<code>+ - * /</code>).</p>
+        <p class="cue"><b>The idea:</b> <span>predict each answer before you run it, especially the positions in SUBSTRING.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · SQL playground</span></div>
+          <div class="playground">
+            <div>
+              <div class="tries" id="pg-examples"></div>
+              <label for="pg-editor" class="visually-hidden">SQL query</label>
+              <textarea id="pg-editor" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off">SELECT name, SUBSTRING(name, 1, 1), LENGTH(name) FROM products</textarea>
+              <div class="editor-actions">
+                <button type="button" class="primary" id="pg-run">▶ Run</button>
+                <button type="button" id="pg-clear">Clear</button>
+                <span class="hint">Ctrl + Enter also runs it</span>
+              </div>
+              <div id="pg-output" aria-live="polite"></div>
+            </div>
+            <aside class="schema" aria-label="Tables in the practice database">
+              <h4>products</h4>
+              <ul><li>id</li><li>name</li><li>category</li><li>price</li><li>released</li><li>listed</li></ul>
+              <h4>archive</h4>
+              <ul><li>id</li><li>name</li><li>price</li><li>retired</li></ul>
+              <h4>orders</h4>
+              <ul><li>id</li><li>product_id</li><li>customer</li><li>quantity</li><li>order_date</li></ul>
+              <h4>users</h4>
+              <ul><li>id</li><li>username</li><li>password</li><li>role</li></ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <p style="margin-top:2rem"><a href="stacking-results.html">← Module 4</a> · <a href="../../../../learn-sql-injection.html">All Chapters</a> · Next up: <a href="questions-inside-questions.html"><strong>Module 6 · Questions inside questions →</strong></a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">SQL Foundations · Everything on this page runs in your browser. No real database is ever contacted.</footer>
+
+  <script type="module" src="assets/js/working-with-text.js?v=20261204a"></script>
+</body>
+</html>

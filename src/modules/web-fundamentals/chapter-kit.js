@@ -132,7 +132,10 @@ class ChapterQuiz {
         this.host = host;
         this.chapter = chapter;
         this.onPass = onPass;
-        this.questions = chapter.quiz.map(q => ({
+        const selected = chapter.quizCount
+            ? shuffle(chapter.quiz).slice(0, Math.min(chapter.quizCount, chapter.quiz.length))
+            : chapter.quiz;
+        this.questions = selected.map(q => ({
             question: q.question,
             options: shuffle(q.options.map(([text, feedback], i) => ({ text, feedback, isRight: i === 0 }))),
             chosen: null

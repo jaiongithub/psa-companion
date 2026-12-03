@@ -7,7 +7,6 @@ import { resolveStatusCode } from './pipeline-tracer.js?v=20261204c';
 import { DEFAULT_VFS_TREE_NODES, VFS_DIRECTORIES, isServedFile } from '../engines/posix-vfs-engine.js?v=20261201a';
 import { ConfinementBoundaryMotionGraphic } from '../../assets/motion-graphics/confinement-boundary.js?v=20261201a';
 import { CommandInjectionMotionGraphic } from '../../assets/motion-graphics/command-injection-boundary.js?v=20261201a';
-import { AccessControlMotionGraphic } from '../../assets/motion-graphics/access-control-boundary.js?v=20261201a';
 import { renderCompanionSvg, launchCelebrationConfetti, stopCelebrationConfetti } from '../../assets/motion-graphics/cyber-companion.js?v=20261201a';
 import { ScenePlayer } from '../../assets/motion-graphics/scene-player.js?v=20261201b';
 
@@ -36,13 +35,10 @@ export class UIRenderer {
 
         // Mount modular motion graphic component
         const motionType = this.moduleConfig.moduleMetadata.motionGraphicType ||
-            (this.moduleConfig.moduleMetadata.slug === 'command-injection' ? 'command-injection-boundary' :
-             this.moduleConfig.moduleMetadata.slug === 'access-control' ? 'access-control-boundary' : 'confinement-boundary');
+            (this.moduleConfig.moduleMetadata.slug === 'command-injection' ? 'command-injection-boundary' : 'confinement-boundary');
 
         if (motionType === 'command-injection-boundary') {
             this.motionGraphic = new CommandInjectionMotionGraphic('normal-motion-graphic-host');
-        } else if (motionType === 'access-control-boundary') {
-            this.motionGraphic = new AccessControlMotionGraphic('normal-motion-graphic-host');
         } else {
             this.motionGraphic = new ConfinementBoundaryMotionGraphic('normal-motion-graphic-host', {
                 trustedRoot: '/var/www/images/',
@@ -174,11 +170,11 @@ export class UIRenderer {
             if (l2) l2.textContent = '02. Shell Sanitizer';
             if (l3) l3.textContent = '03. Shell Command Join';
             if (l4) l4.textContent = '04. OS Execution (/bin/sh)';
-        } else if (slug === 'access-control') {
-            if (l1) l1.textContent = '01. HTTP Request';
-            if (l2) l2.textContent = '02. Gate / Auth Check';
-            if (l3) l3.textContent = '03. Session & Target';
-            if (l4) l4.textContent = '04. Server Action';
+        } else if (slug === 'authentication') {
+            if (l1) l1.textContent = '01. Auth Input / Header';
+            if (l2) l2.textContent = '02. Guard / Limiter';
+            if (l3) l3.textContent = '03. Account & Token';
+            if (l4) l4.textContent = '04. Server Reply';
         } else {
             if (l1) l1.textContent = '01. HTTP Query';
             if (l2) l2.textContent = '02. Filter / Decode';
@@ -243,7 +239,9 @@ export class UIRenderer {
         if (badgeEl) {
             badgeEl.className = lab.level === 'APPRENTICE'
                 ? 'px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
-                : 'px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/30';
+                : lab.level === 'EXPERT'
+                    ? 'px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                    : 'px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/30';
             badgeEl.textContent = lab.level;
         }
         if (numEl) {
@@ -269,28 +267,91 @@ export class UIRenderer {
         this.stateManager.state.hintVisible = false;
         this.renderHintBox(lab);
 
-        // Per-Lab Step-by-Step ScenePlayer Motion Graphic
+        // Per-Lab Just-In-Time Concept Intro, Step-by-Step ScenePlayer & Interactive Concept Sim
         if (this.activeScenePlayer) {
             this.activeScenePlayer.pause();
             this.activeScenePlayer = null;
         }
         const sceneSection = document.getElementById('lab-scene-section');
+        const sceneTitleEl = document.getElementById('lab-scene-title');
+        const conceptIntroEl = document.getElementById('lab-concept-intro');
         const sceneCueEl = document.getElementById('lab-scene-cue');
         const sceneHost = document.getElementById('lab-scene-host');
+        const simBlockEl = document.getElementById('lab-concept-sim-block');
+        const simTitleEl = document.getElementById('lab-concept-sim-title');
+        const simDescEl = document.getElementById('lab-concept-sim-desc');
+        const simHostEl = document.getElementById('lab-concept-sim-host');
+
         if (sceneSection && sceneHost) {
-            if (lab.scene) {
+            if (lab.scene || lab.conceptSim) {
                 sceneSection.classList.remove('hidden');
+                if (sceneTitleEl) {
+                    sceneTitleEl.textContent = lab.conceptTitle
+                        ? `New Concept First: ${lab.conceptTitle}`
+                        : 'See How It Works';
+                }
+                if (conceptIntroEl) {
+                    if (lab.conceptIntro) {
+                        conceptIntroEl.innerHTML = lab.conceptIntro;
+                        conceptIntroEl.classList.remove('hidden');
+                    } else {
+                        conceptIntroEl.innerHTML = '';
+                        conceptIntroEl.classList.add('hidden');
+                    }
+                }
                 if (sceneCueEl) {
                     sceneCueEl.innerHTML = lab.sceneCue
                         ? `<strong class="text-cyan-300">Watch for:</strong> ${escapeHtml(lab.sceneCue)}`
                         : '';
                 }
                 sceneHost.innerHTML = '';
-                this.activeScenePlayer = new ScenePlayer(sceneHost, lab.scene);
+                if (lab.scene) {
+                    this.activeScenePlayer = new ScenePlayer(sceneHost, lab.scene);
+                }
+                if (simBlockEl && simHostEl) {
+                    if (lab.conceptSim) {
+                        simBlockEl.classList.remove('hidden');
+                        if (simTitleEl) simTitleEl.textContent = lab.conceptSimTitle || 'Try It Yourself';
+                        if (simDescEl) simDescEl.textContent = lab.conceptSimDesc || '';
+                        simHostEl.innerHTML = '';
+                        new lab.conceptSim(simHostEl);
+                    } else {
+                        simBlockEl.classList.add('hidden');
+                        simHostEl.innerHTML = '';
+                    }
+                }
             } else {
                 sceneSection.classList.add('hidden');
                 sceneHost.innerHTML = '';
+                if (simHostEl) simHostEl.innerHTML = '';
             }
+        }
+
+        // Stage 2b: Optional Custom Interactive Workbench (e.g. Real Storefront Login + Hacker Terminal)
+        const customWbEl = document.getElementById('lab-custom-workbench');
+        const stdBuilderEl = document.getElementById('standard-request-builder');
+        const livePipeEl = document.getElementById('live-pipeline-section');
+        const dualTelEl = document.getElementById('dual-telemetry-section');
+        if (livePipeEl) livePipeEl.classList.toggle('hidden', Boolean(lab.hidePipelineTelemetry));
+        if (dualTelEl) dualTelEl.classList.toggle('hidden', Boolean(lab.hidePipelineTelemetry));
+
+        if (customWbEl) {
+            if (lab.customWorkbench) {
+                customWbEl.classList.remove('hidden');
+                customWbEl.innerHTML = '';
+                new lab.customWorkbench(customWbEl, (rawPayload) => {
+                    const pInp = document.getElementById('payload-input');
+                    if (pInp) pInp.value = rawPayload;
+                    this.executePayload(true);
+                }, lab);
+                if (stdBuilderEl) stdBuilderEl.classList.toggle('hidden', Boolean(lab.hideRawRequestBar));
+            } else {
+                customWbEl.classList.add('hidden');
+                customWbEl.innerHTML = '';
+                if (stdBuilderEl) stdBuilderEl.classList.remove('hidden');
+            }
+        } else if (stdBuilderEl) {
+            stdBuilderEl.classList.remove('hidden');
         }
 
         // Stage 3: Dynamic Request Builder Bar
@@ -383,7 +444,9 @@ export class UIRenderer {
 
             const badgeColor = lab.level === 'APPRENTICE'
                 ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20'
-                : 'bg-purple-500/10 text-purple-400 border-purple-500/20';
+                : lab.level === 'EXPERT'
+                    ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                    : 'bg-purple-500/10 text-purple-400 border-purple-500/20';
 
             let stateIndicator = '';
             if (complete) {
@@ -405,7 +468,7 @@ export class UIRenderer {
           <div class="flex items-center justify-between gap-1 mb-1.5">
             <div class="flex items-center gap-1.5">
               <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${badgeColor}">
-                ${lab.level === 'APPRENTICE' ? 'APP' : 'PRAC'}
+                ${lab.level === 'APPRENTICE' ? 'APP' : lab.level === 'EXPERT' ? 'EXP' : 'PRAC'}
               </span>
               <span class="text-[10px] font-mono text-slate-400">LAB ${lab.number}</span>
             </div>
@@ -837,11 +900,11 @@ export class UIRenderer {
             }
         }
 
-        // 5. Render Virtual Tree (POSIX Filesystem, OS Shell Process Tree, or Authorization Matrix)
+        // 5. Render Virtual Tree (POSIX Filesystem, OS Shell Process Tree, or Authentication Telemetry)
         if (this.moduleConfig.moduleMetadata.slug === 'command-injection') {
             this.renderProcessTree(lab, rawInput, result, isExploitHit);
-        } else if (this.moduleConfig.moduleMetadata.slug === 'access-control') {
-            this.renderAuthMatrix(lab, rawInput, result, isExploitHit);
+        } else if (this.moduleConfig.moduleMetadata.slug === 'authentication') {
+            this.renderAuthTelemetry(lab, rawInput, result, isExploitHit);
         } else {
             this.renderVfsTree(result.canonicalPath, result.traversalSteps);
         }
@@ -1184,102 +1247,106 @@ export class UIRenderer {
         return '';
     }
 
-    renderAuthMatrix(lab, rawInput, result, isExploitHit) {
+    renderAuthTelemetry(lab, rawInput, result, isExploitHit) {
         const titleEl = document.getElementById('vfs-tree-title');
         const subtitleEl = document.getElementById('vfs-tree-subtitle');
         const treeEl = document.getElementById('vfs-tree');
 
-        if (titleEl) titleEl.textContent = 'Policy Enforcement Point (PEP)';
-        if (subtitleEl) subtitleEl.textContent = 'Live Authorization Matrix';
+        const isRunner = lab.authMode === 'attempt-runner';
+        if (titleEl) titleEl.textContent = isRunner ? 'Attempt Runner Telemetry' : 'Request & Session Telemetry';
+        if (subtitleEl) subtitleEl.textContent = lab.filterBadge || (isRunner ? '10-Item Batch Inspector' : 'Live Auth Inspector');
         if (!treeEl) return;
 
-        // Deduce active session context from rawInput / lab
-        const hasAdminRole = /role["':\s]*(?:admin|administrator|1|true)|Admin=1|role=admin|administrator/i.test(rawInput);
-        const hasCarlosTarget = /carlos/i.test(rawInput);
-        const hasDirectIdor = /id=|\/transcript\/\d+|\/download\/|\/user\/|guid|api_key/i.test(rawInput);
+        const panel = result.authPanel || {};
+        const rows = Array.isArray(panel.rows) ? panel.rows : null;
+        const inboxMessages = Array.isArray(panel.inboxMessages) ? panel.inboxMessages : [];
+        const attackerLogs = Array.isArray(panel.attackerLogs) ? panel.attackerLogs : [];
 
-        const currentSubject = hasAdminRole ? 'wiener (ELEVATED: role=admin)' : 'wiener (standard_user)';
-        const sessionBadge = hasAdminRole ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-slate-300 border-slate-700';
+        const modePill = isRunner
+            ? '<span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[10px]">ATTEMPT RUNNER</span>'
+            : '<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px]">REQUEST EDITOR</span>';
 
-        let targetObject = 'Standard User Dashboard';
-        if (hasCarlosTarget) {
-            targetObject = 'carlos (Restricted Tenant Object)';
-        } else if (/admin/i.test(rawInput)) {
-            targetObject = 'Administrative Console (/admin)';
-        } else if (hasDirectIdor) {
-            targetObject = 'Direct Object Identifier Reference';
-        }
+        const statusBadge = isExploitHit
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">SOLVED</span>'
+            : result.blocked
+                ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">BLOCKED</span>'
+                : '<span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 text-[10px]">OBSERVING</span>';
 
-        const dispositionBadge = isExploitHit
-            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-            : (result.blocked
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                : 'bg-sky-500/20 text-sky-300 border-sky-500/40');
+        const runnerHtml = rows ? `
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 overflow-hidden">
+            <div class="px-3 py-1.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
+              <span class="font-bold text-slate-200">${escapeHtml(panel.title || 'Batch Attempt Log')}</span>
+              <span>${rows.length} entries</span>
+            </div>
+            <div class="divide-y divide-slate-800/70 max-h-[210px] overflow-y-auto">
+              ${rows.map(r => {
+                  const rowCls = r.isMatch
+                      ? 'bg-emerald-950/50 text-emerald-200'
+                      : r.highlight
+                          ? 'bg-amber-950/40 text-amber-200'
+                          : r.blocked
+                              ? 'bg-rose-950/30 text-rose-300 opacity-80'
+                              : 'text-slate-300';
+                  return `
+                    <div class="px-2.5 py-1.5 text-[10px] grid grid-cols-12 gap-1 items-center ${rowCls}">
+                      <span class="col-span-1 text-slate-500">#${r.index}</span>
+                      <span class="col-span-4 font-bold truncate" title="${escapeHtml(r.candidate)}">${escapeHtml(r.candidate)}</span>
+                      <span class="col-span-2 text-right font-semibold ${r.latencyMs > 200 ? 'text-amber-300' : 'text-slate-400'}">${r.latencyMs} ms</span>
+                      <span class="col-span-2 text-right text-slate-400">${r.bytes} B</span>
+                      <span class="col-span-3 truncate text-right ${r.isMatch ? 'text-emerald-300 font-bold' : r.highlight ? 'text-amber-300 font-bold' : ''}" title="${escapeHtml(r.snippet)}">${escapeHtml(r.extra || r.status)}</span>
+                    </div>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : '';
 
-        const dispositionText = isExploitHit
-            ? 'PERMITTED (UNAUTHORIZED ACCESS)'
-            : (result.blocked ? 'DENIED (403 FORBIDDEN / 401)' : 'PERMITTED (AUTHORIZED SCOPE)');
+        const inboxHtml = lab.hasInbox ? `
+          <div class="p-2.5 rounded-xl bg-slate-900/80 border border-cyan-500/30 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-bold text-cyan-300">📧 Customer Email Inbox (wiener)</span>
+              <span class="text-slate-400">${inboxMessages.length} msg</span>
+            </div>
+            ${inboxMessages.length > 0 ? inboxMessages.map(m => `
+              <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 space-y-1 text-[10px]">
+                <div class="text-slate-200 font-semibold">${escapeHtml(m.subject)}</div>
+                <div class="text-emerald-300 break-all">${escapeHtml(m.link)}</div>
+                <div class="text-slate-400">${escapeHtml(m.body)}</div>
+              </div>
+            `).join('') : '<div class="text-[10px] text-slate-500 italic">No emails yet — request a password reset for wiener to inspect the delivered link.</div>'}
+          </div>
+        ` : '';
+
+        const attackerLogHtml = lab.hasAttackerLog ? `
+          <div class="p-2.5 rounded-xl bg-slate-900/80 border border-rose-500/30 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-bold text-rose-300">📡 Attacker Server Log</span>
+              <span class="text-slate-400">${attackerLogs.length} hit(s)</span>
+            </div>
+            ${attackerLogs.length > 0 ? attackerLogs.map(l => `
+              <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 space-y-0.5 text-[10px]">
+                <div class="text-amber-300 font-bold break-all">[${escapeHtml(l.timestamp)}] ${escapeHtml(l.method)} ${escapeHtml(l.path + (l.query || ''))}</div>
+                <div class="text-slate-400">${escapeHtml(l.detail)}</div>
+              </div>
+            `).join('') : '<div class="text-[10px] text-slate-500 italic">Listening for incoming HTTP requests carrying leaked tokens or cookies...</div>'}
+          </div>
+        ` : '';
 
         treeEl.innerHTML = `
           <div class="space-y-2.5 font-mono text-xs">
-            <!-- Active Subject Identity -->
-            <div class="p-2 rounded bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-sky-400">👤</span>
-                <span class="text-slate-400 text-[11px]">Subject:</span>
-                <span class="text-slate-200 font-semibold">${escapeHtml(currentSubject)}</span>
-              </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded border ${sessionBadge}">
-                ${hasAdminRole ? 'ROLE MODIFIED' : 'SESSION: VALID'}
-              </span>
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2">
+              ${modePill}
+              ${statusBadge}
             </div>
-
-            <!-- Target Resource & Requested Object -->
-            <div class="p-2 rounded bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-              <div class="flex items-center gap-2 truncate">
-                <span class="text-amber-400">🎯</span>
-                <span class="text-slate-400 text-[11px]">Target:</span>
-                <span class="text-slate-200 truncate font-semibold">${escapeHtml(targetObject)}</span>
+            ${runnerHtml}
+            ${inboxHtml}
+            ${attackerLogHtml}
+            ${!runnerHtml && !inboxHtml && !attackerLogHtml ? `
+              <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1.5 text-[11px] text-slate-300">
+                <div class="flex items-center justify-between"><span class="text-slate-500">Verdict:</span><span class="font-bold text-cyan-300">${escapeHtml(result.filterSummary || 'READY')}</span></div>
+                <div class="flex items-center justify-between"><span class="text-slate-500">HTTP Status:</span><span class="font-bold">${escapeHtml(result.statusCode || '200 OK')}</span></div>
+                <div class="text-[10px] text-slate-400 pt-1 border-t border-slate-800">Try a Quick Probe chip or edit the request bar above to see telemetry updates.</div>
               </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded border ${hasCarlosTarget ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}">
-                ${hasCarlosTarget ? 'PRIVILEGED' : 'TENANT OBJECT'}
-              </span>
-            </div>
-
-            <!-- Policy Evaluation Boundary -->
-            <div class="p-2.5 rounded bg-slate-950 border border-slate-800/90 space-y-1.5 text-[11px]">
-              <div class="flex items-center justify-between text-slate-400">
-                <span>Access Policy:</span>
-                <span class="font-bold text-slate-300">${escapeHtml(lab.filterBadge || 'ROLE-BASED ACL')}</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-slate-400">Session Ownership Check:</span>
-                <span class="${isExploitHit ? 'text-rose-400 font-bold' : 'text-slate-400'}">
-                  ${isExploitHit ? 'BYPASSED / MISSING' : 'ENFORCED'}
-                </span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-slate-400">HTTP Method / Routing:</span>
-                <span class="text-slate-300">${escapeHtml(lab.httpMethod || 'GET')} ${escapeHtml(lab.endpointPrefix || '')}</span>
-              </div>
-            </div>
-
-            <!-- Final Decision Banner -->
-            <div class="p-2 rounded border flex items-center justify-between ${dispositionBadge}">
-              <div class="flex items-center gap-1.5">
-                <span>${isExploitHit ? '🚨' : (result.blocked ? '🛡️' : '✅')}</span>
-                <span class="font-bold text-[11px]">${dispositionText}</span>
-              </div>
-              <span class="text-[10px] uppercase font-bold">
-                ${isExploitHit ? 'LAB SOLVED' : (result.blocked ? 'BLOCKED' : 'NORMAL')}
-              </span>
-            </div>
-
-            <!-- Illustrative Audit Trace -->
-            <div class="px-2 py-1 text-[10px] text-slate-500 flex items-center justify-between border-t border-slate-800/60 pt-1.5">
-              <span>Audit Log: ${isExploitHit ? 'Unauthorized object access registered' : 'Standard access policy applied'}</span>
-              <span>PDP v2.4</span>
-            </div>
+            ` : ''}
           </div>
         `;
     }
@@ -1647,7 +1714,7 @@ export class UIRenderer {
         const badgeEl = document.getElementById('arena-progress-badge');
         if (!tabsEl || !workspaceEl) return;
 
-        tabsEl.className = `grid gap-3 grid-cols-1 ${this.arenaConfig.length >= 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`;
+        tabsEl.className = `grid gap-3 grid-cols-1 ${this.arenaConfig.length >= 5 ? 'sm:grid-cols-2 lg:grid-cols-5' : this.arenaConfig.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`;
 
         const solvedTotal = this.arenaConfig.filter(s => this.stateManager.getArenaState(s).solved).length;
         if (badgeEl) {
@@ -2048,17 +2115,14 @@ export class UIRenderer {
 
         const defaultSummaries = {
             'command-injection': 'You have systematically mastered every shell breakout—from visible command chaining and blind timing delays to web-root redirection and DNS out-of-band data exfiltration!',
-            'access-control': 'You have systematically uncovered broken authorization checks—from unprotected admin panels and role manipulation to horizontal IDOR and multi-step workflow bypasses!',
             'path-traversal': 'You have systematically outsmarted every defensive countermeasure—from naive blocklists and non-recursive shredders to double-decoding and null-byte terminators!'
         };
         const defaultStatLabels = {
             'command-injection': 'Vectors Mastered',
-            'access-control': 'Controls Bypassed',
             'path-traversal': 'Filter Bypassed'
         };
         const defaultWsaUrls = {
             'command-injection': 'https://portswigger.net/web-security/os-command-injection',
-            'access-control': 'https://portswigger.net/web-security/access-control',
             'path-traversal': 'https://portswigger.net/web-security/file-path-traversal'
         };
 

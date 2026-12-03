@@ -141,13 +141,15 @@ export class StateManager {
     getArenaState(scenario) {
         if (!this.state.arenaProgress[scenario.id]) {
             const defaultPath = scenario.baseDir + scenario.defaultInput;
-            const content = scenario.fs[defaultPath] || 'OK';
+            const content = (scenario.fs && scenario.fs[defaultPath]) || 'Ready — submit a request above to inspect the server response.';
             this.state.arenaProgress[scenario.id] = {
                 solved: false,
                 attempts: 0,
                 lastInput: scenario.defaultInput,
                 lastStatus: '200 OK',
-                lastOutput: `HTTP/1.1 200 OK\nServer: ${scenario.domain}\nX-Resolved-Path: ${defaultPath}\n\n${content}`,
+                lastOutput: scenario.fs
+                    ? `HTTP/1.1 200 OK\nServer: ${scenario.domain}\nX-Resolved-Path: ${defaultPath}\n\n${content}`
+                    : `HTTP/1.1 200 OK\nServer: ${scenario.domain}\n\n${content}`,
                 hintOpen: false
             };
         }

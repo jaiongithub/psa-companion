@@ -1,0 +1,364 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 6 · Questions inside questions — SQL Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive guide to CASE, subqueries, CAST and reading database error messages.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204a">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-sql-injection.html"><span class="brand-mark">SQL</span> SQL Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-sql-injection.html">All Chapters</a>
+      <a href="working-with-text.html">5 · Text</a>
+      <a href="questions-inside-questions.html" aria-current="page">6 · Inside questions</a>
+      <a href="many-databases.html">7 · Many databases</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#case">Choosing between answers</a></li>
+        <li><a href="#branches">Only one answer is worked out</a></li>
+        <li><a href="#subqueries">A query inside a query</a></li>
+        <li><a href="#one-value">The one-value rule</a></li>
+        <li><a href="#cast">Changing a value's kind</a></li>
+        <li><a href="#errors">When the database says no</a></li>
+        <li><a href="#websites">How websites use these</a></li>
+        <li><a href="#playground">Try it yourself</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 6 of 9</div>
+        <h1>Questions inside questions</h1>
+        <p class="lede">So far every query has asked one simple question. Now a query will make choices, ask a second question in the middle of the first, and change one kind of value into another. You'll also learn to read the messages a database gives back when it can't finish.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 40 minutes</span>
+          <span class="pill">📚 Needs: Modules 1–5</span>
+          <span class="pill">🧪 Everything runs in your browser</span>
+        </div>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="case">
+        <div class="section-num">01</div>
+        <h2>Choosing between answers</h2>
+        <p class="definition"><strong>CASE</strong> lets a query choose an answer: “when this is true, give that; otherwise, give something else”.</p>
+        <div class="prose">
+          <p>A CASE reads like a list of rules:</p>
+          <pre class="live-sql case-code">CASE
+  WHEN price &lt; 6  THEN 'budget'
+  WHEN price &lt; 20 THEN 'mid'
+  ELSE 'treat'
+END</pre>
+          <p>For each row, the database tries the <code>WHEN</code> conditions from top to bottom. The <strong>first</strong> one that's true wins, and its <code>THEN</code> value is the answer. If none is true, the <code>ELSE</code> value is used. Leave out the ELSE and the answer is NULL.</p>
+          <p>A CASE gives back one value, so it can go anywhere a value can: in the SELECT list, in WHERE, or in ORDER BY.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>CASE … END</dfn><span>Where the list of rules starts and finishes.</span></li>
+          <li><dfn>WHEN condition</dfn><span>A yes/no question, like the ones in WHERE.</span></li>
+          <li><dfn>THEN value</dfn><span>The answer if that condition is true.</span></li>
+          <li><dfn>ELSE value</dfn><span>The answer if no condition was true.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>each row stops at the first WHEN that's true. The lines below it are never looked at.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · One row at a time through the rules</span></div>
+          <div class="case-scene">
+            <div id="cs-table"></div>
+            <div class="case-box" id="cs-box"></div>
+          </div>
+          <div class="scene-caption" id="cs-caption"></div>
+          <div class="scene-controls" id="cs-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Price bands</span></div>
+          <div class="control-row">
+            <label for="b-low">budget below <output id="b-low-out" style="color:var(--warn);font-family:var(--mono);font-weight:700">6</output></label>
+            <input type="range" id="b-low" min="1" max="40" value="6">
+          </div>
+          <div class="control-row">
+            <label for="b-high">mid below <output id="b-high-out" style="color:var(--warn);font-family:var(--mono);font-weight:700">20</output></label>
+            <input type="range" id="b-high" min="1" max="40" value="20">
+          </div>
+          <div class="control-row">
+            <label><input type="checkbox" id="b-else" checked> include the ELSE line</label>
+            <label><input type="checkbox" id="b-swap"> swap the two WHEN lines</label>
+          </div>
+          <pre class="live-sql case-code" id="b-sql" aria-live="polite"></pre>
+          <div id="b-out"></div>
+          <p class="result-meta" id="b-meta"></p>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: the short form of CASE</summary>
+          <div class="deeper-body">
+            <p>When every rule compares the same thing with <code>=</code>, there's a shorter way to write it: <code>CASE category WHEN 'Gifts' THEN '🎁' WHEN 'Home' THEN '🏠' ELSE '🍳' END</code>. It means exactly the same as <code>CASE WHEN category = 'Gifts' THEN '🎁' …</code>.</p>
+            <p>CASE also works in ORDER BY. <code>ORDER BY CASE WHEN category = 'Gifts' THEN 1 ELSE 2 END</code> puts the gifts first.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="branches">
+        <div class="section-num">02</div>
+        <h2>Only one answer is worked out</h2>
+        <p class="definition">A WHEN condition can be <strong>any yes/no question</strong>, even one that doesn't mention a table. Once a branch is chosen, only <strong>that</strong> answer is worked out.</p>
+        <div class="prose">
+          <p><code>CASE WHEN 1 = 1 THEN 'yes' ELSE 'no' END</code> always gives <em>yes</em>, and <code>1 = 2</code> always gives <em>no</em>. Conditions can use functions too, such as <code>LENGTH('duck') = 4</code>. A condition whose answer is unknown, like <code>NULL = NULL</code> (Module 2), doesn't count as true, so the ELSE is used.</p>
+          <p>Each possible answer is called a <em>branch</em>. The database works out the chosen branch's value and skips the other one completely. So a calculation that would fail, such as <code>1/0</code> (dividing by zero), causes no trouble while it sits in the branch that isn't chosen.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Branch</dfn><span>One of the possible answers in a CASE.</span></li>
+          <li><dfn>Chosen branch</dfn><span>Its value is worked out and given back.</span></li>
+          <li><dfn>Skipped branch</dfn><span>Never worked out, whatever it contains.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>put <code>1/0</code> in one branch, then change the condition. The query only fails when the branch holding <code>1/0</code> is chosen.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Which branch runs?</span></div>
+          <div class="control-row">
+            <label>WHEN <select id="br-cond"></select></label>
+          </div>
+          <div class="control-row">
+            <label>THEN <select id="br-then"></select></label>
+            <label>ELSE <select id="br-else"></select></label>
+          </div>
+          <div class="live-sql" id="br-sql"></div>
+          <div class="branch" id="br-diagram" aria-live="polite"></div>
+          <div id="br-out" style="margin-top:.8rem"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: not every database is this careful</summary>
+          <div class="deeper-body">
+            <p>The practice database, like Oracle, only ever works out the chosen branch. Others differ in small ways. PostgreSQL may work out a <em>fixed</em> calculation such as <code>1/0</code> early, while preparing the query, and fail before any branch is chosen. With a value taken from a column it behaves like the practice database. MySQL doesn't stop at all when dividing by zero: <code>1/0</code> simply gives NULL.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="subqueries">
+        <div class="section-num">03</div>
+        <h2>A query inside a query</h2>
+        <p class="definition">A <strong>subquery</strong> is a whole SELECT written inside brackets, used where a single value would go.</p>
+        <div class="prose">
+          <p>Say you want the products that cost more than the Pet Rock in the archive. You could look up the Pet Rock's price first (9.99), then write <code>WHERE price &gt; 9.99</code>. A subquery does both in one go:</p>
+          <p><code>WHERE price &gt; (SELECT price FROM archive WHERE name = 'Pet Rock')</code></p>
+          <p>The database runs the <strong>inner</strong> query first. Its answer takes the place of the brackets, and then the <strong>outer</strong> query runs as normal. The two queries can even read different tables.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Subquery</dfn><span>Also called the inner query. It sits in brackets.</span></li>
+          <li><dfn>Outer query</dfn><span>The main query that uses the inner one's answer.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the bracketed query runs, shrinks to one value, and that value drops into the outer query.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Inner first, then outer</span></div>
+          <div class="nest" id="sq-query"></div>
+          <div id="sq-result" style="min-height:4rem"></div>
+          <div class="scene-caption" id="sq-caption"></div>
+          <div class="scene-controls" id="sq-controls"></div>
+        </div>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="one-value">
+        <div class="section-num">04</div>
+        <h2>The one-value rule</h2>
+        <p class="definition">A subquery that stands in for one value must give back <strong>one column</strong> and <strong>at most one row</strong>.</p>
+        <div class="prose">
+          <p>The outer query needs one value to compare with. If the inner query gives back <strong>no rows</strong>, the value is NULL, and comparing with NULL keeps nothing (Module 2). If it gives back <strong>two or more rows</strong> or <strong>two or more columns</strong>, the database can't pick one value, so it stops with an error.</p>
+          <p>To make sure only one row comes back, write a stricter WHERE, or sort the rows and keep the top one with <code>ORDER BY … LIMIT 1</code> (Module 3).</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>One column</dfn><span>The inner SELECT list holds a single item.</span></li>
+          <li><dfn>At most one row</dfn><span>One row is used; no rows means NULL.</span></li>
+          <li><dfn>Too many</dfn><span>More rows or columns: an error, nothing comes back.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>try each inner query and see whether its answer fits in the single slot.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Does it fit in the slot?</span></div>
+          <div class="picks" id="ov-picks" role="group" aria-label="Inner query"></div>
+          <div class="live-sql" id="ov-sql"></div>
+          <div class="sub-label">The inner query gives back</div>
+          <div id="ov-inner"></div>
+          <div class="sub-label">The whole query gives back</div>
+          <div id="ov-out" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: other places a subquery can go</summary>
+          <div class="deeper-body">
+            <p>A subquery can sit in the SELECT list too: <code>SELECT name, (SELECT name FROM archive WHERE id = 1) FROM products</code> adds a column that holds the same value on every row. Try it in the playground.</p>
+            <p>Subqueries can also give back a whole <em>list</em>, used with <code>IN</code>: <code>WHERE name IN (SELECT name FROM archive)</code>. You'll meet IN in Module 8; this module sticks to the single-value kind.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="cast">
+        <div class="section-num">05</div>
+        <h2>Changing a value's kind</h2>
+        <p class="definition"><strong>CAST(value AS kind)</strong> turns a value into another kind: text into a number, or a number into text.</p>
+        <div class="prose">
+          <p>Remember from Module 1: <code>'42'</code> in quotes is text, while <code>42</code> is a number. <code>CAST('42' AS INT)</code> gives the number 42. <code>CAST(4.99 AS TEXT)</code> gives the text <code>'4.99'</code>.</p>
+          <p>When the change makes no sense, like <code>CAST('Gifts' AS INT)</code>, the database stops with an error. The message usually <strong>repeats the value</strong> it couldn't change, so you can see exactly what went wrong.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>INT / INTEGER</dfn><span>A whole number.</span></li>
+          <li><dfn>NUMERIC</dfn><span>A number that may have a decimal point.</span></li>
+          <li><dfn>TEXT / VARCHAR</dfn><span>Text. <code>VARCHAR(3)</code> keeps at most 3 characters.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>pick a value and a kind. Some changes work; for those that don't, find the value inside the message.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · The converter</span></div>
+          <div class="control-row"><span style="color:var(--muted);font-size:.9rem">Value:</span><span class="tries" id="ca-vals" style="margin:0"></span></div>
+          <div class="control-row"><span style="color:var(--muted);font-size:.9rem">Change it to:</span><span class="seg" role="group" aria-label="Kind" id="ca-kinds"></span></div>
+          <div class="formula" id="ca-out" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: other spellings, and rounding</summary>
+          <div class="deeper-body">
+            <p>PostgreSQL has a short form, <code>'42'::int</code>. MySQL writes whole-number casts as <code>CAST(x AS SIGNED)</code>. SQL Server also has <code>CONVERT(INT, x)</code>.</p>
+            <p>Turning 4.99 into a whole number gives 5 in most databases (it's rounded), but SQL Server cuts it down to 4.</p>
+            <p>Databases also change kinds on their own when it's obvious: comparing <code>price = '18'</code> works because the text '18' can be read as a number.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="errors">
+        <div class="section-num">06</div>
+        <h2>When the database says no</h2>
+        <p class="definition">An <strong>error message</strong> is the database explaining why it stopped. When there's an error, no rows come back, only the message.</p>
+        <div class="prose">
+          <p>A database works through a query in steps. First it <strong>reads</strong> the query: are the words spelled right and in the right order? Then it <strong>checks the names</strong>: do these tables and columns exist? Only then does it <strong>run</strong> the query, working out values row by row.</p>
+          <p>An error can happen at any step, and the step tells you a lot. A reading mistake stops everything before a single row is touched. An error while running only happens if the bad value is actually worked out: a failing calculation on a row that was never kept, or in a branch that was skipped, causes no error at all.</p>
+          <p>Messages are written for the people who build websites, so they're specific. They can name a table or column, or quote the exact value that caused the problem.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn><span class="stage-tag read">read</span></dfn><span>The query can't be understood: a typo or a missing quote.</span></li>
+          <li><dfn><span class="stage-tag check">check</span></dfn><span>A table or column with that name doesn't exist.</span></li>
+          <li><dfn><span class="stage-tag run">run</span></dfn><span>A value went wrong while working: ÷0, a failed CAST, too many rows.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>which step turns red, and which part of the message (highlighted) repeats a value.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Error gallery</span></div>
+          <div class="picks" id="er-picks" role="group" aria-label="Query to run"></div>
+          <div class="live-sql" id="er-sql"></div>
+          <ol class="pipeline" id="er-pipe" style="margin:.8rem 0">
+            <li data-s="read"><b>1 · Read</b>Spelling and word order</li>
+            <li data-s="check"><b>2 · Check names</b>Tables and columns exist?</li>
+            <li data-s="run"><b>3 · Run</b>Work out values, row by row</li>
+            <li data-s="done"><b>4 · Results</b>Rows go back</li>
+          </ol>
+          <div id="er-msg" aria-live="polite"></div>
+          <p class="tip" id="er-explain" style="margin-top:.6rem"></p>
+        </div>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section class="lesson" id="websites">
+        <div class="section-num">07</div>
+        <h2>How websites use these</h2>
+        <p class="definition">Websites use <strong>CASE</strong> to turn plain values into friendly labels, and they have to decide what to show when a query <strong>fails</strong>.</p>
+        <div class="prose">
+          <p>A shop stores prices as plain numbers but might show a <em>Bargain!</em> badge on cheap items. A CASE in the query can do that. The query below also uses CAST to show a rounded price.</p>
+          <p>When a query stops with an error, there are no rows, so the page can't show the product. Some websites print the database's message straight onto the page, which is handy while the site is being built. Others show a general “Something went wrong” page. Either way, the page looks different from a normal one.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Label</dfn><span>Friendly text the query makes from a value.</span></li>
+          <li><dfn>Detailed error page</dfn><span>Shows the database's own message.</span></li>
+          <li><dfn>General error page</dfn><span>Says something went wrong, with no details.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>pick a product, then add the developer's typo and compare the two kinds of error page.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · A product page</span></div>
+          <div class="control-row">
+            <label>Product id <select id="ws-id"></select></label>
+            <label><input type="checkbox" id="ws-bug"> the developer's typo</label>
+            <span class="seg" role="group" aria-label="Error page style" id="ws-style"><button type="button" data-style="detailed" aria-pressed="true">Detailed errors</button><button type="button" data-style="general" aria-pressed="false">General errors</button></span>
+          </div>
+          <div class="shop-row">
+            <div class="mock-browser">
+              <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="ws-url"></div></div>
+              <div class="body" id="ws-page"></div>
+            </div>
+            <div class="server-view">
+              <div class="label">The query</div>
+              <div class="template" id="ws-sql"></div>
+              <div class="label" style="margin-top:.8rem">What the database sent back</div>
+              <div id="ws-rows"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 ─────────────────────────────────────────── -->
+      <section class="lesson" id="playground">
+        <div class="section-num">08</div>
+        <h2>Try it yourself</h2>
+        <p class="definition"><strong>The playground</strong> now knows <code>CASE … END</code>, subqueries in brackets, and <code>CAST(… AS …)</code>, as well as everything from earlier modules.</p>
+        <p class="cue"><b>The idea:</b> <span>before you run an example, guess: rows, NULL, or an error? If it's an error, which step?</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · SQL playground</span></div>
+          <div class="playground">
+            <div>
+              <div class="tries" id="pg-examples"></div>
+              <label for="pg-editor" class="visually-hidden">SQL query</label>
+              <textarea id="pg-editor" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off">SELECT name, CASE WHEN price &lt; 10 THEN 'cheap' ELSE 'dear' END FROM products</textarea>
+              <div class="editor-actions">
+                <button type="button" class="primary" id="pg-run">▶ Run</button>
+                <button type="button" id="pg-clear">Clear</button>
+                <span class="hint">Ctrl + Enter also runs it</span>
+              </div>
+              <div id="pg-output" aria-live="polite"></div>
+            </div>
+            <aside class="schema" aria-label="Tables in the practice database">
+              <h4>products</h4>
+              <ul><li>id</li><li>name</li><li>category</li><li>price</li><li>released</li><li>listed</li></ul>
+              <h4>archive</h4>
+              <ul><li>id</li><li>name</li><li>price</li><li>retired</li></ul>
+              <h4>orders</h4>
+              <ul><li>id</li><li>product_id</li><li>customer</li><li>quantity</li><li>order_date</li></ul>
+              <h4>users</h4>
+              <ul><li>id</li><li>username</li><li>password</li><li>role</li></ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <p style="margin-top:2rem"><a href="working-with-text.html">← Module 5</a> · <a href="../../../../learn-sql-injection.html">All Chapters</a> · Next up: <a href="many-databases.html"><strong>Module 7 · One language, many databases →</strong></a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">SQL Foundations · Everything on this page runs in your browser. No real database is ever contacted.</footer>
+
+  <script type="module" src="assets/js/questions-inside-questions.js?v=20261204a"></script>
+</body>
+</html>
