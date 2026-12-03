@@ -1,0 +1,280 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 1 · Logging in, end to end — Authentication Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive guide to authentication, kinds of proof, status codes, redirects, JSON login data and the steps of a login.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204b">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-authentication.html"><span class="brand-mark">🔐</span> Authentication Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-authentication.html">All Chapters</a>
+      <a href="logging-in.html" aria-current="page">1 · Logging in</a>
+      <a href="staying-signed-in.html">2 · Staying signed in</a>
+      <a class="lab-link" href="../../../../module.html?module=authentication&amp;lab=1">⚡ 14 Labs →</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#who">Who you are, what you may do</a></li>
+        <li><a href="#proof">Three kinds of proof</a></li>
+        <li><a href="#status">Status codes and redirects</a></li>
+        <li><a href="#json">Login data as JSON</a></li>
+        <li><a href="#pipeline">The steps of a login</a></li>
+        <li><a href="#try">Try the café login</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 1 of 6</div>
+        <h1>Logging in, end to end</h1>
+        <p class="lede">You type a username and password and press a button. A moment later you're in. This module slows that moment right down: what the website is really checking, the messages that fly back and forth, and every step the café's server takes before it lets Maya in.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 40 minutes</span>
+          <span class="pill">📚 Needs: requests and forms (see below)</span>
+          <span class="pill">🧪 Everything runs in your browser</span>
+        </div>
+      </div>
+
+      <div class="refresher">
+        <b>Refresher</b>
+        <p>This module builds on how a browser sends values to a website. If these feel new, read them first in <em>SQL Foundations, Module 9</em>: <a href="../../sql-injection/learn/input-travels.html#forms">forms and requests (GET and POST)</a>, <a href="../../sql-injection/learn/input-travels.html#cookies">cookies</a> and <a href="../../sql-injection/learn/input-travels.html#formats">JSON and XML bodies</a>.</p>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="who">
+        <div class="section-num">01</div>
+        <h2>Who you are, what you may do</h2>
+        <p class="definition"><strong>Authentication</strong> checks <em>who you are</em>. <strong>Authorisation</strong> checks <em>what you're allowed to do</em> once the website knows who you are.</p>
+        <div class="prose">
+          <p>Logging in is authentication: you prove you're Maya, usually with a password. After that, every page you open asks a second, separate question: is Maya allowed to see <em>this</em>? Her own loyalty card, yes. The staff page where the café changes its prices, no.</p>
+          <p>Websites keep these two checks apart. Passing the first one (you're definitely Maya) says nothing about the second (what Maya may do).</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Authentication</dfn><span>Proving who you are. “Log in.”</span></li>
+          <li><dfn>Authorisation</dfn><span>Deciding what you may do. “Allowed?”</span></li>
+          <li><dfn>Account</dfn><span>The website's record of one person.</span></li>
+          <li><dfn>Role</dfn><span>A label like <em>member</em> or <em>staff</em> that decides permissions.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the two different doors. The front door asks “who are you?”; the staff room asks “are you allowed?”.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Two doors, two questions</span></div>
+          <div class="cafe-map" id="wh-map"></div>
+          <div class="scene-caption" id="wh-caption"></div>
+          <div class="scene-controls" id="wh-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: the words you'll see</summary>
+          <div class="deeper-body">
+            <p>You'll often see these shortened to <strong>authn</strong> (authentication) and <strong>authz</strong> (authorisation). American spelling writes <em>authorization</em>. Websites also use status codes to tell the two apart: <code>401</code> usually means “we don't know who you are”, and <code>403</code> means “we know who you are, and the answer is no”. Section 3 covers status codes.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="proof">
+        <div class="section-num">02</div>
+        <h2>Three kinds of proof</h2>
+        <p class="definition">Every way of proving who you are is one of three kinds: something you <strong>know</strong>, something you <strong>have</strong>, or something you <strong>are</strong>. Each kind is called a <strong>factor</strong>.</p>
+        <div class="prose">
+          <p>A password or PIN is something you <em>know</em>. Your phone, a bank card or a door key is something you <em>have</em>. A fingerprint or your face is something you <em>are</em>.</p>
+          <p>Most logins use one factor: a password. Some ask for a second factor of a <em>different</em> kind, such as a code sent to your phone. Module 5 shows how those two-step logins work.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Factor</dfn><span>One kind of proof.</span></li>
+          <li><dfn>Know</dfn><span>Password, PIN, a memorable answer.</span></li>
+          <li><dfn>Have</dfn><span>Phone, security key, bank card.</span></li>
+          <li><dfn>Are</dfn><span>Fingerprint, face, voice.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>sort each proof into its kind. Ask yourself: could I forget it, lose it, or is it part of me?</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Proof sorter</span><span id="pf-score"></span></div>
+          <div class="proof-cards" id="pf-cards"></div>
+          <p class="sorter-feedback" id="pf-feedback" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="status">
+        <div class="section-num">03</div>
+        <h2>Status codes and redirects</h2>
+        <p class="definition">Every reply starts with a <strong>status code</strong>: a three-digit number saying how the request went. A <strong>redirect</strong> is a reply that says “go to this other address instead”.</p>
+        <div class="prose">
+          <p>The first digit gives the family: <strong>2xx</strong> worked, <strong>3xx</strong> look somewhere else, <strong>4xx</strong> something about your request is wrong, <strong>5xx</strong> the website itself broke.</p>
+          <p>Logins use redirects all the time. After a successful login the café replies <code>302 Found</code> with a <code>Location: /my-account</code> header. The browser reads that and <strong>requests the new address by itself</strong>, so you land on your account page without clicking anything.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Status code</dfn><span>A number at the top of every reply.</span></li>
+          <li><dfn>302 Found</dfn><span>A redirect: “go here instead”.</span></li>
+          <li><dfn>Location</dfn><span>The header naming where to go.</span></li>
+          <li><dfn>401 / 403</dfn><span>Not logged in / logged in but not allowed.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>sort the codes into families, then watch one login turn into two requests.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Status code sorter</span><span id="sc-score"></span></div>
+          <div class="sorter">
+            <div class="sorter-value" id="sc-code"></div>
+            <div class="sorter-choices" id="sc-choices"></div>
+            <p class="sorter-feedback" id="sc-feedback" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · One login, two requests</span></div>
+          <div class="shop-row">
+            <div class="mock-browser">
+              <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="rd-url"></div></div>
+              <div class="body" id="rd-page" style="min-height:170px"></div>
+            </div>
+            <div class="convo" id="rd-convo"></div>
+          </div>
+          <div class="scene-caption" id="rd-caption"></div>
+          <div class="scene-controls" id="rd-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: why redirect at all?</summary>
+          <div class="deeper-body">
+            <p>If the login reply were the account page itself, pressing <em>Refresh</em> would send the login form again. Redirecting to a normal page avoids that; the pattern is called <em>Post/Redirect/Get</em>. <code>301</code> and <code>308</code> are permanent redirects that browsers remember; <code>302</code>, <code>303</code> and <code>307</code> are one-off.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="json">
+        <div class="section-num">04</div>
+        <h2>Login data as JSON</h2>
+        <p class="definition">Many login pages send the username and password as <strong>JSON</strong> instead of form fields. JSON can hold several <strong>types</strong> of value: text, numbers, true/false, null, lists and objects.</p>
+        <div class="prose">
+          <p>A classic form sends <code>username=maya&amp;password=…</code>. A page that uses JavaScript often sends <code>{"username": "maya", "password": "…"}</code> instead, with <code>Content-Type: application/json</code>. The server reads the same two values either way.</p>
+          <p>JSON says what <em>type</em> each value is by how it's written: text in double quotes, numbers bare, <code>true</code>/<code>false</code>, <code>null</code> for “nothing”, a <strong>list</strong> in square brackets <code>[ ]</code>, and an <strong>object</strong> (named values) in curly brackets <code>{ }</code>.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Text (string)</dfn><span><code>"maya"</code>, always in double quotes.</span></li>
+          <li><dfn>Number / true / false / null</dfn><span>Written bare: <code>7</code>, <code>true</code>, <code>null</code>.</span></li>
+          <li><dfn>List (array)</dfn><span><code>[1, 2, 3]</code>: several values in order.</span></li>
+          <li><dfn>Object</dfn><span><code>{"name": value}</code>: named values.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>switch between form and JSON to see the same login packed two ways, then click any value in the member card to learn its type.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Form or JSON?</span></div>
+          <div class="control-row">
+            <span class="seg" role="group" aria-label="Body format" id="js-fmt"><button type="button" data-f="form" aria-pressed="true">Form</button><button type="button" data-f="json" aria-pressed="false">JSON</button></span>
+            <label>Username <input id="js-user" class="runner-input" style="width:8rem" value="maya" maxlength="20" spellcheck="false" autocomplete="off"></label>
+            <label>Password <input id="js-pass" class="runner-input" style="width:9rem" value="latte-art-7" maxlength="24" spellcheck="false" autocomplete="off"></label>
+          </div>
+          <pre class="http" id="js-req"></pre>
+          <div class="sub-label">What the server reads</div>
+          <div id="js-read" aria-live="polite"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · JSON value types</span></div>
+          <div class="json-view" id="jt-view"></div>
+          <div class="explain-box" id="jt-explain" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: JSON is strict</summary>
+          <div class="deeper-body">
+            <p>JSON is fussier than it looks: text must use double quotes (not single), there can't be a comma after the last item, and comments aren't allowed. A server that receives broken JSON usually replies <code>400 Bad Request</code>. Also, <code>"7"</code> (text) and <code>7</code> (number) are different types, and a server may treat them differently.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="pipeline">
+        <div class="section-num">05</div>
+        <h2>The steps of a login</h2>
+        <p class="definition">When a login arrives, the server runs through the same <strong>steps</strong> every time: read the values, find the account, check the password, decide, and reply.</p>
+        <div class="prose">
+          <p>First it reads the username and password from the request. Then it looks the username up among its accounts. If it finds one, it checks the password against what it has stored (Module 3 shows how passwords are stored safely). If everything matches, it starts a <strong>session</strong> (Module 2) and redirects to the account page. If not, it shows the login page again with a message.</p>
+          <p>The café gives the same message whether the username or the password was wrong: <em>“Invalid username or password.”</em> That way the page doesn't reveal which accounts exist.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Look-up</dfn><span>Finding the account by its username.</span></li>
+          <li><dfn>Check</dfn><span>Comparing the password with the stored one.</span></li>
+          <li><dfn>Session</dfn><span>The server's memory that you're logged in (Module 2).</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>which step each login stops at, and that both kinds of failure end with the same reply.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Inside the café's server</span></div>
+          <div class="live-sql" id="pl-who" style="min-height:0"></div>
+          <ol class="pipeline" id="pl-pipe"></ol>
+          <div class="pl-detail" id="pl-detail"></div>
+          <div class="scene-caption" id="pl-caption"></div>
+          <div class="scene-controls" id="pl-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: more checks a real login may add</summary>
+          <div class="deeper-body">
+            <p>Real sites often add steps to this pipeline: checking the account isn't disabled, counting failed tries (Module 5), asking for a second factor (Module 5), or writing the login to a log. The basic shape stays the same: read, find, check, decide, reply.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="try">
+        <div class="section-num">06</div>
+        <h2>Try the café login</h2>
+        <p class="definition"><strong>The café login bench</strong> is a working copy of the café's login, running in your browser. Log in, open the staff room, log out, and watch every request, server step and reply.</p>
+        <p class="cue"><b>The idea:</b> <span>before each click, predict the status code of the reply. Then check it on the right.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Simulator · Café login bench</span></div>
+          <div class="bench">
+            <div>
+              <div class="mock-browser">
+                <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="lb-url"></div></div>
+                <div class="body" id="lb-page"></div>
+              </div>
+              <div class="practice-card">
+                <b>🗂 Practice card</b>
+                <table id="lb-card"></table>
+                <span>Click a row to fill the form.</span>
+              </div>
+            </div>
+            <div>
+              <div class="sub-label" style="margin-top:0">Server steps</div>
+              <ol class="steps-log" id="lb-steps"></ol>
+              <div class="sub-label">Messages</div>
+              <div class="convo" id="lb-convo"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <p style="margin-top:2rem"><a href="../../../../learn-authentication.html">All Chapters</a> · Next up: <a href="staying-signed-in.html"><strong>Module 2 · Staying signed in →</strong></a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">Authentication Foundations · Everything on this page runs in your browser. No real website is ever contacted.</footer>
+
+  <script type="module" src="assets/js/logging-in.js?v=20261204b"></script>
+</body>
+</html>

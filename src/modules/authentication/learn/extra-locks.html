@@ -1,0 +1,379 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 5 · Extra locks on the door — Authentication Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive guide to failed-login counters, lockouts, rate limits, proxies and X-Forwarded-For, second factors, authenticator codes and logins in stages.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204b">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-authentication.html"><span class="brand-mark">🔐</span> Authentication Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-authentication.html">All Chapters</a>
+      <a href="reading-replies.html">4 · Replies</a>
+      <a href="extra-locks.html" aria-current="page">5 · Extra locks</a>
+      <a href="resets-forms.html">6 · Resets &amp; forms</a>
+      <a class="lab-link" href="../../../../module.html?module=authentication&amp;lab=1">⚡ 14 Labs →</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#counting">Counting failed tries</a></li>
+        <li><a href="#lockout">Locking an account</a></li>
+        <li><a href="#rate">Rate limits</a></li>
+        <li><a href="#proxies">Addresses and proxies</a></li>
+        <li><a href="#factors">A second factor</a></li>
+        <li><a href="#codes">Authenticator codes</a></li>
+        <li><a href="#stages">A login in stages</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 5 of 6</div>
+        <h1>Extra locks on the door</h1>
+        <p class="lede">A password is one lock. Most websites add a few more: they count failed tries, pause an account that gets too many, slow down visitors who send requests too quickly, and ask for a second proof such as a code from your phone. This module shows how each of those works when everything goes as designed.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 50 minutes</span>
+          <span class="pill">📚 Needs: Modules 1–4</span>
+          <span class="pill">🧪 Everything runs in your browser</span>
+        </div>
+      </div>
+
+      <div class="refresher">
+        <b>Refresher</b>
+        <p>Sessions and the session table were covered in <a href="staying-signed-in.html#sessions">Module 2</a>. Request headers are in <a href="../../sql-injection/learn/input-travels.html#forms">SQL Foundations, Module 9</a>. Status codes are in <a href="logging-in.html#status">Module 1</a>.</p>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="counting">
+        <div class="section-num">01</div>
+        <h2>Counting failed tries</h2>
+        <p class="definition">Many websites keep a <strong>count of failed logins</strong>. When a count reaches a set number, called the <strong>threshold</strong>, the site does something about it.</p>
+        <div class="prose">
+          <p>Everyone mistypes a password now and then, so one failure means nothing. A long run of failures is different, so the site keeps score.</p>
+          <p>There are two common ways to keep that score. A site can count <strong>per account</strong> (“how many wrong passwords for Maya?”) or <strong>per visitor</strong> (“how many wrong passwords from this network address?”). Many sites do both.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Failed login</dfn><span>A try with a wrong password.</span></li>
+          <li><dfn>Counter</dfn><span>The running tally the server keeps.</span></li>
+          <li><dfn>Threshold</dfn><span>The number that triggers an action.</span></li>
+          <li><dfn>Visitor address</dfn><span>The network (IP) address a request came from.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>each failure adding a mark to two different tallies, and how the two tallies grow differently.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Two tallies</span></div>
+          <div class="ct-grid">
+            <div>
+              <div class="sub-label" style="margin-top:0">What arrives at the café</div>
+              <ol class="steps-log" id="ct-log"></ol>
+            </div>
+            <div>
+              <div class="sub-label" style="margin-top:0">Per account</div>
+              <div class="tally" id="ct-acct"></div>
+              <div class="sub-label">Per visitor address</div>
+              <div class="tally" id="ct-visit"></div>
+            </div>
+          </div>
+          <div class="scene-caption" id="ct-caption"></div>
+          <div class="scene-controls" id="ct-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: the addresses in this module</summary>
+          <div class="deeper-body">
+            <p>Addresses such as <code>203.0.113.7</code> and <code>198.51.100.4</code> come from blocks reserved for examples and documentation, so they never belong to a real computer. The same is true of <code>cafe.example</code> and <code>mail.example</code>.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="lockout">
+        <div class="section-num">02</div>
+        <h2>Locking an account</h2>
+        <p class="definition">An <strong>account lockout</strong> pauses an account after too many failed logins. While it's locked, the site refuses every login to it, even with the right password, until a timer runs out.</p>
+        <div class="prose">
+          <p>The Bean Counter Café's rule: <strong>3 wrong passwords within 10 minutes locks the account for 10 minutes</strong>. Then the lock lifts by itself and the member can log in normally again.</p>
+          <p>The lock lives on the server, in the account's record, so it doesn't matter which browser or device you use. It's the account that's paused, not the visitor.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Lockout</dfn><span>A pause on an account.</span></li>
+          <li><dfn>Lock period</dfn><span>How long the pause lasts.</span></li>
+          <li><dfn>Window</dfn><span>The time span in which failures are counted.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>make three mistakes as Maya, try her correct password while she's locked, then move the clock forward and try again.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Simulator · Café login with a lockout</span></div>
+          <div class="bench">
+            <div>
+              <div class="mock-browser">
+                <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="lk-url"></div></div>
+                <div class="body" id="lk-page"></div>
+              </div>
+              <div class="practice-card">
+                <b>🗂 Practice card</b>
+                <table id="lk-card"></table>
+                <span>Click a row to fill in the correct password, or type a wrong one yourself.</span>
+              </div>
+            </div>
+            <div>
+              <div class="control-row" style="margin-bottom:.5rem">
+                <span>Café clock: <b class="clock" id="lk-clock"></b></span>
+                <button type="button" id="lk-wait">Wait 5 minutes ⏩</button>
+              </div>
+              <div class="sub-label" style="margin-top:0">The café's account records</div>
+              <div id="lk-table"></div>
+              <div class="sub-label">Server steps</div>
+              <ol class="steps-log" id="lk-steps"></ol>
+            </div>
+          </div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: other ways sites handle this</summary>
+          <div class="deeper-body">
+            <p>Not every site uses a lockout. Some show a CAPTCHA puzzle after a few failures, some make each new try wait a little longer than the last, and some email the owner to say “someone has been trying to log in to your account”. Lock periods vary too: minutes, hours, or until the owner resets their password.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="rate">
+        <div class="section-num">03</div>
+        <h2>Rate limits</h2>
+        <p class="definition">A <strong>rate limit</strong> caps how many requests one visitor may send in a set time. Go over it and the site replies <code>429 Too Many Requests</code> instead of the page.</p>
+        <div class="prose">
+          <p>Rate limits protect the whole site from being swamped, whether by a buggy app stuck in a loop or by someone sending requests far faster than any person could. They apply to any page, not only the login.</p>
+          <p>A polite <code>429</code> reply often includes a <code>Retry-After</code> header saying how many seconds to wait. Once the time window moves on, requests are accepted again.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Rate</dfn><span>Requests per unit of time.</span></li>
+          <li><dfn>429 Too Many Requests</dfn><span>“Slow down” in status-code form.</span></li>
+          <li><dfn>Retry-After</dfn><span>A header: seconds to wait before trying again.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>load the café menu a few times, then send a burst. Watch the gauge fill, read the 429, then let time pass.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Request-rate gauge</span></div>
+          <div class="control-row">
+            <button type="button" class="primary" id="rt-one">Load the menu</button>
+            <button type="button" id="rt-burst">Load it 5 times quickly</button>
+            <button type="button" id="rt-wait">Wait 20 seconds ⏩</button>
+            <span>Clock: <b class="clock" id="rt-clock"></b></span>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge" id="rt-gauge"></div>
+            <div class="result-meta" id="rt-meta"></div>
+          </div>
+          <div class="sub-label">Latest reply</div>
+          <pre class="http" id="rt-reply"></pre>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: fixed and sliding windows</summary>
+          <div class="deeper-body">
+            <p>This gauge uses a <em>sliding window</em>: it counts the requests in the last 60 seconds, so each one drops off exactly a minute after it was sent. Other sites use a <em>fixed window</em> that empties all at once on the minute, or a “token bucket” that refills a little each second. The idea is the same: a steady pace is fine, a flood is held back.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="proxies">
+        <div class="section-num">04</div>
+        <h2>Addresses and proxies</h2>
+        <p class="definition">Every request arrives from a network <strong>IP address</strong>. Busy sites put a <strong>load balancer</strong> or other <strong>proxy</strong> in front of their servers, and it passes the visitor's real address along in a header called <code>X-Forwarded-For</code>.</p>
+        <div class="prose">
+          <p>A proxy is a machine that receives requests and passes them on. A <strong>load balancer</strong> is a proxy that shares visitors out between several servers so none gets overloaded.</p>
+          <p>The catch: the café's server now receives every request <em>from the load balancer</em>, so the connection's address is always the load balancer's. To keep the visitor's address for logs, counters and rate limits, the load balancer writes it into <code>X-Forwarded-For</code> before passing the request on. If there are several proxies in a row, each one adds the address it received the request from, so the list grows left to right.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>IP address</dfn><span>A computer's network address.</span></li>
+          <li><dfn>Proxy</dfn><span>A machine that passes requests on.</span></li>
+          <li><dfn>Load balancer</dfn><span>A proxy that spreads visitors across servers.</span></li>
+          <li><dfn>X-Forwarded-For</dfn><span>A header listing the addresses a request came through.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>what the café's server sees as “who's connecting” compared with what the header says.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Passing on the address</span></div>
+          <div class="px-chain" id="px-chain"></div>
+          <pre class="http" id="px-req"></pre>
+          <div class="scene-caption" id="px-caption"></div>
+          <div class="scene-controls" id="px-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Different routes to the café</span></div>
+          <div class="tries" id="px-routes"></div>
+          <div class="px-chain small" id="px-route-chain"></div>
+          <div id="px-route-view"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: which machines a server listens to</summary>
+          <div class="deeper-body">
+            <p>Servers are set up with a list of the proxies that belong to them (their own load balancer, their own CDN). The server reads <code>X-Forwarded-For</code> as added by those known machines to learn the visitor's address. A related standard header, <code>Forwarded: for=203.0.113.7</code>, carries the same information in a newer format.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="factors">
+        <div class="section-num">05</div>
+        <h2>A second factor</h2>
+        <p class="definition"><strong>Two-factor authentication</strong> (2FA) asks for two different <em>kinds</em> of proof: usually something you know (your password) and something you have (your phone or email inbox).</p>
+        <div class="prose">
+          <p>Remember the three kinds of proof from <a href="logging-in.html#proof">Module 1</a>: something you know, have, or are. Two passwords are still one kind of proof. A password plus a code sent to your phone is two kinds, so someone who learns only your password still can't get in.</p>
+          <p>The second proof can arrive in several ways. Each one is a different way of showing that you have something only you should have.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Factor</dfn><span>One kind of proof.</span></li>
+          <li><dfn>2FA / MFA</dfn><span>Two (or more) factors.</span></li>
+          <li><dfn>One-time code</dfn><span>A short code that works once, briefly.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>open each card. What does it prove, and how does the proof reach the website?</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Card gallery · Kinds of second factor</span></div>
+          <div class="fg-cards" id="fg-cards"></div>
+          <div class="fg-detail" id="fg-detail" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="codes">
+        <div class="section-num">06</div>
+        <h2>Authenticator codes</h2>
+        <p class="definition">An <strong>authenticator app</strong> shows a 6-digit code that changes every 30 seconds. The phone and the website work out the same code separately, from a <strong>shared secret</strong> and the <strong>current time</strong>.</p>
+        <div class="prose">
+          <p>When you turn on app codes, the website creates a random secret and shows it once, usually as a QR code. Your app saves it. From then on, both sides hold the same secret and never need to send it again.</p>
+          <p>Every 30 seconds, each side takes the secret and the number of the current 30-second <strong>time step</strong>, mixes them, and keeps 6 digits. Same secret, same time step, same code. That's why the code works even when your phone is offline.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Shared secret</dfn><span>A random value both sides keep.</span></li>
+          <li><dfn>Time step</dfn><span>Which 30-second slot it is right now.</span></li>
+          <li><dfn>TOTP</dfn><span>Time-based one-time password: the standard behind these codes.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>both screens changing at the same moment. Then nudge the phone's clock and see when the codes stop matching.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Simulator · Phone and server in step</span></div>
+          <div class="control-row">
+            <button type="button" id="tp-pause">Pause</button>
+            <button type="button" id="tp-skip">Skip 30 seconds ⏩</button>
+            <label>Phone clock off by <input type="range" id="tp-drift" min="-90" max="90" step="5" value="0"> <b id="tp-drift-val">0 s</b></label>
+          </div>
+          <div class="two-dev tp-grid">
+            <div class="device tp-dev">
+              <div class="device-head">📱 Maya's authenticator app</div>
+              <div class="tp-clock" id="tp-phone-time"></div>
+              <div class="tp-code" id="tp-phone-code"></div>
+              <div class="tp-bar"><div id="tp-phone-bar"></div></div>
+              <div class="tp-step" id="tp-phone-step"></div>
+            </div>
+            <div class="device tp-dev">
+              <div class="device-head">🖥 cafe.example server</div>
+              <div class="tp-clock" id="tp-server-time"></div>
+              <div class="tp-code" id="tp-server-code"></div>
+              <div class="tp-bar"><div id="tp-server-bar"></div></div>
+              <div class="tp-step" id="tp-server-step"></div>
+            </div>
+          </div>
+          <div class="tp-math" id="tp-math"></div>
+          <div class="tp-verdict" id="tp-verdict" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: the real recipe</summary>
+          <div class="deeper-body">
+            <p>Real authenticator apps follow a standard called TOTP (RFC 6238). They mix the secret and the time step with a keyed hash called HMAC, then turn part of the result into 6 digits. This page uses a simpler mix (SHA-256 of the secret and the step) so you can see every part, but the idea is identical. Servers usually accept the code from one step before and after the current one, to allow for small clock differences and for the seconds it takes you to type.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section class="lesson" id="stages">
+        <div class="section-num">07</div>
+        <h2>A login in stages</h2>
+        <p class="definition">With 2FA, logging in happens in <strong>stages</strong>: password first, then code. Between the two, you're <strong>halfway</strong>. The server keeps track of that in your session record.</p>
+        <div class="prose">
+          <p>After the right password, the café starts a session but marks it <em>halfway</em>: it knows who you claim to be, but you haven't finished proving it. Only after the right code does it change the session to <em>logged in</em>.</p>
+          <p>The stage is stored <strong>on the server</strong>, in the session record, alongside the username. Your browser only holds the session ID, just like in Module 2. Each page checks the stage before it shows anything private.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Stage</dfn><span>How far through the login a session is.</span></li>
+          <li><dfn>Halfway</dfn><span>Password checked, code not yet.</span></li>
+          <li><dfn>Session record</dfn><span>The server's notes about one session.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the session record on the server changing its stage, while the browser's cookie stays the same.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Three stages</span></div>
+          <div class="st-machine" id="st-machine"></div>
+          <div class="st-split">
+            <div class="device"><div class="device-head">🌐 Maya's browser</div><div id="st-browser"></div></div>
+            <div class="server-box"><div class="device-head">🗄 Session record on the server</div><div id="st-record"></div></div>
+          </div>
+          <div class="scene-caption" id="st-caption"></div>
+          <div class="scene-controls" id="st-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Simulator · Two-step login</span></div>
+          <div class="control-row">
+            <span>Second step by:</span>
+            <div class="tries" id="sg-method" style="margin:0"></div>
+          </div>
+          <div class="bench">
+            <div>
+              <div class="mock-browser">
+                <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="sg-url"></div></div>
+                <div class="body" id="sg-page"></div>
+              </div>
+              <div class="sub-label" id="sg-side-label">Maya's inbox</div>
+              <div class="inbox" id="sg-side"></div>
+            </div>
+            <div>
+              <div class="sub-label" style="margin-top:0">Session record on the server</div>
+              <div id="sg-session"></div>
+              <div class="sub-label">Server steps</div>
+              <ol class="steps-log" id="sg-steps"></ol>
+            </div>
+          </div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: why codes expire and attempts are limited</summary>
+          <div class="deeper-body">
+            <p>A 6-digit code has a million possible values. That's plenty when the code only lives for a few minutes and the server ends the halfway session after a few wrong codes. Together, those two rules keep the second step strong even though the code is short.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <p style="margin-top:2rem"><a href="reading-replies.html">← Module 4</a> · <a href="../../../../learn-authentication.html">All Chapters</a> · Next: <a href="resets-forms.html">Module 6 · Resets and protected forms →</a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">Authentication Foundations · Everything on this page runs in your browser. No real website is ever contacted.</footer>
+
+  <script type="module" src="assets/js/extra-locks.js?v=20261204b"></script>
+</body>
+</html>

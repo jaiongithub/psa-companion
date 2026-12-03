@@ -1,240 +1,131 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
-
+<html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PSA Companion // What Is Authentication?</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        cyber: {
-                            bg: '#020617',
-                            panel: '#0f172a',
-                            card: '#1e293b',
-                            border: '#334155',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <link rel="stylesheet" href="assets/css/theme.css">
-    <style>
-        #reading-progress-bar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 3px;
-            background: linear-gradient(to right, #10b981, #06b6d4, #3b82f6);
-            z-index: 100;
-            transition: width 0.1s ease-out;
-        }
-
-        html { scroll-behavior: smooth; }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.001ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.001ms !important;
-                scroll-behavior: auto !important;
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Authentication Foundations — PSA Companion</title>
+  <meta name="description" content="An interactive, beginner-first course on how websites log people in, keep them signed in and protect their accounts. Everything runs in your browser.">
+  <link rel="icon" href="src/modules/authentication/learn/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/modules/authentication/learn/assets/css/site.css?v=20261204b">
 </head>
+<body>
+  <header class="site-header">
+    <div class="brand-group">
+      <a class="catalog-link" href="index.html">← PSA Catalog</a>
+      <a class="brand" href="learn-authentication.html"><span class="brand-mark">🔐</span> Authentication Foundations</a>
+    </div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="learn-authentication.html" aria-current="page">All Chapters</a>
+      <a href="src/modules/authentication/learn/logging-in.html">Start Chapter 1 →</a>
+      <a class="lab-link" href="module.html?module=authentication&lab=1">⚡ Open 14 Labs →</a>
+    </nav>
+  </header>
 
-<body class="min-h-screen flex flex-col cyber-grid selection:bg-cyan-500/30 selection:text-cyan-200 bg-[#020617] text-slate-200">
+  <main class="home">
+    <div class="hero">
+      <div class="eyebrow">Authentication Prerequisites · 6-Chapter Crash Course · No experience needed</div>
+      <h1>Authentication Foundations</h1>
+      <p class="lede">Every time you log in, a website checks who you are, remembers you between pages, keeps your password safe and helps you back in when you forget it. These six short chapters show how all of that works, using a made-up coffee shop website you can click through right in your browser before tackling the 14 interactive labs.</p>
+      <div class="hero-meta">
+        <span class="pill">6 chapters</span>
+        <span class="pill accent" id="auth-progress-pill">0 / 6 chapters done</span>
+        <span class="pill">Animations and simulators</span>
+        <span class="pill">Nothing to install</span>
+      </div>
+      <p style="margin-top:1.4rem;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center">
+        <a class="btn primary home-start" href="src/modules/authentication/learn/logging-in.html">Start with Chapter 1 →</a>
+        <a class="catalog-link" href="module.html?module=authentication&lab=1">Skip to 14 Labs Cockpit →</a>
+      </p>
+    </div>
 
-    <div id="reading-progress-bar" style="width: 0%;"></div>
+    <div class="cafe-intro">
+      <div class="cafe-logo" aria-hidden="true">☕</div>
+      <div>
+        <h2 style="margin:0 0 .3rem;font-size:1.2rem">Meet the Bean Counter Café</h2>
+        <p style="margin:0;color:var(--muted)">Every chapter uses the same practice website, <code>cafe.example</code>. Its members (Maya, Leo, Priya and Sam) collect loyalty stamps and log in to see them. You'll watch their logins from both sides: the browser and the café's server.</p>
+      </div>
+    </div>
 
-    <!-- Top Navigation -->
-    <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3 min-w-0">
-                <a href="index.html" class="flex items-center gap-2 group" title="Return to Catalog">
-                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform shrink-0">
-                        <svg class="w-4 h-4 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                        </svg>
-                    </div>
-                    <span class="font-bold text-sm text-slate-200 group-hover:text-white transition-colors hidden sm:inline">PSA Companion</span>
-                </a>
-                <span class="text-slate-600 hidden sm:inline">/</span>
-                <span class="text-cyan-400 text-xs font-mono font-medium truncate">Authentication: Essential Foundation</span>
-            </div>
-            <a href="module.html?module=authentication&lab=1" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold whitespace-nowrap bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 transition-all inline-flex items-center gap-1.5">
-                <span>Open 14 Labs</span>
-                <span>→</span>
-            </a>
-        </div>
-    </header>
+    <div class="refresher">
+      <b>Before you start</b>
+      <p>This course assumes you know how a browser sends values to a website. If any of these are new, read the matching part of <a href="src/modules/sql-injection/learn/input-travels.html"><em>SQL Foundations, Chapter 9 (How your input travels)</em></a> first:</p>
+      <ul>
+        <li><a href="src/modules/sql-injection/learn/input-travels.html#address">The parts of a web address</a></li>
+        <li><a href="src/modules/sql-injection/learn/input-travels.html#forms">Forms and requests (GET and POST)</a></li>
+        <li><a href="src/modules/sql-injection/learn/input-travels.html#cookies">Cookies</a></li>
+        <li><a href="src/modules/sql-injection/learn/input-travels.html#encoding">URL encoding</a></li>
+        <li><a href="src/modules/sql-injection/learn/input-travels.html#formats">JSON and XML bodies</a></li>
+      </ul>
+    </div>
 
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+    <h2>The 6 Crash Course Chapters</h2>
+    <p class="prose" style="color:var(--muted)">Each chapter builds on the one before. Take them in order.</p>
 
-        <!-- Hero Card -->
-        <section class="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-slate-900 via-[#0a1128] to-emerald-950/20 p-6 sm:p-8 shadow-xl shadow-cyan-950/30">
-            <div class="flex flex-col sm:flex-row items-center gap-6">
-                <div id="byte-hero-host" class="shrink-0 flex items-center justify-center w-24 h-28"></div>
-                <div class="space-y-2.5 text-center sm:text-left">
-                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-xs">
-                        Authentication · Essential Foundation (4 Core Topics)
-                    </div>
-                    <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-                        How Websites Know Who You Are
-                    </h1>
-                    <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-                        Start with four crystal-clear building blocks before opening Lab 01: what authentication actually is, the three proof types websites ask for, how identity differs from permission, and how <span class="text-amber-300 font-semibold">Bean Counter Cafe</span> remembers its regular visitors across mechanisms.
-                    </p>
-                </div>
-            </div>
-        </section>
+    <div class="module-grid">
+      <a class="module-card" data-chapter-slug="logging-in" href="src/modules/authentication/learn/logging-in.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 1</span>
+        <h3>Logging in, end to end</h3>
+        <p>Who you are vs what you may do, kinds of proof, status codes and redirects, login data as JSON, and every step a login goes through.</p>
+        <div class="topics"><code>authentication</code><code>302 redirect</code><code>JSON</code><code>login pipeline</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="staying-signed-in" href="src/modules/authentication/learn/staying-signed-in.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 2</span>
+        <h3>Staying signed in</h3>
+        <p>How a website remembers you from page to page, what logging out really does, and how “remember me” keeps you signed in for weeks.</p>
+        <div class="topics"><code>sessions</code><code>session IDs</code><code>cookie settings</code><code>remember me</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="passwords-safe" href="src/modules/authentication/learn/passwords-safe.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 3</span>
+        <h3>Keeping passwords safe</h3>
+        <p>Why websites store a fingerprint of your password instead of the password, and how that differs from simply encoding it.</p>
+        <div class="topics"><code>hashing</code><code>MD5 / SHA-256</code><code>salt</code><code>Base64</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="reading-replies" href="src/modules/authentication/learn/reading-replies.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 4</span>
+        <h3>Reading a reply closely</h3>
+        <p>Everything a website's reply contains, how to compare two replies, and why some replies take longer than others.</p>
+        <div class="topics"><code>status</code><code>headers</code><code>reply size</code><code>reply time</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="extra-locks" href="src/modules/authentication/learn/extra-locks.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 5</span>
+        <h3>Extra locks on the door</h3>
+        <p>Limits on failed tries, lockouts, IP addresses and proxies, and two-step login with one-time codes.</p>
+        <div class="topics"><code>lockout</code><code>429</code><code>X-Forwarded-For</code><code>2FA</code></div>
+      </a>
+      <a class="module-card" data-chapter-slug="resets-forms" href="src/modules/authentication/learn/resets-forms.html">
+        <span class="status ready">Ready</span>
+        <span class="num">Chapter 6</span>
+        <h3>Resets and protected forms</h3>
+        <p>How “forgot password” emails work, changing a password, hidden form fields, and the tokens that protect forms.</p>
+        <div class="topics"><code>reset tokens</code><code>Host</code><code>hidden fields</code><code>CSRF tokens</code></div>
+      </a>
+    </div>
+  </main>
 
-        <!-- Refresher -->
-        <section class="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-3">
-            <h2 class="text-sm font-bold text-white">Before you start</h2>
-            <p class="text-sm text-slate-300 leading-relaxed">This short foundation uses HTTP requests and browser cookies. Need a quick 2-minute reminder?</p>
-            <div class="flex flex-wrap gap-2 pt-1 text-xs">
-                <a href="src/modules/web-fundamentals/learn-url-anatomy.html" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-300 hover:border-cyan-400">URL Anatomy →</a>
-                <a href="src/modules/web-fundamentals/learn-http-protocol.html" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-300 hover:border-cyan-400">HTTP Protocol →</a>
-                <a href="src/modules/web-fundamentals/learn-cookies-sessions.html" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-300 hover:border-cyan-400">Cookies &amp; Sessions →</a>
-            </div>
-        </section>
+  <footer class="site-footer">PSA Companion · Authentication Foundations · Everything runs in your browser. No real website is ever contacted.</footer>
 
-        <!-- Quick Topic Links -->
-        <nav aria-label="Core topics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <a href="#sec-1" class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 transition-colors">
-                <div class="text-xs font-mono text-cyan-400 font-bold">01</div>
-                <div class="text-sm font-bold text-white mt-1">What Is Authentication?</div>
-            </a>
-            <a href="#sec-2" class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 transition-colors">
-                <div class="text-xs font-mono text-amber-400 font-bold">02</div>
-                <div class="text-sm font-bold text-white mt-1">3 Types of Authentication</div>
-            </a>
-            <a href="#sec-3" class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-violet-500/40 transition-colors">
-                <div class="text-xs font-mono text-violet-400 font-bold">03</div>
-                <div class="text-sm font-bold text-white mt-1">Auth vs. Authorization</div>
-            </a>
-            <a href="#sec-4" class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 transition-colors">
-                <div class="text-xs font-mono text-emerald-400 font-bold">04</div>
-                <div class="text-sm font-bold text-white mt-1">Coffee Shop Story &amp; Methods</div>
-            </a>
-            <a href="#sec-review" class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-purple-500/40 transition-colors">
-                <div class="text-xs font-mono text-purple-400 font-bold">CHECK</div>
-                <div class="text-sm font-bold text-white mt-1">Summary &amp; 2-Question Check</div>
-            </a>
-        </nav>
-
-        <!-- Section 1: What Is Authentication? -->
-        <section id="sec-1" class="scroll-mt-24 p-6 sm:p-8 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl space-y-6">
-            <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">1</span>
-                <h2 class="text-xl sm:text-2xl font-bold text-white">What Is Authentication?</h2>
-            </div>
-            <div data-theory="1"></div>
-            <div id="scene-intro" class="neon-stage"></div>
-        </section>
-
-        <!-- Section 2: Three Main Types of Authentication -->
-        <section id="sec-2" class="scroll-mt-24 p-6 sm:p-8 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl space-y-6">
-            <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">2</span>
-                <h2 class="text-xl sm:text-2xl font-bold text-white">Three Main Types of Authentication</h2>
-            </div>
-            <div data-theory="2"></div>
-            <div class="space-y-3 pt-2">
-                <h3 class="text-base font-bold text-white">Interactive Animation: Same Cafe Login, Three Different Factors</h3>
-                <p class="text-sm text-slate-300 leading-relaxed">Click any of the three proof types below to watch the exact same sign-in window switch between what Maya provides.</p>
-                <div id="factors-window"></div>
-            </div>
-        </section>
-
-        <!-- Section 3: Authentication vs. Authorization -->
-        <section id="sec-3" class="scroll-mt-24 p-6 sm:p-8 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl space-y-6">
-            <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30">3</span>
-                <h2 class="text-xl sm:text-2xl font-bold text-white">Authentication vs. Authorization (Clearing Up the Confusion)</h2>
-            </div>
-            <div data-theory="3"></div>
-            <div id="scene-vs" class="neon-stage"></div>
-        </section>
-
-        <!-- Section 4: Coffee Shop Story & Mechanisms -->
-        <section id="sec-4" class="scroll-mt-24 p-6 sm:p-8 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl space-y-6">
-            <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">4</span>
-                <h2 class="text-xl sm:text-2xl font-bold text-white">The Coffee Shop Story: How Sites Remember Users</h2>
-            </div>
-            <div data-theory="4"></div>
-            <div class="space-y-3 pt-4 border-t border-slate-800">
-                <h3 class="text-base font-bold text-white">Try It Yourself: Walk Maya Through Bean Counter Cafe</h3>
-                <p class="text-sm text-slate-300 leading-relaxed">Test passwords, two-factor phone codes, "stay logged in" cookies, and password resets—and simulate closing the browser overnight to Tuesday morning.</p>
-                <div id="sim-coffee-shop"></div>
-            </div>
-        </section>
-
-        <!-- Summary + Quick Check (Strictly 2 questions from pool of 8) -->
-        <section id="sec-review" class="scroll-mt-24 space-y-8 pt-6 border-t border-slate-800">
-            <div id="chapter-summary"></div>
-            <div id="chapter-quiz"></div>
-        </section>
-
-        <!-- Next Step CTA -->
-        <section class="p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-emerald-950/50 via-slate-900 to-cyan-950/50 border border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="space-y-1 text-center sm:text-left">
-                <div class="text-xs font-mono uppercase tracking-wider text-emerald-300 font-bold">Foundation Complete</div>
-                <h2 class="text-xl font-bold text-white">Ready for the 14 Authentication Labs</h2>
-                <p class="text-sm text-slate-300">Open Chapter 01 of the Bean Counter Cafe Security Chronicles—every technical detail waits right inside the lab where you use it.</p>
-            </div>
-            <a href="module.html?module=authentication&lab=1" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-mono font-bold text-sm transition-all shrink-0">
-                Enter Lab 01 →
-            </a>
-        </section>
-
-    </main>
-
-    <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-        PortSwigger Academy Companion · 100% Client-Side Safe Simulation
-    </footer>
-
-    <script type="module">
-        import { startChapter } from './src/modules/web-fundamentals/chapter-kit.js?v=20261204f';
-        import { ScenePlayer } from './assets/motion-graphics/scene-player.js?v=20261206c';
-        import {
-            authIntroScene,
-            authFactorKnowledgeScene,
-            authFactorPossessionScene,
-            authFactorInherenceScene,
-            authVsAuthzLoopScene
-        } from './assets/motion-graphics/auth-scenes.js?v=20261206d';
-        import {
-            AuthFactorsWindow,
-            CoffeeShopMemorySim
-        } from './src/modules/authentication/auth-sims.js?v=20261206c';
-        import { chapter } from './src/modules/authentication/theory.js?v=20261206c';
-
-        startChapter(chapter);
-
-        new ScenePlayer(document.getElementById('scene-intro'), authIntroScene);
-        new AuthFactorsWindow(document.getElementById('factors-window'), ScenePlayer, {
-            knowledge: authFactorKnowledgeScene,
-            possession: authFactorPossessionScene,
-            inherence: authFactorInherenceScene
-        });
-        new ScenePlayer(document.getElementById('scene-vs'), authVsAuthzLoopScene);
-        new CoffeeShopMemorySim(document.getElementById('sim-coffee-shop'));
-    </script>
+  <script type="module">
+    import { AUTH_CRASH_CHAPTERS, getCompletedAuthChapters, isAuthChapterDone } from './src/modules/authentication/learn/assets/js/auth-crash-progress.js?v=20261204b';
+    const done = getCompletedAuthChapters();
+    const pill = document.getElementById('auth-progress-pill');
+    if (pill) {
+      pill.textContent = `${done.length} / ${AUTH_CRASH_CHAPTERS.length} chapters done`;
+    }
+    document.querySelectorAll('.module-card[data-chapter-slug]').forEach((card) => {
+      const slug = card.getAttribute('data-chapter-slug');
+      if (isAuthChapterDone(slug)) {
+        const badge = card.querySelector('.status');
+        if (badge) {
+          badge.className = 'status done';
+          badge.textContent = '✓ Done';
+        }
+      }
+    });
+  </script>
 </body>
-
 </html>

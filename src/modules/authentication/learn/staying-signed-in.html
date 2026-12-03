@@ -1,0 +1,310 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 2 · Staying signed in — Authentication Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive guide to sessions, session IDs, logging out, cookie settings and remember-me.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204b">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-authentication.html"><span class="brand-mark">🔐</span> Authentication Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-authentication.html">All Chapters</a>
+      <a href="logging-in.html">1 · Logging in</a>
+      <a href="staying-signed-in.html" aria-current="page">2 · Staying signed in</a>
+      <a href="passwords-safe.html">3 · Passwords</a>
+      <a class="lab-link" href="../../../../module.html?module=authentication&amp;lab=1">⚡ 14 Labs →</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#forgets">The web forgets</a></li>
+        <li><a href="#sessions">Sessions and session IDs</a></li>
+        <li><a href="#two">Two browsers, one server</a></li>
+        <li><a href="#ending">How a session ends</a></li>
+        <li><a href="#ids">What makes a good session ID</a></li>
+        <li><a href="#settings">Cookie settings</a></li>
+        <li><a href="#remember">Remember me</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 2 of 6</div>
+        <h1>Staying signed in</h1>
+        <p class="lede">Maya logs in once, then clicks around the café's website for an hour without typing her password again. Yet every request reaches the server on its own, like a stranger knocking. This module shows how the website recognises her each time, how that ends, and how “stay signed in” keeps her logged in for weeks.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 40 minutes</span>
+          <span class="pill">📚 Needs: Module 1</span>
+          <span class="pill">🧪 Everything runs in your browser</span>
+        </div>
+      </div>
+
+      <div class="refresher">
+        <b>Refresher</b>
+        <p>This module is all about cookies. If <code>Set-Cookie</code> and <code>Cookie</code> headers are new to you, read <a href="../../sql-injection/learn/input-travels.html#cookies">Cookies in SQL Foundations, Module 9</a> first. It takes about five minutes.</p>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="forgets">
+        <div class="section-num">01</div>
+        <h2>The web forgets</h2>
+        <p class="definition">Each request reaches the server <strong>on its own</strong>. Once the server has replied, it keeps nothing about who sent it. This is called being <strong>stateless</strong>.</p>
+        <div class="prose">
+          <p>When Maya logs in, the server checks her password and says yes. But her next click is a brand-new request. Unless that request carries something the server recognises, the server has no idea it's her again.</p>
+          <p>Sending the password with every single click would work, but it would mean storing it in the browser and checking it over and over. Websites use a better trick, shown in the next section.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Stateless</dfn><span>Every request is handled on its own, with no memory of earlier ones.</span></li>
+          <li><dfn>State</dfn><span>Anything remembered between requests, like “Maya is logged in”.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the server's memory box emptying after every reply.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · A server with no memory</span></div>
+          <div class="trio">
+            <div class="mock-browser">
+              <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="fg-url"></div></div>
+              <div class="body" id="fg-page" style="min-height:120px"></div>
+            </div>
+            <div class="convo" id="fg-convo"></div>
+            <div class="server-box"><div class="server-head">🖥 cafe.example</div><div class="sub-label" style="margin-top:.3rem">Remembers</div><div class="memory" id="fg-mem"></div></div>
+          </div>
+          <div class="scene-caption" id="fg-caption"></div>
+          <div class="scene-controls" id="fg-controls"></div>
+        </div>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="sessions">
+        <div class="section-num">02</div>
+        <h2>Sessions and session IDs</h2>
+        <p class="definition">A <strong>session</strong> is a record the server keeps after you log in, saying who you are. Its <strong>session ID</strong> is sent to your browser in a cookie, and the browser hands it back with every request.</p>
+        <div class="prose">
+          <p>Think of a coat check. You hand over your coat and get a numbered ticket. The ticket isn't your coat, and it says nothing about you. It's just a number the attendant can look up.</p>
+          <p>A session works the same way. The server writes “session <em>9f2c…</em> belongs to Maya” in its <strong>session table</strong> and replies with <code>Set-Cookie: session=9f2c…</code>. From then on, every request carries <code>Cookie: session=9f2c…</code>; the server looks it up and knows it's Maya. Her details stay on the server; the browser only holds the ticket.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Session</dfn><span>The server's record that someone is logged in.</span></li>
+          <li><dfn>Session ID</dfn><span>The record's ticket number, kept in a cookie.</span></li>
+          <li><dfn>Session table</dfn><span>Where the server keeps all its session records.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>a row appearing in the session table, its ID landing in the cookie jar, and the server finding that row again on the next request.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · The coat-check ticket</span></div>
+          <div class="trio">
+            <div><div class="sub-label" style="margin-top:0">Maya's browser · cookie jar</div><div class="jar" id="ss-jar"></div></div>
+            <div class="convo" id="ss-convo"></div>
+            <div><div class="sub-label" style="margin-top:0">Server · session table</div><div id="ss-table"></div></div>
+          </div>
+          <div class="scene-caption" id="ss-caption"></div>
+          <div class="scene-controls" id="ss-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: tokens that carry data</summary>
+          <div class="deeper-body">
+            <p>Some websites skip the session table and put the details inside the cookie itself, sealed with a signature so they can tell if it was changed. A common format is the <strong>JWT</strong> (JSON Web Token). The idea of “the browser sends something back that the server trusts” is the same; only where the data lives changes.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="two">
+        <div class="section-num">03</div>
+        <h2>Two browsers, one server</h2>
+        <p class="definition">The server keeps <strong>one session per login</strong>. Each browser has its own cookie jar, so each one sends its own session ID, and the server tells people apart by that ID alone.</p>
+        <div class="prose">
+          <p>Maya is on her laptop and Leo is on his phone. Both are logged in at the same time, so the session table has two rows. When a request arrives, the server doesn't care which device sent it. It looks only at the session ID in the cookie.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Cookie jar</dfn><span>Each browser's own store of cookies.</span></li>
+          <li><dfn>Look-up</dfn><span>Finding the row whose ID matches the cookie.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>log both people in, click around, and watch which row of the session table each request matches.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Simulator · Two browsers</span></div>
+          <div class="two-dev">
+            <div class="device" id="tw-maya"></div>
+            <div class="device" id="tw-leo"></div>
+          </div>
+          <div class="sub-label">Server · session table</div>
+          <div id="tw-table"></div>
+          <div class="link-line" id="tw-line" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="ending">
+        <div class="section-num">04</div>
+        <h2>How a session ends</h2>
+        <p class="definition">A session ends when you <strong>log out</strong>, or when it <strong>times out</strong> after a period of not being used. Either way the server removes the record, so the ID stops working.</p>
+        <div class="prose">
+          <p>Logging out does two things: the server deletes the session record, and it asks the browser to throw the cookie away (<code>Set-Cookie: session=; Max-Age=0</code>). The first part is what really matters. Even if a copy of the old ID were sent later, there'd be no record left to match it.</p>
+          <p>Sessions also expire on their own. The café ends a session after <strong>30 minutes without any requests</strong>. Every request resets that clock, so someone actively clicking stays logged in.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Log out</dfn><span>The server deletes the session; the browser deletes the cookie.</span></li>
+          <li><dfn>Idle timeout</dfn><span>The session ends after a quiet period.</span></li>
+          <li><dfn>Last seen</dfn><span>When the session was last used; each request updates it.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>move the clock forward, use the site, log out, and see what's left on each side.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Simulator · Session lifetime</span><span class="clock" id="lt-clock"></span></div>
+          <div class="tries" id="lt-actions"></div>
+          <div class="two-tables">
+            <div><div class="sub-label">Maya's browser · cookie jar</div><div class="jar" id="lt-jar" style="margin-top:0"></div></div>
+            <div><div class="sub-label">Server · session table</div><div id="lt-table"></div></div>
+          </div>
+          <div class="sub-label">Last exchange</div>
+          <div class="convo" id="lt-log"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: absolute timeouts and new IDs at login</summary>
+          <div class="deeper-body">
+            <p>Besides the idle timeout, many sites also set an <strong>absolute timeout</strong>: a session ends after, say, 12 hours however busy it is. Sites also give out a <strong>fresh session ID at the moment you log in</strong>, rather than keeping one from before, so the ID always belongs to exactly one login.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="ids">
+        <div class="section-num">05</div>
+        <h2>What makes a good session ID</h2>
+        <p class="definition">A good session ID is <strong>long and random</strong>, so nobody can work it out. The only way to get one is to be given it by the server after logging in.</p>
+        <div class="prose">
+          <p>A session ID is as good as a password while it lasts: whoever sends it is treated as that person. So websites don't make IDs by counting (1001, 1002…) or from things people know (like the username). They use a random number generator built for security, with so many possible values that no two logins will ever share one.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Predictable</dfn><span>You could work out the next value from earlier ones.</span></li>
+          <li><dfn>Random</dfn><span>Each value is unrelated to every other one.</span></li>
+          <li><dfn>128 bits</dfn><span>A common size: about 3.4 × 10<sup>38</sup> possible IDs.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>compare three ways of making IDs. Look at the five IDs each hands out in a row: do they follow a pattern?</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Three ID makers</span></div>
+          <div class="control-row">
+            <span class="seg" role="group" aria-label="ID maker" id="id-kind"><button type="button" data-k="count" aria-pressed="false">Counting</button><button type="button" data-k="name" aria-pressed="false">Name + number</button><button type="button" data-k="random" aria-pressed="true">Random</button></span>
+            <button type="button" id="id-more">Make 5 more</button>
+          </div>
+          <ol class="id-list" id="id-list"></ol>
+          <div class="meter" id="id-meter"></div>
+          <p class="result-meta" id="id-note"></p>
+        </div>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="settings">
+        <div class="section-num">06</div>
+        <h2>Cookie settings</h2>
+        <p class="definition">After its value, a <code>Set-Cookie</code> header can carry <strong>settings</strong> (also called <em>attributes</em>) that tell the browser how long to keep the cookie and when to send it.</p>
+        <div class="prose">
+          <p><code>Max-Age</code> (or <code>Expires</code>) keeps the cookie after the browser closes; without it, the cookie is deleted when the browser closes. <code>HttpOnly</code> hides the cookie from the page's own scripts. <code>Secure</code> sends it only over encrypted <code>https://</code> connections. <code>SameSite</code> decides whether it's sent when another website sends you to this one. <code>Path</code> limits which pages get it.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Max-Age / Expires</dfn><span>How long to keep it.</span></li>
+          <li><dfn>HttpOnly</dfn><span>Page scripts can't read it; requests still carry it.</span></li>
+          <li><dfn>Secure</dfn><span>Only sent over https.</span></li>
+          <li><dfn>SameSite</dfn><span><code>Strict</code>, <code>Lax</code> or <code>None</code>: whether it's sent when another site sends you here.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>switch settings on and off and watch which situations still get the cookie.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · Cookie settings explorer</span></div>
+          <div class="control-row">
+            <label><input type="checkbox" id="ck-httponly" checked> HttpOnly</label>
+            <label><input type="checkbox" id="ck-secure" checked> Secure</label>
+            <label>SameSite <select id="ck-samesite"><option>Lax</option><option>Strict</option><option>None</option><option value="">(not set)</option></select></label>
+            <label>Keep for <select id="ck-age"><option value="">until the browser closes</option><option value="3600">1 hour</option><option value="2592000">30 days</option></select></label>
+            <label>Path <select id="ck-path"><option>/</option><option>/account</option></select></label>
+          </div>
+          <pre class="http" id="ck-line"></pre>
+          <div class="situations" id="ck-sits" aria-live="polite"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: cookies and other sites</summary>
+          <div class="deeper-body">
+            <p>Browsers only send a cookie back to the site that set it (and, depending on a <code>Domain</code> setting, its sub-sites). When no SameSite setting is given, modern browsers act as if it were <code>Lax</code>. <code>SameSite=None</code> is only accepted together with <code>Secure</code>.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section class="lesson" id="remember">
+        <div class="section-num">07</div>
+        <h2>Remember me</h2>
+        <p class="definition">“<strong>Stay signed in</strong>” gives the browser a second, <strong>long-lived</strong> cookie. When the normal session has gone, the site recognises that cookie and quietly starts a new session.</p>
+        <div class="prose">
+          <p>The normal session cookie has no Max-Age, so it disappears when the browser closes. If Maya ticks <em>Stay signed in</em>, the café also sets <code>remember=…</code> with <code>Max-Age</code> of 30 days, and keeps a matching row in its <strong>remember-me table</strong>. Next week, when she opens the browser, there's no session cookie, but there is a remember cookie. The server finds its row, sees it's Maya, and starts a fresh session.</p>
+          <p>The café makes the remember value a random token, like a session ID, so it says nothing about Maya by itself. Because each device has its own token, Maya can see her devices and sign them all out at once.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Session cookie</dfn><span>No Max-Age: gone when the browser closes.</span></li>
+          <li><dfn>Persistent cookie</dfn><span>Has Max-Age or Expires: survives restarts.</span></li>
+          <li><dfn>Remember-me token</dfn><span>A long-lived value the server can look up.</span></li>
+          <li><dfn>Revoke</dfn><span>Delete a token on the server so it stops working.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>log in with and without “Stay signed in”, then close and reopen the browser and see which cookies survive.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Simulator · Close and reopen</span><span class="clock" id="rm-clock"></span></div>
+          <div class="bench">
+            <div>
+              <div class="mock-browser" id="rm-browser">
+                <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="rm-url"></div></div>
+                <div class="body" id="rm-page" style="min-height:150px"></div>
+              </div>
+              <div class="tries" id="rm-actions" style="margin-top:.7rem"></div>
+              <div class="sub-label">Maya's laptop · cookie jar</div>
+              <div class="jar" id="rm-jar" style="margin-top:0"></div>
+            </div>
+            <div>
+              <div class="sub-label" style="margin-top:0">Server · sessions</div>
+              <div id="rm-sessions"></div>
+              <div class="sub-label">Server · remember-me tokens (Maya's devices)</div>
+              <div id="rm-tokens"></div>
+              <div class="sub-label">What happened</div>
+              <ol class="steps-log" id="rm-steps"></ol>
+            </div>
+          </div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: what a remember cookie should hold</summary>
+          <div class="deeper-body">
+            <p>A remember cookie lasts weeks, so it needs the same care as a password. Good designs use a long random value, store only a hashed copy of it on the server (hashing is Module 3), replace it with a new one each time it's used, and delete it on “sign out everywhere” or a password change.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <p style="margin-top:2rem"><a href="logging-in.html">← Module 1</a> · <a href="../../../../learn-authentication.html">All Chapters</a> · Next up: <a href="passwords-safe.html"><strong>Module 3 · Keeping passwords safe →</strong></a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">Authentication Foundations · Everything on this page runs in your browser. No real website is ever contacted.</footer>
+
+  <script type="module" src="assets/js/staying-signed-in.js?v=20261204b"></script>
+</body>
+</html>

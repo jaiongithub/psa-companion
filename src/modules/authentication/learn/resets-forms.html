@@ -1,0 +1,340 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module 6 · Resets and protected forms — Authentication Foundations</title>
+  <meta name="description" content="A beginner-friendly, interactive guide to password resets, reset tokens, reset links, changing a password, hidden form fields, anti-forgery tokens and multi-step pages.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261204b">
+</head>
+<body>
+  <div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand-group"><a class="catalog-link" href="../../../../index.html">← PSA Catalog</a><a class="brand" href="../../../../learn-authentication.html"><span class="brand-mark">🔐</span> Authentication Foundations</a></div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="../../../../learn-authentication.html">All Chapters</a>
+      <a href="extra-locks.html">5 · Extra locks</a>
+      <a href="resets-forms.html" aria-current="page">6 · Resets &amp; forms</a>
+      <a class="lab-link" href="../../../../module.html?module=authentication&amp;lab=1">⚡ 14 Labs →</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#flow">The reset flow</a></li>
+        <li><a href="#tokens">Reset tokens</a></li>
+        <li><a href="#links">How the link is built</a></li>
+        <li><a href="#change">Changing a password</a></li>
+        <li><a href="#hidden">Hidden fields</a></li>
+        <li><a href="#csrf">Anti-forgery tokens</a></li>
+        <li><a href="#multistep">Pages in several steps</a></li>
+        <li><a href="#check">Quick check</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <div class="hero">
+        <div class="eyebrow">Module 6 of 6</div>
+        <h1>Resets and protected forms</h1>
+        <p class="lede">Everyone forgets a password sometimes. This last module follows the café's “forgot password” email from request to new password, then looks at the forms you use once you're logged in: changing your password, the fields you never see, and the hidden tokens that prove a form really came from the café.</p>
+        <div class="hero-meta">
+          <span class="pill">⏱ About 45 minutes</span>
+          <span class="pill">📚 Needs: Modules 1–5</span>
+          <span class="pill">🧪 Everything runs in your browser</span>
+        </div>
+      </div>
+
+      <div class="refresher">
+        <b>Refresher</b>
+        <p>Forms and POST bodies are in <a href="../../sql-injection/learn/input-travels.html#forms">SQL Foundations, Module 9</a>. Sessions and session records are in <a href="staying-signed-in.html#sessions">Module 2</a>. Good random IDs are in <a href="staying-signed-in.html#ids">Module 2, section 5</a>.</p>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section class="lesson" id="flow">
+        <div class="section-num">01</div>
+        <h2>The reset flow</h2>
+        <p class="definition">A <strong>password reset</strong> lets you set a new password when you've forgotten the old one. The site proves it's really you by sending a one-time <strong>link to your email</strong>.</p>
+        <div class="prose">
+          <p>The site can't send you your old password: it only stores a hash of it (<a href="passwords-safe.html#store">Module 3</a>). So instead it lets you choose a new one, once you've shown you can open the account's inbox.</p>
+          <p>There are five steps: you <strong>ask</strong>, the server makes a <strong>token</strong>, it <strong>emails</strong> you a link containing the token, you <strong>open the link</strong>, and you <strong>choose a new password</strong>.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Password reset</dfn><span>Setting a new password without the old one.</span></li>
+          <li><dfn>Reset token</dfn><span>A random value that stands for one reset request.</span></li>
+          <li><dfn>Reset link</dfn><span>A web address with the token inside it.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the token appearing on the server, travelling inside the email, and coming back when Maya clicks the link.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Five steps to a new password</span></div>
+          <div class="rf-flow" id="rf-flow"></div>
+          <div class="rf-detail" id="rf-detail"></div>
+          <div class="scene-caption" id="rf-caption"></div>
+          <div class="scene-controls" id="rf-controls"></div>
+        </div>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section class="lesson" id="tokens">
+        <div class="section-num">02</div>
+        <h2>Reset tokens</h2>
+        <p class="definition">A good reset token is <strong>random</strong>, belongs to <strong>one account</strong>, <strong>expires</strong> soon, and works <strong>only once</strong>.</p>
+        <div class="prose">
+          <p>The server keeps a small table of tokens: the token itself, whose account it's for, when it expires, and whether it has been used. When a link is opened, and again when the new password is submitted, the server looks the token up in that table and takes the account from the token's row.</p>
+          <p>Random, like a good session ID, so it can't be guessed. Short-lived, so an old email sitting in an inbox is harmless. Single use, so the same link can't change the password twice.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Token table</dfn><span>The server's list of reset tokens.</span></li>
+          <li><dfn>Expiry</dfn><span>The time after which a token stops working.</span></li>
+          <li><dfn>Single use</dfn><span>Marked as used after one successful reset.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>reset Maya's password, then click the same email link again. Then ask for another link and let it expire.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Simulator · Inbox and token table</span></div>
+          <div class="bench">
+            <div>
+              <div class="mock-browser">
+                <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="tk-url"></div></div>
+                <div class="body" id="tk-page"></div>
+              </div>
+              <div class="sub-label">Inboxes at mail.example</div>
+              <div class="inbox" id="tk-inbox"></div>
+            </div>
+            <div>
+              <div class="control-row" style="margin-bottom:.5rem">
+                <span>Café clock: <b class="clock" id="tk-clock"></b></span>
+                <button type="button" id="tk-wait">Wait 15 minutes ⏩</button>
+              </div>
+              <div class="sub-label" style="margin-top:0">Reset tokens on the server</div>
+              <div id="tk-table"></div>
+              <div class="sub-label">Server steps</div>
+              <ol class="steps-log" id="tk-steps"></ol>
+            </div>
+          </div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: “If that account exists…”</summary>
+          <div class="deeper-body">
+            <p>Many sites answer every reset request with the same message, such as “If an account exists for that name, we've sent an email”. That way the page looks identical whatever was typed, and only the real owner's inbox learns anything. Some sites also cancel older reset tokens when a new one is requested.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section class="lesson" id="links">
+        <div class="section-num">03</div>
+        <h2>How the link is built</h2>
+        <p class="definition">The reset email is made from a <strong>template</strong>, just like the pages in <a href="reading-replies.html#templates">Module 4</a>. The server fills in the member's name, the token, and the site's address.</p>
+        <div class="prose">
+          <p>The same website can be reached by more than one address (a test copy, a new domain, <code>www.</code> or not). So some sites build links from the address the visitor used, which arrives in the request's <code>Host</code> header. Others use a fixed address written into the site's settings.</p>
+          <p>The café uses the <code>Host</code> header. Maya's browser sends <code>Host: cafe.example</code>, so her link starts with <code>https://cafe.example/</code>.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Host header</dfn><span>The site name the browser is asking for.</span></li>
+          <li><dfn>Email template</dfn><span>An email with gaps to fill in.</span></li>
+          <li><dfn>Base address</dfn><span>The <code>https://site/</code> start of every link.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>where each filled-in value comes from: the request, the account record, or the token table.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Filling in the email</span></div>
+          <div class="ln-grid">
+            <div><div class="sub-label" style="margin-top:0">Maya's request</div><pre class="http" id="ln-req"></pre></div>
+            <div><div class="sub-label" style="margin-top:0">The email template</div><pre class="http ln-tpl" id="ln-tpl"></pre></div>
+          </div>
+          <div class="ln-sources" id="ln-sources"></div>
+          <div class="scene-caption" id="ln-caption"></div>
+          <div class="scene-controls" id="ln-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: when there's a server in the middle</summary>
+          <div class="deeper-body">
+            <p>Module 5 showed load balancers and other proxies passing the visitor's address along in <code>X-Forwarded-For</code>. They can pass the original site name along too, in a header called <code>X-Forwarded-Host</code>. A site behind such a proxy may read that header when it builds links. Many sites skip all of this and use the fixed address from their settings, which never changes from request to request.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section class="lesson" id="change">
+        <div class="section-num">04</div>
+        <h2>Changing a password</h2>
+        <p class="definition">When you're logged in and know your password, you can <strong>change</strong> it. The form asks for your <strong>current password</strong> once and the <strong>new password twice</strong>.</p>
+        <div class="prose">
+          <p>The server already knows who you are from your session, so the form doesn't ask for a username. It still asks for the current password, to make sure it's really you at the keyboard and not someone using a computer you left logged in. The new password is typed twice to catch typos.</p>
+          <p>The server runs its checks in order and stops at the first one that fails. Only when every check passes does it hash the new password and save it.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Current password</dfn><span>Proves you're still you.</span></li>
+          <li><dfn>Confirmation field</dfn><span>The new password typed again.</span></li>
+          <li><dfn>Validation</dfn><span>The checks a server runs on a form.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>fill the form in different ways and watch which check lights up, and where the server stops.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Simulator · Change-password form</span></div>
+          <div class="bench">
+            <div>
+              <div class="mock-browser">
+                <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">https://cafe.example/my-account/password</div></div>
+                <div class="body" id="ch-page"></div>
+              </div>
+              <div class="practice-card"><b>🗂 Practice card</b><div id="ch-card"></div></div>
+            </div>
+            <div>
+              <div class="sub-label" style="margin-top:0">The server's checks</div>
+              <ol class="checks" id="ch-checks"></ol>
+              <div class="sub-label">Stored for maya</div>
+              <div id="ch-stored"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section class="lesson" id="hidden">
+        <div class="section-num">05</div>
+        <h2>Hidden fields</h2>
+        <p class="definition">A <strong>hidden field</strong> is a form field the page doesn't show: <code>&lt;input type="hidden"&gt;</code>. Its value is sent with the form like any other field.</p>
+        <div class="prose">
+          <p>Sites use hidden fields to carry little notes along with a form: which page to return to afterwards, which version of the form this is, or a security token (next section).</p>
+          <p>“Hidden” only means <em>not drawn on the screen</em>. It is not secret: the value is right there in the page's source code, and it travels in the request body next to the fields you filled in.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Hidden field</dfn><span>A field that's sent but not shown.</span></li>
+          <li><dfn>Page source</dfn><span>The HTML the browser received.</span></li>
+          <li><dfn>Request body</dfn><span>Where form fields travel in a POST.</span></li>
+        </ul>
+        <p class="cue"><b>The idea:</b> <span>save the form, then reveal the hidden fields and compare the page, its source, and the request.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Interactive · What's really in the form</span></div>
+          <div class="control-row">
+            <label><input type="checkbox" id="hf-reveal"> Show the hidden fields on the page</label>
+          </div>
+          <div class="hf-grid">
+            <div>
+              <div class="mock-browser">
+                <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">https://cafe.example/my-account/newsletter</div></div>
+                <div class="body" id="hf-page"></div>
+              </div>
+            </div>
+            <div>
+              <div class="sub-label" style="margin-top:0">Page source</div>
+              <pre class="http" id="hf-source"></pre>
+            </div>
+          </div>
+          <div class="sub-label">The request it sends</div>
+          <pre class="http" id="hf-body"></pre>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: seeing hidden fields yourself</summary>
+          <div class="deeper-body">
+            <p>Right-click any page and choose <em>View page source</em>, or open developer tools (F12) and look in the <em>Elements</em> tab. Search for <code>type="hidden"</code> and you'll often find a few. The <em>Network</em> tab shows them again in the request when the form is sent.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section class="lesson" id="csrf">
+        <div class="section-num">06</div>
+        <h2>Anti-forgery tokens</h2>
+        <p class="definition">An <strong>anti-forgery token</strong> (often called a <strong>CSRF token</strong>) is a random value the server puts in a hidden field of its own forms, and checks when the form comes back.</p>
+        <div class="prose">
+          <p>Your browser sends your session cookie with <em>every</em> request to the café, even one started by a different website. So the café needs a way to tell “Maya submitted our form” from “something else made her browser send a request”. The token is that way: other websites can't read the café's pages, so they can't know the token.</p>
+          <p>The token is stored in the session record. When a form arrives, the server compares the form's token with the session's. Match: accepted. Missing or different: refused, usually with <code>403 Forbidden</code>.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>CSRF</dfn><span>Cross-site request forgery: a request started by another site.</span></li>
+          <li><dfn>CSRF token</dfn><span>A per-session random value in the form.</span></li>
+          <li><dfn>403 Forbidden</dfn><span>“I understood, but I won't do it.”</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>the same token appearing in the session record, inside the form, and in the request, then being compared.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · One token, three places</span></div>
+          <div class="cs-grid" id="cs-grid"></div>
+          <div class="scene-caption" id="cs-caption"></div>
+          <div class="scene-controls" id="cs-controls"></div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-title"><span>Simulator · Fresh form or stale form?</span></div>
+          <div class="control-row">
+            <button type="button" class="primary" id="cs-load">Load the settings page</button>
+            <button type="button" id="cs-submit">Submit the form</button>
+            <button type="button" id="cs-relog">Log out and log in again</button>
+          </div>
+          <div class="cs-compare" id="cs-compare"></div>
+          <div class="bench">
+            <div><div class="sub-label" style="margin-top:0">Latest reply</div><pre class="http" id="cs-reply"></pre></div>
+            <div><div class="sub-label" style="margin-top:0">Server steps</div><ol class="steps-log" id="cs-steps"></ol></div>
+          </div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: SameSite cookies help too</summary>
+          <div class="deeper-body">
+            <p>The <code>SameSite</code> cookie setting from <a href="staying-signed-in.html#settings">Module 2</a> tells the browser not to send a cookie on requests started by other websites. Sites often use both: SameSite cookies and anti-forgery tokens. Some sites make one token per session; others make a fresh one for every page.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section class="lesson" id="multistep">
+        <div class="section-num">07</div>
+        <h2>Pages that take several steps</h2>
+        <p class="definition">Many actions take <strong>more than one request</strong>, in a set order: load the page (and its token), send the form, then follow the redirect to a confirmation.</p>
+        <div class="prose">
+          <p>Changing your email address at the café is a good example. The browser first loads the form, which carries a fresh token. Then it sends the form back with that token. The server replies with a redirect, and the browser follows it to a page saying what happens next.</p>
+          <p>Each step depends on the one before. Without loading the form first, there's no token to send; without sending the form, there's nothing to confirm.</p>
+        </div>
+        <ul class="key-terms">
+          <li><dfn>Sequence</dfn><span>Requests that must happen in order.</span></li>
+          <li><dfn>Sequence diagram</dfn><span>A picture of messages going back and forth over time.</span></li>
+          <li><dfn>Post/redirect/get</dfn><span>Send a form, get redirected, load the result page.</span></li>
+        </ul>
+        <p class="cue"><b>Watch for:</b> <span>what each reply gives the browser that it needs for the next request.</span></p>
+
+        <div class="stage">
+          <div class="stage-title"><span>Animation · Changing an email address</span></div>
+          <div class="seq" id="ms-seq"></div>
+          <div class="scene-caption" id="ms-caption"></div>
+          <div class="scene-controls" id="ms-controls"></div>
+        </div>
+
+        <details class="deeper">
+          <summary>Go deeper: why redirect after a form?</summary>
+          <div class="deeper-body">
+            <p>If the reply to a POST were the final page, pressing Refresh would make the browser offer to send the form again. Redirecting to a normal page (the post/redirect/get pattern) means Refresh simply reloads that page. You saw the same pattern after logging in, in <a href="logging-in.html#status">Module 1</a>.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Quiz ─────────────────────────────────────────── -->
+      <section class="lesson" id="check">
+        <div class="section-num">Check yourself</div>
+        <h2>Quick check</h2>
+        <p class="prose">Two questions, picked at random. Reload the page for a different pair. Every option explains itself when you pick it, so a wrong answer still teaches you something.</p>
+        <div class="quiz" id="quiz"></div>
+        <div class="course-done">
+          <b>🎉 That's the whole course.</b>
+          <p>You've followed a login from the first request to the last protected form. When you meet these ideas in the 14 Authentication labs (and on PortSwigger Web Security Academy), you'll recognise every piece.</p>
+        </div>
+        <p style="margin-top:1.5rem"><a href="extra-locks.html">← Module 5</a> · <a href="../../../../learn-authentication.html">All Chapters</a> · <a href="../../../../module.html?module=authentication&amp;lab=1"><strong>⚡ Open 14 Authentication Labs →</strong></a> · <a href="../../../../index.html">PSA Catalog</a></p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">Authentication Foundations · Everything on this page runs in your browser. No real website is ever contacted.</footer>
+
+  <script type="module" src="assets/js/resets-forms.js?v=20261204b"></script>
+</body>
+</html>
