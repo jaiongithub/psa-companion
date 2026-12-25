@@ -247,6 +247,26 @@
             </div>
         </section>
 
+        <!-- 4.5 -->
+        <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    4.5
+                </span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    Signed Tokens
+                </h2>
+            </div>
+
+            <div data-theory="4.5"></div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Change One Word</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Read the token, then change one of its facts and send it to the server.</p>
+                <div id="token-sim"></div>
+            </div>
+        </section>
+
         <!-- Filled from theory/ by chapter-kit.js -->
         <section id="chapter-summary"></section>
         <section id="chapter-quiz"></section>
@@ -276,8 +296,9 @@
         import { ScenePlayer } from '../../../assets/motion-graphics/scene-player.js?v=20261201b';
         import { cookieScene } from '../../../assets/motion-graphics/http-scenes.js?v=20261201c';
         import { CookieAttackSim, CookieJarSim, SetCookieExplorer } from './cookie-sims.js?v=20261201c';
+        import { TokenSim } from './token-sim.js?v=20261225a';
         import { startChapter } from './chapter-kit.js?v=20261203a';
-        import { chapter } from './theory/chapter-4.js?v=20261202a';
+        import { chapter } from './theory/chapter-4.js?v=20261225a';
 
         startChapter(chapter);
 
@@ -286,6 +307,7 @@
         new CookieAttackSim(document.getElementById('cookie-attack-sim'));
         new SetCookieExplorer(document.getElementById('set-cookie-explorer'));
         new CookieJarSim(document.getElementById('cookie-jar-sim'));
+        new TokenSim(document.getElementById('token-sim'));
     </script>
 </body>
 

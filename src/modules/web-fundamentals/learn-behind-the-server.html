@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PSA Companion // Chapter 7: Behind the Server</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#020617',
+                            panel: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../../../assets/css/theme.css">
+    <style>
+        /* Smooth Reading Progress Bar */
+        #reading-progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(to right, #06b6d4, #10b981, #8b5cf6);
+            z-index: 100;
+            transition: width 0.1s ease-out;
+        }
+
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col cyber-grid selection:bg-cyan-500/30 selection:text-cyan-200 bg-[#020617] text-slate-200">
+
+    <!-- Reading Progress Bar -->
+    <div id="reading-progress-bar" style="width: 0%;"></div>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            <!-- Brand & Breadcrumb -->
+            <div class="flex items-center gap-3">
+                <a href="../../../index.html" class="flex items-center gap-2 group" title="Return to Catalog">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-4 h-4 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </div>
+                    <span class="font-bold text-sm text-slate-200 group-hover:text-white transition-colors hidden sm:inline">
+                        PSA Companion
+                    </span>
+                </a>
+
+                <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
+                    <span class="text-slate-600 hidden sm:inline">/</span>
+                    <a href="learn-inside-the-browser.html" class="hidden md:inline hover:text-slate-200 transition-colors">
+                        Web Fundamentals, Part 2
+                    </a>
+                    <span class="text-slate-600 hidden md:inline">/</span>
+                    <span class="text-cyan-400 font-mono font-medium hidden md:inline">Chapter 7: Behind the Server</span>
+                </div>
+            </div>
+
+            <!-- Chapter Navigation Controls -->
+            <div class="flex items-center gap-2">
+                <a href="learn-inside-the-browser.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-800 transition-colors flex items-center gap-1">
+                    <span class="whitespace-nowrap"><span class="hidden sm:inline">‹ Ch 6: Browser</span><span class="sm:hidden">‹ Ch 6</span></span>
+                </a>
+                <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold whitespace-nowrap bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                    Part 2: 2 of 3
+                </span>
+                <a href="learn-where-things-go-wrong.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-800 transition-colors flex items-center gap-1">
+                    <span class="whitespace-nowrap"><span class="hidden sm:inline">Ch 8: Weak Points ›</span><span class="sm:hidden">Ch 8 ›</span></span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN EDITORIAL CONTENT -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+
+        <!-- CHAPTER HERO SECTION -->
+        <section class="space-y-4 text-center sm:text-left">
+            <div class="text-sm font-semibold text-cyan-400">Part 2, Chapter 7</div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                Behind the Server
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-400 max-w-3xl leading-relaxed">
+                A request has arrived. This chapter shows what the server does with it: find the right code, check the input, keep files, ask for help and guard its secrets.
+            </p>
+        </section>
+
+        <!-- BYTE COMPANION GREETING -->
+        <section class="p-5 rounded-2xl bg-gradient-to-r from-cyan-950/40 via-slate-900 to-slate-900 border border-cyan-500/30 shadow-xl flex flex-col sm:flex-row items-center gap-5">
+            <div id="byte-hero-host" class="shrink-0 flex items-center justify-center w-24 h-28">
+                <!-- Mounted dynamically from cyber-companion.js -->
+            </div>
+            <div class="space-y-1.5 text-center sm:text-left">
+                <div class="text-sm font-semibold text-cyan-400">Byte, your guide</div>
+                <div class="text-base font-bold text-white">This is the side you cannot see.</div>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    You can open a page and read its code, but not a server's. If you know what usually happens there, you can make a good guess from the replies.
+                </p>
+            </div>
+        </section>
+
+        <!-- 7.1 -->
+        <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    7.1
+                </span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    Choosing the Right Code
+                </h2>
+            </div>
+
+            <div data-theory="7.1"></div>
+
+            <div class="space-y-3">
+                <div id="scene-routes"></div>
+            </div>
+        </section>
+
+        <!-- 7.2 -->
+        <section class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    7.2
+                </span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    Checking Input on the Server
+                </h2>
+            </div>
+
+            <div data-theory="7.2"></div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Stop the Bad Orders</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Send each order with no checks, then turn checks on until only the normal order gets through.</p>
+                <div id="input-check-sim"></div>
+            </div>
+        </section>
+
+        <!-- 7.3 -->
+        <section id="uploads" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    7.3
+                </span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    Receiving an Upload
+                </h2>
+            </div>
+
+            <div data-theory="7.3"></div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Send a File</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">These are practice files. Nothing is taken from your computer.</p>
+                <div id="upload-sim"></div>
+            </div>
+        </section>
+
+        <!-- 7.4 -->
+        <section id="services" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                    7.4
+                </span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    Services Behind the App
+                </h2>
+            </div>
+
+            <div data-theory="7.4"></div>
+
+            <div class="space-y-3">
+                <div id="scene-services"></div>
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Switch One Off</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Place an order with everything working. Then switch off one service at a time.</p>
+                <div id="services-sim"></div>
+            </div>
+        </section>
+
+        <!-- 7.5 -->
+        <section id="settings" class="scroll-mt-20 p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                    7.5
+                </span>
+                <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    Settings and Secrets
+                </h2>
+            </div>
+
+            <div data-theory="7.5"></div>
+
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 class="text-base font-bold text-white">Try It Yourself: Where Does It Belong?</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">Put each thing in the right place.</p>
+                <div id="secrets-sim"></div>
+            </div>
+        </section>
+
+        <!-- Filled from theory/ by chapter-kit.js -->
+        <section id="chapter-summary"></section>
+        <section id="chapter-quiz"></section>
+
+        <!-- CHAPTER NAVIGATION FOOTER -->
+        <div class="p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <a href="learn-inside-the-browser.html" class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700 transition-colors">
+                <span>‹ Chapter 6: Inside the Browser</span>
+            </a>
+            <a href="learn-where-things-go-wrong.html" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-mono font-bold text-xs transition-all shadow-lg shadow-cyan-500/20">
+                <span>Go to Chapter 8: Where Things Can Go Wrong ›</span>
+            </a>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-8 text-center text-xs text-slate-500 font-mono mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>PSA Companion &bull; Web Security Fundamentals</div>
+            <div class="text-[11px] text-slate-600">Chapter 7: Behind the Server</div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SCRIPTS -->
+    <script type="module">
+        import { ScenePlayer } from '../../../assets/motion-graphics/scene-player.js?v=20261201b';
+        import { routesScene, servicesScene } from '../../../assets/motion-graphics/server-scenes.js?v=20261225a';
+        import { InputCheckSim, UploadSim, ServicesSim, SecretsSim } from './server-sims.js?v=20261225a';
+        import { startChapter } from './chapter-kit.js?v=20261203a';
+        import { chapter } from './theory/chapter-7.js?v=20261225a';
+
+        startChapter(chapter);
+
+        // Animations and simulators
+        new ScenePlayer(document.getElementById('scene-routes'), routesScene);
+        new ScenePlayer(document.getElementById('scene-services'), servicesScene);
+        new InputCheckSim(document.getElementById('input-check-sim'));
+        new UploadSim(document.getElementById('upload-sim'));
+        new ServicesSim(document.getElementById('services-sim'));
+        new SecretsSim(document.getElementById('secrets-sim'));
+
+        // The simulators add height above, so go to the linked section once they are in place.
+        if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    </script>
+</body>
+
+</html>

@@ -84,6 +84,25 @@ export const chapter = {
                 title: 'Path is not protection, and name prefixes',
                 text: ['Path controls when a cookie is sent. It does not protect it: other pages on the same site can often still reach it.', 'Names that start with <code>__Host-</code> or <code>__Secure-</code> make the browser insist on certain settings. For example, a <code>__Host-</code> cookie must be Secure, must have <code>Path=/</code>, and must not name a Domain.']
             }
+        },
+        '4.5': {
+            title: 'Signed Tokens',
+            definition: 'A signed token carries facts about you, together with a signature that shows whether anyone has changed them. The best-known kind is the JSON Web Token (JWT).',
+            explain: [
+                'With a session ID, the facts stay on the server and the browser holds only a code. With a token, the browser holds the facts themselves. The server does not need to look anything up. It only checks the signature.',
+                'It is like a festival wristband. Anyone can read it, but only the organizers can make one that passes the check at the gate. So a token should not contain secrets, and the server must check the signature every time.'
+            ],
+            terms: [
+                ['Payload', 'the part of a token that holds the facts'],
+                ['Signature', 'a value made from the token and a key. Any change makes it wrong'],
+                ['Signing key', 'the secret used to make and check signatures'],
+                ['Expiry', 'the time after which the token is refused']
+            ],
+            idea: { 'token-sim': 'you can read all of it, but you cannot change it without being noticed.' },
+            deeper: {
+                title: 'signing out is harder',
+                text: ['To end a session, the server deletes its record. A token has no record to delete, so it works until it expires. Many apps therefore use tokens that last only a few minutes and replace them often, or keep a list of canceled tokens.', 'In this example the same key makes and checks the signature. Other tokens use a pair of keys: a private one to sign, and a public one that anybody may use to check.']
+            }
         }
     },
     quiz: [
