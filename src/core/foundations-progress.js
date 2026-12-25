@@ -10,11 +10,7 @@ export const FOUNDATION_CHAPTERS = [
     { slug: 'url-anatomy', number: 2, title: 'URL Anatomy', page: 'learn-url-anatomy.html' },
     { slug: 'http-protocol', number: 3, title: 'HTTP Protocol', page: 'learn-http-protocol.html' },
     { slug: 'cookies-sessions', number: 4, title: 'Cookies & Sessions', page: 'learn-cookies-sessions.html' },
-    { slug: 'security-headers', number: 5, title: 'Security Headers', page: 'learn-security-headers.html' }
-];
-
-/** Part 2 has its own count, so finishing the first five chapters still completes Part 1. */
-export const PART_TWO_CHAPTERS = [
+    { slug: 'security-headers', number: 5, title: 'Security Headers', page: 'learn-security-headers.html' },
     { slug: 'inside-the-browser', number: 6, title: 'Inside the Browser', page: 'learn-inside-the-browser.html' },
     { slug: 'behind-the-server', number: 7, title: 'Behind the Server', page: 'learn-behind-the-server.html' },
     { slug: 'where-things-go-wrong', number: 8, title: 'Where Things Can Go Wrong', page: 'learn-where-things-go-wrong.html' }
@@ -35,9 +31,9 @@ export function isChapterPassed(slug) {
     return readPassed()[slug] === true;
 }
 
-export function getRemainingChapters(chapters = FOUNDATION_CHAPTERS) {
+export function getRemainingChapters() {
     const passed = readPassed();
-    return chapters.filter(ch => passed[ch.slug] !== true);
+    return FOUNDATION_CHAPTERS.filter(ch => passed[ch.slug] !== true);
 }
 
 export function markChapterPassed(slug) {

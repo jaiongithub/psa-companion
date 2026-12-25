@@ -92,15 +92,10 @@
 
             <!-- Chapter Navigation Controls -->
             <div class="flex items-center gap-2">
-                <a href="learn-web-app-overview.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-800 transition-colors flex items-center gap-1">
-                    <span class="whitespace-nowrap"><span class="hidden sm:inline">‹ Ch 1: Overview</span><span class="sm:hidden">‹ Ch 1</span></span>
-                </a>
                 <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold whitespace-nowrap bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                    2 of 5
+                    2 of 8
                 </span>
-                <a href="learn-http-protocol.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-800 transition-colors flex items-center gap-1">
-                    <span class="whitespace-nowrap"><span class="hidden sm:inline">Ch 3: HTTP ›</span><span class="sm:hidden">Ch 3 ›</span></span>
-                </a>
+                <div data-site-nav></div>
             </div>
         </div>
     </header>
@@ -299,6 +294,7 @@
         new UrlExplorer(document.getElementById('url-explorer'));
         new UrlEncodingSim(document.getElementById('url-encoding-sim'));
     </script>
+    <script type="module" src="../../../src/core/site-nav.js?v=20261225b"></script>
 </body>
 
 </html>

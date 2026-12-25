@@ -3,7 +3,7 @@ export const chapter = {
     number: 4,
     slug: 'cookies-sessions',
     title: 'Cookies and Staying Signed In',
-    passMessage: 'Well done! You know how login cookies work and how to protect them. One chapter to go: security headers.',
+    passMessage: 'Well done! You know how login cookies work and how to protect them. Next: security headers.',
     sections: {
         '4.1': {
             title: 'Why Websites Need Cookies',

@@ -55,6 +55,7 @@
             </div>
 
             <div class="flex items-center gap-3">
+                <div data-site-nav></div>
                 <a href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer"
                     class="text-xs font-mono text-slate-400 hover:text-slate-200 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 transition-colors flex items-center gap-1.5">
                     <span>PortSwigger Academy ↗</span>
@@ -457,7 +458,7 @@
                         Web Application Fundamentals
                     </h2>
                     <p class="text-sm text-slate-300 leading-relaxed">
-                        Master the core mechanics before hunting vulnerabilities. Understand client-server conversations, URL dissection, the HTTP protocol, cookie sessions, and browser defense headers through interactive visual motion graphics.
+                        Master the core mechanics before hunting vulnerabilities. Understand client-server conversations, URL dissection, the HTTP protocol, cookie sessions, browser defense headers, and what happens inside the browser and behind the server through interactive visual motion graphics.
                     </p>
                     <div class="flex flex-wrap items-center gap-2 pt-1 text-xs font-mono text-slate-400">
                         <a href="src/modules/web-fundamentals/learn-web-app-overview.html" class="px-2.5 py-1 rounded bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-slate-300 hover:text-emerald-300 transition-colors">1. 📡 Web App Overview</a>
@@ -465,9 +466,6 @@
                         <a href="src/modules/web-fundamentals/learn-http-protocol.html" class="px-2.5 py-1 rounded bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-purple-500/50 text-slate-300 hover:text-purple-300 transition-colors">3. 📨 HTTP Protocol</a>
                         <a href="src/modules/web-fundamentals/learn-cookies-sessions.html" class="px-2.5 py-1 rounded bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/50 text-slate-300 hover:text-amber-300 transition-colors">4. 🍪 Cookies &amp; Sessions</a>
                         <a href="src/modules/web-fundamentals/learn-security-headers.html" class="px-2.5 py-1 rounded bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-slate-300 hover:text-emerald-300 transition-colors">5. 🛡️ Security Headers</a>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 pt-1 text-xs font-mono text-slate-400">
-                        <span class="font-bold text-cyan-300">Part 2: Look Inside</span>
                         <a href="src/modules/web-fundamentals/learn-inside-the-browser.html" class="px-2.5 py-1 rounded bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-purple-500/50 text-slate-300 hover:text-purple-300 transition-colors">6. 🖥️ Inside the Browser</a>
                         <a href="src/modules/web-fundamentals/learn-behind-the-server.html" class="px-2.5 py-1 rounded bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/50 text-slate-300 hover:text-cyan-300 transition-colors">7. ⚙️ Behind the Server</a>
                         <a href="src/modules/web-fundamentals/learn-where-things-go-wrong.html" class="px-2.5 py-1 rounded bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-slate-300 hover:text-emerald-300 transition-colors">8. 🗺️ Where Things Can Go Wrong</a>
@@ -482,11 +480,7 @@
                     </a>
                     <span class="text-[11px] font-mono text-emerald-400 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span id="foundations-progress">0 of 5 checkpoints passed</span>
-                    </span>
-                    <span class="text-[11px] font-mono text-cyan-300 flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                        <span id="part-two-progress">Part 2: 0 of 3 passed</span>
+                        <span id="foundations-progress">0 of 8 checkpoints passed</span>
                     </span>
                 </div>
             </div>
@@ -518,7 +512,7 @@
     <!-- DYNAMIC REGISTRY SCRIPT -->
     <script type="module">
         import { StateManager } from './src/core/state-manager.js?v=20261204e';
-        import { FOUNDATION_CHAPTERS, PART_TWO_CHAPTERS, getRemainingChapters } from './src/core/foundations-progress.js?v=20261225a';
+        import { FOUNDATION_CHAPTERS, getRemainingChapters } from './src/core/foundations-progress.js?v=20261225b';
         import { SQL_CRASH_CHAPTERS, getCompletedSqlChapters } from './src/modules/sql-injection/learn/assets/js/sql-crash-progress.js?v=20261204a';
         import { getAllModules } from './src/modules/registry.js?v=20261204b';
 
@@ -528,8 +522,6 @@
         const passedChapters = FOUNDATION_CHAPTERS.length - getRemainingChapters().length;
         document.getElementById('foundations-progress').textContent =
             `${passedChapters} of ${FOUNDATION_CHAPTERS.length} checkpoints passed`;
-        const passedPartTwo = PART_TWO_CHAPTERS.length - getRemainingChapters(PART_TWO_CHAPTERS).length;
-        document.getElementById('part-two-progress').textContent = `Part 2: ${passedPartTwo} of ${PART_TWO_CHAPTERS.length} passed`;
 
         // Same completion rule as the lab cockpit: sandbox solved and quiz passed.
         function getSavedProgress(slug, labs) {
@@ -628,6 +620,7 @@
       `;
         }).join('');
     </script>
+    <script type="module" src="src/core/site-nav.js?v=20261225b"></script>
 </body>
 
 </html>

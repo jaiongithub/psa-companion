@@ -3,7 +3,7 @@ export const chapter = {
     number: 8,
     slug: 'where-things-go-wrong',
     title: 'Where Things Can Go Wrong',
-    passMessage: 'Well done! That was the last quick check in Part 2.',
+    passMessage: 'Well done! That was the last quick check in Web Fundamentals.',
     sections: {
         '8.1': {
             title: 'The Map',

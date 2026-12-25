@@ -93,11 +93,9 @@
             <!-- Chapter Navigation Link -->
             <div class="flex items-center gap-2">
                 <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold whitespace-nowrap bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    Ch 1 of 5
+                    Ch 1 of 8
                 </span>
-                <a href="learn-url-anatomy.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-800 transition-colors flex items-center gap-1">
-                    <span class="whitespace-nowrap"><span class="hidden sm:inline">Ch 2: URL ›</span><span class="sm:hidden">Ch 2 ›</span></span>
-                </a>
+                <div data-site-nav="compact"></div>
             </div>
         </div>
     </header>
@@ -290,6 +288,7 @@
         new ScenePlayer(document.getElementById('scene-firewall'), firewallScene);
         new ScenePlayer(document.getElementById('scene-open-website'), openWebsiteScene);
     </script>
+    <script type="module" src="../../../src/core/site-nav.js?v=20261225b"></script>
 </body>
 
 </html>

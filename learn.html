@@ -79,7 +79,10 @@
                 <span class="text-slate-600 hidden sm:inline">/</span>
                 <span class="text-cyan-400 text-xs font-mono font-medium truncate">Path Traversal: Background</span>
             </div>
-            <a href="module.html?module=path-traversal&lab=1" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold whitespace-nowrap bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 transition-all">Go to the labs ›</a>
+            <div class="flex items-center gap-2 shrink-0">
+                <div data-site-nav></div>
+                <a href="module.html?module=path-traversal&lab=1" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold whitespace-nowrap bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 transition-all">Go to the labs ›</a>
+            </div>
         </div>
     </header>
 
@@ -342,6 +345,7 @@
         const sims = { 'folder-tour': FolderTour, 'path-reader': PathReader, 'folder-walker': FolderWalker, 'picture-shop': PictureShop, 'join-sim': JoinSim, 'spelling-sim': SpellingSim, 'text-tools': TextTools, 'decode-sim': DecodeSim, 'text-end': TextEndSim };
         Object.entries(sims).forEach(([id, Sim]) => new Sim(document.getElementById(id)));
     </script>
+    <script type="module" src="src/core/site-nav.js?v=20261225b"></script>
 </body>
 
 </html>

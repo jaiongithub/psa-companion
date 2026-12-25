@@ -83,11 +83,14 @@
                 </div>
             </div>
 
-            <a href="module.html?module=command-injection&lab=1"
-                class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-950/50 transition-all shrink-0 flex items-center gap-1.5">
-                <span>Open Labs</span>
-                <span>→</span>
-            </a>
+            <div class="flex items-center gap-2 shrink-0">
+                <div data-site-nav></div>
+                <a href="module.html?module=command-injection&lab=1"
+                    class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-950/50 transition-all shrink-0 flex items-center gap-1.5">
+                    <span>Open Labs</span>
+                    <span>→</span>
+                </a>
+            </div>
         </div>
     </header>
 
@@ -247,6 +250,7 @@
         new WaitVsAsyncSim(document.getElementById('wait-async-sim'));
         new DnsLookupSim(document.getElementById('dns-lookup-sim'));
     </script>
+    <script type="module" src="src/core/site-nav.js?v=20261225b"></script>
 </body>
 
 </html>

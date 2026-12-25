@@ -101,15 +101,10 @@
 
             <!-- Chapter Navigation Controls -->
             <div class="flex items-center gap-2">
-                <a href="learn-cookies-sessions.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-800 transition-colors flex items-center gap-1">
-                    <span class="whitespace-nowrap"><span class="hidden sm:inline">‹ Ch 4: Cookies</span><span class="sm:hidden">‹ Ch 4</span></span>
-                </a>
                 <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    5 of 5 · Final
+                    5 of 8
                 </span>
-                <a href="../../../index.html" class="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-mono border border-emerald-500/30 transition-colors flex items-center gap-1">
-                    <span>Catalog 🎓</span>
-                </a>
+                <div data-site-nav></div>
             </div>
         </div>
     </header>
@@ -139,7 +134,7 @@
                 <div class="text-sm font-semibold text-emerald-400">Byte, your guide</div>
                 <div class="text-base font-bold text-white">Headers are like seat belts.</div>
                 <p class="text-sm text-slate-300 leading-relaxed">
-                    They do not stop the mistake, but they make it much less likely to hurt anyone. This is the last chapter before the labs!
+                    They do not stop the mistake, but they make it much less likely to hurt anyone.
                 </p>
             </div>
         </section>
@@ -255,44 +250,13 @@
         <section id="chapter-summary"></section>
         <section id="chapter-quiz"></section>
 
-        <!-- SHOWN UNTIL EVERY CHAPTER CHECKPOINT IS PASSED -->
-        <section id="module-graduation-locked" class="p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 text-center space-y-4">
-            <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">Graduation: <span id="graduation-count">0 of 5</span> checkpoints passed</h2>
-            <p class="text-sm text-slate-300">Answer every checkpoint question correctly in these chapters to graduate:</p>
-            <div id="graduation-remaining" class="flex flex-wrap items-center justify-center gap-2"></div>
-        </section>
-
-        <!-- MODULE COMPLETION GRADUATION BANNER -->
-        <section id="module-graduation-card" class="hidden p-8 rounded-2xl bg-gradient-to-r from-emerald-950/60 via-slate-900 to-cyan-950/60 border-2 border-emerald-500/50 shadow-2xl text-center space-y-5">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-bold uppercase tracking-wider">
-                🏆 Web Fundamentals complete
-            </div>
-
-            <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-                You Are Ready for the Labs!
-            </h2>
-
-            <p class="text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
-                You know how web apps work, what URLs mean, how browsers and servers talk, how cookies keep you signed in, and how security headers help. That is the groundwork for every lab.
-            </p>
-
-            <div class="pt-4 flex flex-wrap items-center justify-center gap-4">
-                <a href="../../../index.html" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-mono font-bold text-sm transition-all shadow-lg shadow-emerald-500/25 flex items-center gap-2">
-                    <span>Choose Your First Module ›</span>
-                </a>
-            </div>
-        </section>
-
         <!-- CHAPTER NAVIGATION FOOTER -->
         <div class="p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
             <a href="learn-cookies-sessions.html" class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700 transition-colors">
                 <span>‹ Chapter 4: Cookies &amp; Sessions</span>
             </a>
-            <a href="../../../index.html" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-mono font-bold text-xs border border-slate-700 transition-all">
-                <span>Return to Catalog Home ›</span>
-            </a>
             <a href="learn-inside-the-browser.html" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-mono font-bold text-xs transition-all shadow-lg shadow-cyan-500/20">
-                <span>Continue to Part 2: Inside the Browser ›</span>
+                <span>Go to Chapter 6: Inside the Browser ›</span>
             </a>
         </div>
 
@@ -311,29 +275,10 @@
         import { ScenePlayer } from '../../../assets/motion-graphics/scene-player.js?v=20261201b';
         import { cspScene, hstsScene } from '../../../assets/motion-graphics/http-scenes.js?v=20261201c';
         import { CspSim, HstsSim, NosniffSim, ReferrerSim } from './header-sims.js?v=20261201c';
-        import { getRemainingChapters, FOUNDATION_CHAPTERS } from '../../core/foundations-progress.js?v=20261201a';
         import { startChapter } from './chapter-kit.js?v=20261203a';
-        import { chapter } from './theory/chapter-5.js?v=20261202a';
+        import { chapter } from './theory/chapter-5.js?v=20261225b';
 
-        function renderGraduation() {
-            const remaining = getRemainingChapters();
-            const graduated = remaining.length === 0;
-            document.getElementById('module-graduation-card').classList.toggle('hidden', !graduated);
-            document.getElementById('module-graduation-locked').classList.toggle('hidden', graduated);
-
-            const total = FOUNDATION_CHAPTERS.length;
-            document.getElementById('graduation-count').textContent = `${total - remaining.length} of ${total}`;
-            document.getElementById('graduation-remaining').replaceChildren(...remaining.map(ch => {
-                const link = document.createElement('a');
-                link.href = ch.page;
-                link.className = 'px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200 transition-colors';
-                link.textContent = `Chapter ${ch.number}: ${ch.title}`;
-                return link;
-            }));
-        }
-        renderGraduation();
-
-        startChapter(chapter, { onPass: renderGraduation });
+        startChapter(chapter);
 
         // Animations and simulators
         new ScenePlayer(document.getElementById('scene-csp'), cspScene);
@@ -343,6 +288,7 @@
         new NosniffSim(document.getElementById('nosniff-sim'));
         new ReferrerSim(document.getElementById('referrer-sim'));
     </script>
+    <script type="module" src="../../../src/core/site-nav.js?v=20261225b"></script>
 </body>
 
 </html>

@@ -101,15 +101,10 @@
 
             <!-- Chapter Navigation Controls -->
             <div class="flex items-center gap-2">
-                <a href="learn-http-protocol.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-800 transition-colors flex items-center gap-1">
-                    <span class="whitespace-nowrap"><span class="hidden sm:inline">‹ Ch 3: HTTP</span><span class="sm:hidden">‹ Ch 3</span></span>
-                </a>
                 <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold whitespace-nowrap bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    4 of 5
+                    4 of 8
                 </span>
-                <a href="learn-security-headers.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono border border-slate-800 transition-colors flex items-center gap-1">
-                    <span class="whitespace-nowrap"><span class="hidden sm:inline">Ch 5: Headers ›</span><span class="sm:hidden">Ch 5 ›</span></span>
-                </a>
+                <div data-site-nav></div>
             </div>
         </div>
     </header>
@@ -298,7 +293,7 @@
         import { CookieAttackSim, CookieJarSim, SetCookieExplorer } from './cookie-sims.js?v=20261201c';
         import { TokenSim } from './token-sim.js?v=20261225a';
         import { startChapter } from './chapter-kit.js?v=20261203a';
-        import { chapter } from './theory/chapter-4.js?v=20261225a';
+        import { chapter } from './theory/chapter-4.js?v=20261225b';
 
         startChapter(chapter);
 
@@ -309,6 +304,7 @@
         new CookieJarSim(document.getElementById('cookie-jar-sim'));
         new TokenSim(document.getElementById('token-sim'));
     </script>
+    <script type="module" src="../../../src/core/site-nav.js?v=20261225b"></script>
 </body>
 
 </html>

@@ -3,7 +3,7 @@ export const chapter = {
     number: 5,
     slug: 'security-headers',
     title: 'Security Headers',
-    passMessage: 'Well done! That was the last quick check in Web Fundamentals.',
+    passMessage: 'Well done! You know how a site uses headers to protect its visitors. Next: what happens inside the browser.',
     sections: {
         '5.1': {
             title: 'What Are Security Headers?',
